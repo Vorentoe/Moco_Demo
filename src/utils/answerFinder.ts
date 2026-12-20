@@ -1,0 +1,316 @@
+import { COLLECTION_SCHEDULES, COUNTY_EVENTS, COUNTY_SERVICES, NEWS_ITEMS } from '../data/countyData';
+import { ALL_DEPARTMENTS } from '../data/departmentDetails';
+import type { CountyService } from '../types/county';
+
+export interface SiteAnswer {
+  id: string;
+  question: string;
+  answer: string;
+  sourceLabel: string;
+  actionLabel: string;
+  target:
+    | { kind: 'service'; service: CountyService }
+    | { kind: 'department'; id: string }
+    | { kind: 'route'; hash: '#housing' | '#hhs' | '#news-events' | '#schedule' | '#mc311' | '#news' | '#events' };
+  score: number;
+}
+
+interface IndexedEntry {
+  id: string;
+  title: string;
+  answer: string;
+  sourceLabel: string;
+  actionLabel: string;
+  searchText: string;
+  target: SiteAnswer['target'];
+  boost?: number;
+}
+
+const STOP_WORDS = new Set([
+  'the',
+  'and',
+  'for',
+  'with',
+  'that',
+  'this',
+  'from',
+  'have',
+  'what',
+  'when',
+  'where',
+  'who',
+  'how',
+  'can',
+  'does',
+  'are',
+  'you',
+  'your',
+  'our',
+  'was',
+  'were',
+  'will',
+  'would',
+  'should',
+  'about',
+  'into',
+  'need',
+  'want',
+  'help',
+  'get',
+  'find',
+  'tell',
+  'know',
+  'any',
+  'not',
+  'but',
+  'all',
+  'may',
+  'use',
+  'has',
+  'had',
+  'there',
+  'here',
+  'they',
+  'them',
+  'their',
+  'much',
+  'many',
+  'please',
+  'county',
+  'montgomery',
+]);
+
+function tokenize(input: string): string[] {
+  return input
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok));
+}
+
+let cachedIndex: IndexedEntry[] | null = null;
+
+function buildIndex(): IndexedEntry[] {
+  if (cachedIndex) return cachedIndex;
+  const entries: IndexedEntry[] = [];
+
+  // 1. High-value interactive Housing & Rent tools
+  entries.push(
+    {
+      id: 'tool-rent-cap',
+      title: 'Is my rent increase allowed? (5.2% Rent Stabilization cap)',
+      answer:
+        'Most licensed rentals 23+ years old are rent-stabilized and capped at a 5.2% increase from July 1, 2026 to June 30, 2027 (never more than 6%). Newer/exempt units follow the 3.3% Voluntary Rent Guideline.',
+      sourceLabel: 'Housing Support · Rent Calculator',
+      actionLabel: 'Check my rent increase',
+      searchText:
+        'rent increase raise stabilization cap 5.2 3.3 landlord percentage lease allowed limit apartment renew too high',
+      target: { kind: 'route', hash: '#housing' },
+      boost: 6,
+    },
+    {
+      id: 'tool-eviction-help',
+      title: 'Eviction notice, behind on rent, or utility shutoff',
+      answer:
+        'Call 311 or 240-777-0311 (weekdays 7 AM–7 PM) and say "housing emergency" to connect with eviction prevention, rental relief, and tenant legal referrals through DHCA and HHS.',
+      sourceLabel: 'Housing Support · Emergency Help',
+      actionLabel: 'Open Housing Support',
+      searchText:
+        'eviction notice behind on rent cant pay shutoff utility disconnect homeless emergency shelter court date assistance relief',
+      target: { kind: 'route', hash: '#housing' },
+      boost: 6,
+    },
+    {
+      id: 'tool-housing-complaint',
+      title: 'Where to report repairs, heat, mold, pests, or deposit disputes',
+      answer:
+        'Use the 4-question Housing Complaint Finder to see whether to file with Montgomery County DHCA, or directly with the City of Rockville, Gaithersburg, or Takoma Park.',
+      sourceLabel: 'Housing Support · Complaint Finder',
+      actionLabel: 'Find where to file',
+      searchText:
+        'landlord repair no heat mold pests roaches mice leak deposit security lease complaint rockville gaithersburg takoma park code violation',
+      target: { kind: 'route', hash: '#housing' },
+      boost: 5,
+    },
+    {
+      id: 'tool-languages-ada',
+      title: 'How to get translation (150+ languages), ASL, or ADA accommodations',
+      answer:
+        'Call 311 (or 240-777-0311) and press 2 for Spanish, or stay on the line for free live interpretation in 150+ languages. For ASL, CART, Braille, or large print, call ADA Title II Compliance at 240-777-6197 (TTY 301-251-4850).',
+      sourceLabel: 'Accessibility & Language Support',
+      actionLabel: 'Open General Services & ADA',
+      searchText:
+        'language translate translation spanish french chinese amharic interpreter asl deaf hearing tty braille large print cart caption wheelchair ada accommodation',
+      target: { kind: 'department', id: 'dgs' },
+      boost: 4,
+    },
+    {
+      id: 'hhs-medicaid-rules',
+      title: 'Do the new 2027 Medicaid work rules apply to me?',
+      answer:
+        'Maryland announced that adults will not lose or be denied Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Other changes begin Jan 1, 2027—use the Stay Covered Check on the HHS page to check exemptions.',
+      sourceLabel: 'HHS · Food, Health & Bills',
+      actionLabel: 'Open Stay Covered check',
+      searchText:
+        'medicaid work rules 2027 reporting 80 hours hours exempt exemptions lose coverage health insurance renewal',
+      target: { kind: 'route', hash: '#hhs' },
+      boost: 6,
+    },
+    {
+      id: 'hhs-snap-hours',
+      title: 'What counts toward 80 monthly hours for SNAP or Medicaid?',
+      answer:
+        'Paid work, job training, approved education programs, and volunteering with a nonprofit or community center (including through Montgomery County Volunteer Center) can count toward 80 monthly hours. Parents, caregivers, older adults, and people with disabilities may be exempt.',
+      sourceLabel: 'HHS · SNAP & Medicaid Rules',
+      actionLabel: 'Open HHS Benefits page',
+      searchText:
+        '80 hours snap food stamps volunteer volunteering lost snap get it back work training school benefits',
+      target: { kind: 'route', hash: '#hhs' },
+      boost: 6,
+    },
+  );
+
+  // 2. Collection Schedules (exact ZIP + community lookup!)
+  for (const sched of COLLECTION_SCHEDULES) {
+    entries.push({
+      id: `sched-${sched.zip}`,
+      title: `Trash & recycling schedule for ${sched.community} (${sched.zip})`,
+      answer: `Recycling: ${sched.recyclingDay}. Trash: ${sched.trashDay}. Yard trim: ${sched.yardTrimDay}. ${sched.bulkPickupInfo}.`,
+      sourceLabel: 'Collection Schedule Lookup',
+      actionLabel: 'View full schedule',
+      searchText: `${sched.zip} ${sched.community} trash recycling garbage yard trim bulk pickup collection day schedule bin curb`,
+      target: { kind: 'route', hash: '#schedule' },
+      boost: 3,
+    });
+  }
+
+  // 3. All Department FAQs (exact answers!)
+  for (const dept of ALL_DEPARTMENTS) {
+    for (const faq of dept.faqs || []) {
+      entries.push({
+        id: `faq-${dept.id}-${faq.question.slice(0, 20)}`,
+        title: faq.question,
+        answer: faq.answer,
+        sourceLabel: `${dept.name} (${dept.abbreviation}) · FAQ`,
+        actionLabel: `Open ${dept.abbreviation} page`,
+        searchText: `${faq.question} ${faq.answer} ${dept.name} ${dept.abbreviation} ${dept.category}`,
+        target: { kind: 'department', id: dept.id },
+        boost: 4,
+      });
+    }
+
+    // Programs inside each department
+    for (const prog of dept.programs || []) {
+      entries.push({
+        id: `prog-${dept.id}-${prog.title.slice(0, 20)}`,
+        title: prog.title,
+        answer: `${prog.description}${prog.eligibility ? ` Eligibility: ${prog.eligibility}.` : ''}`,
+        sourceLabel: `${dept.name} (${dept.abbreviation}) · Program`,
+        actionLabel: `Open ${dept.abbreviation} page`,
+        searchText: `${prog.title} ${prog.description} ${prog.eligibility || ''} ${dept.name} ${dept.abbreviation}`,
+        target: { kind: 'department', id: dept.id },
+        boost: 2,
+      });
+    }
+  }
+
+  // 4. Resident Services (fees, steps, times)
+  for (const svc of COUNTY_SERVICES) {
+    entries.push({
+      id: `svc-${svc.id}`,
+      title: svc.title,
+      answer: `${svc.summary} Typical time: ${svc.estimatedTime}. Fee: ${svc.fee}.`,
+      sourceLabel: `${svc.departmentName} · Service`,
+      actionLabel: 'View steps & details',
+      searchText: `${svc.title} ${svc.shortDesc} ${svc.summary} ${svc.departmentName} ${svc.keywords.join(' ')} ${svc.fee}`,
+      target: { kind: 'service', service: svc },
+      boost: 3,
+    });
+  }
+
+  // 5. News & Upcoming Events
+  for (const item of NEWS_ITEMS) {
+    entries.push({
+      id: `news-${item.id}`,
+      title: item.title,
+      answer: item.deck,
+      sourceLabel: `County News · ${item.date}`,
+      actionLabel: 'Read news update',
+      searchText: `${item.title} ${item.deck} ${item.category} ${item.department}`,
+      target: { kind: 'route', hash: '#news' },
+    });
+  }
+
+  for (const evt of COUNTY_EVENTS) {
+    entries.push({
+      id: `evt-${evt.id}`,
+      title: evt.title,
+      answer: `${evt.dateDisplay}, ${evt.timeDisplay} at ${evt.location}. ${evt.summary} (${evt.accessibility})`,
+      sourceLabel: `Upcoming Event · ${evt.categoryLabel}`,
+      actionLabel: 'See upcoming events',
+      searchText: `${evt.title} ${evt.summary} ${evt.location} ${evt.categoryLabel} event meeting hearing`,
+      target: { kind: 'route', hash: '#events' },
+    });
+  }
+
+  cachedIndex = entries;
+  return entries;
+}
+
+export function findSiteAnswers(query: string, limit = 3): SiteAnswer[] {
+  const trimmed = query.trim();
+  if (trimmed.length < 3) return [];
+
+  const qLower = trimmed.toLowerCase();
+  const tokens = tokenize(trimmed);
+  const zipMatch = trimmed.match(/\b(20\d{3})\b/);
+
+  const entries = buildIndex();
+  const scored: SiteAnswer[] = [];
+
+  for (const entry of entries) {
+    let score = 0;
+
+    // Exact ZIP code match gets huge priority
+    if (zipMatch && entry.id === `sched-${zipMatch[1]}`) {
+      score += 40;
+    }
+
+    // Phrase match in title
+    if (entry.title.toLowerCase().includes(qLower)) {
+      score += 18;
+    }
+
+    // Token matches
+    let matchedCount = 0;
+    const titleLower = entry.title.toLowerCase();
+    for (const tok of tokens) {
+      if (titleLower.includes(tok)) {
+        score += 6;
+        matchedCount++;
+      } else if (entry.searchText.toLowerCase().includes(tok)) {
+        score += 3;
+        matchedCount++;
+      }
+    }
+
+    if (tokens.length > 0 && matchedCount === 0 && score === 0) continue;
+    if (tokens.length >= 2 && matchedCount === 1 && score < 8) continue;
+
+    if (score > 0) {
+      score += entry.boost || 0;
+      scored.push({
+        id: entry.id,
+        question: entry.title,
+        answer: entry.answer,
+        sourceLabel: entry.sourceLabel,
+        actionLabel: entry.actionLabel,
+        target: entry.target,
+        score,
+      });
+    }
+  }
+
+  scored.sort((a, b) => b.score - a.score);
+  return scored.slice(0, limit);
+}

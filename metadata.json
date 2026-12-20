@@ -1,0 +1,6 @@
+{
+  "name": "Montgomery County, Maryland — Resident Portal",
+  "description": "A modern, mobile-first, accessible redesign of montgomerycountymd.gov for residents to find county services, collection schedules, transit, news, events, and MC311 support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

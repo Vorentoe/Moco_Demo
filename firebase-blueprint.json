@@ -1,0 +1,302 @@
+{
+  "entities": {
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted administrator grant record managed by bootstrapped or existing admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "email", "displayName", "grantedBy", "createdAt"]
+    },
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "County staff profile containing RBAC role and department scope. Restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["admin", "editor", "reviewer"] },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "email", "displayName", "role", "departmentId", "active", "createdAt", "updatedAt"]
+    },
+    "StaffRequest": {
+      "title": "StaffRequest",
+      "description": "Pending access request submitted by a verified signed-in staff user awaiting admin approval.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requestedDepartmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp" }
+      },
+      "required": ["uid", "email", "displayName", "requestedDepartmentId", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "CMSAlert": {
+      "title": "CMSAlert",
+      "description": "Site-wide county alert banner managed through editorial workflow.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "level": { "type": "string", "enum": ["Notice", "Advisory"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "detail": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "effectiveDate": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "actionText": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetSection": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "reviewDueDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expiresAt": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "level", "title", "detail", "effectiveDate", "actionText", "targetSection", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSNewsItem": {
+      "title": "CMSNewsItem",
+      "description": "County news article or press release.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "deck": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "body": { "type": "array", "description": "Up to 30 paragraphs" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "date": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "readTime": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "department": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageKey": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "imageUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "imageAlt": { "type": "string", "maxLength": 300 },
+        "featured": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "reviewDueDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expiresAt": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "deck", "body", "category", "date", "readTime", "department", "departmentId", "featured", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSEvent": {
+      "title": "CMSEvent",
+      "description": "Public meeting, hearing, library, or recreation event with required accessibility statement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "dateDisplay": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "isoStart": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "isoEnd": { "type": "string", "minLength": 8, "maxLength": 32 },
+        "timeDisplay": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "category": { "type": "string", "enum": ["hearing", "community", "library", "recreation"] },
+        "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 800 },
+        "accessibility": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "reviewDueDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expiresAt": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "dateDisplay", "isoStart", "isoEnd", "timeDisplay", "location", "category", "categoryLabel", "summary", "accessibility", "departmentId", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSService": {
+      "title": "CMSService",
+      "description": "Resident service guide entry displayed in the portal directory and Answer Finder.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "shortDesc": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "category": { "type": "string", "enum": ["payments", "property", "transit", "health", "parks", "business", "jobs"] },
+        "categoryLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "estimatedTime": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "fee": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "steps": { "type": "array", "description": "Up to 20 step strings" },
+        "requiredDocs": { "type": "array", "description": "Up to 20 required document strings" },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tty": { "type": "string", "maxLength": 60 },
+        "hours": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "onlineAvailable": { "type": "boolean" },
+        "actionLabel": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "keywords": { "type": "array", "description": "Up to 30 keyword strings" },
+        "mc311Topic": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "reviewDueDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expiresAt": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "shortDesc", "category", "categoryLabel", "departmentId", "departmentName", "estimatedTime", "fee", "summary", "steps", "requiredDocs", "phone", "hours", "onlineAvailable", "actionLabel", "keywords", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSDepartment": {
+      "title": "CMSDepartment",
+      "description": "Editable core profile for a Montgomery County department or office microsite.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "abbreviation": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "mission": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "phone": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "tty": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "email": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "address": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "hours": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "servicesCount": { "type": "number" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "overview": { "type": "string", "maxLength": 1600 },
+        "accessibilityNote": { "type": "string", "maxLength": 400 },
+        "languagesNote": { "type": "string", "maxLength": 400 },
+        "responseNote": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "abbreviation", "mission", "phone", "tty", "email", "address", "hours", "servicesCount", "category", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSRevision": {
+      "title": "CMSRevision",
+      "description": "Immutable editorial audit record created whenever staff modify county content or roles.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "editorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "contentType": { "type": "string", "enum": ["alert", "news", "event", "service", "department", "staff", "seed", "redirect", "document"] },
+        "docId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "editorUid", "editorName", "contentType", "docId", "title", "action", "createdAt"]
+    },
+    "CMSRedirect": {
+      "title": "CMSRedirect",
+      "description": "Legacy Drupal/vendor URL redirect mapping and ROT triage record used during site migration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "legacyPath": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "targetRoute": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "disposition": { "type": "string", "enum": ["migrate", "redirect", "archive"] },
+        "statusCode": { "type": "number" },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "legacyPath", "targetRoute", "departmentId", "disposition", "statusCode", "createdBy", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "CMSDocument": {
+      "title": "CMSDocument",
+      "description": "County PDF, form, policy, or WCAG-verified media record indexed for Search and Ask Guide RAG.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 220 },
+        "docType": { "type": "string", "enum": ["pdf", "form", "policy", "media"] },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "extractedText": { "type": "string", "maxLength": 4000 },
+        "fileUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "fileName": { "type": "string", "maxLength": 160 },
+        "fileSizeLabel": { "type": "string", "maxLength": 40 },
+        "altText": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "wcagVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "reviewDueDate": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "expiresAt": { "type": "string", "maxLength": 10, "pattern": "^$|^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "docType", "departmentId", "departmentName", "summary", "altText", "wcagVerified", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Privileged admin grants managed by bootstrapped admin or existing admins."
+    },
+    "/staff_users/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Staff RBAC profiles and department scoping. PII restricted to owner and admins."
+    },
+    "/staff_requests/{uid}": {
+      "schema": { "$ref": "#/entities/StaffRequest" },
+      "description": "Access requests submitted by signed-in users awaiting admin approval."
+    },
+    "/cms_alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/CMSAlert" },
+      "description": "Site-wide county notices and advisories."
+    },
+    "/cms_news/{newsId}": {
+      "schema": { "$ref": "#/entities/CMSNewsItem" },
+      "description": "County news items and press releases."
+    },
+    "/cms_events/{eventId}": {
+      "schema": { "$ref": "#/entities/CMSEvent" },
+      "description": "Public hearings, meetings, library and recreation events."
+    },
+    "/cms_services/{serviceId}": {
+      "schema": { "$ref": "#/entities/CMSService" },
+      "description": "Resident services directory and guides."
+    },
+    "/cms_departments/{deptId}": {
+      "schema": { "$ref": "#/entities/CMSDepartment" },
+      "description": "Editable core profile fields for Montgomery County offices."
+    },
+    "/cms_revisions/{revisionId}": {
+      "schema": { "$ref": "#/entities/CMSRevision" },
+      "description": "Immutable editorial audit log."
+    },
+    "/cms_redirects/{redirectId}": {
+      "schema": { "$ref": "#/entities/CMSRedirect" },
+      "description": "Legacy URL redirect map and ROT triage tracker. Active 301/302 rules are readable for live resolution."
+    },
+    "/cms_documents/{docId}": {
+      "schema": { "$ref": "#/entities/CMSDocument" },
+      "description": "County PDFs, forms, policies, and accessible media indexed in Search and Ask Guide RAG."
+    }
+  }
+}

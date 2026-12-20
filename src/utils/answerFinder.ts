@@ -11,7 +11,18 @@ export interface SiteAnswer {
   target:
     | { kind: 'service'; service: CountyService }
     | { kind: 'department'; id: string }
-    | { kind: 'route'; hash: '#housing' | '#hhs' | '#news-events' | '#schedule' | '#mc311' | '#news' | '#events' };
+    | {
+        kind: 'route';
+        hash:
+          | '#housing'
+          | '#hhs'
+          | '#business'
+          | '#government-hub'
+          | '#news-events'
+          | '#schedule'
+          | '#mc311'
+          | '#alerts';
+      };
   score: number;
 }
 
@@ -168,6 +179,54 @@ function buildIndex(): IndexedEntry[] {
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
     },
+    {
+      id: 'biz-bids-grants',
+      title: 'How to start a business, apply for MOVE grants, or bid on county contracts',
+      answer:
+        'Visit the Businesses, Jobs & Procurement hub for Business Center counseling, MOVE expansion grants, WorkSource hiring help, permits, and open Office of Procurement solicitations (240-740-7600).',
+      sourceLabel: 'Businesses & Procurement Hub',
+      actionLabel: 'Open Businesses & Jobs',
+      searchText:
+        'business start expand move grant procurement bids contracts solicitation rfp vendor mcedc worksource license',
+      target: { kind: 'route', hash: '#business' },
+      boost: 6,
+    },
+    {
+      id: 'gov-councilmember',
+      title: 'How to find my Councilmember, Council meetings, Open Budget, or dataMontgomery',
+      answer:
+        'Open the Government & Civic Transparency page for County Executive Will Jawando, County Council & Concejo del Condado links, district lookup guidance, Open Budget, dataMontgomery, and CountyStat.',
+      sourceLabel: 'Government & Transparency',
+      actionLabel: 'Open Government page',
+      searchText:
+        'councilmember council district legislation budget open budget datamontgomery countystat will jawando executive meeting hearing',
+      target: { kind: 'route', hash: '#government-hub' },
+      boost: 5,
+    },
+    {
+      id: 'gov-oig-fraud',
+      title: 'How to report fraud, waste, or abuse in county government',
+      answer:
+        'Contact the independent Office of the Inspector General (OIG) Fraud Hotline at 240-777-7644 or email ig@montgomerycountymd.gov. Reports can be made confidentially.',
+      sourceLabel: 'Inspector General (OIG)',
+      actionLabel: 'Open OIG office page',
+      searchText:
+        'fraud waste abuse report inspector general oig hotline corruption complaint confidential',
+      target: { kind: 'department', id: 'oig' },
+      boost: 5,
+    },
+    {
+      id: 'alert-montgomery-faq',
+      title: 'How to sign up for Alert Montgomery emergency text & weather alerts',
+      answer:
+        'Subscribe to free text, email, or voice alerts for severe weather, traffic closures, and public safety advisories tailored to your ZIP code through Alert Montgomery (OEMHS).',
+      sourceLabel: 'Alerts & Updates',
+      actionLabel: 'Open Alerts & Updates',
+      searchText:
+        'alert montgomery emergency weather snow traffic text email subscribe newsletter esubscription updates',
+      target: { kind: 'route', hash: '#alerts' },
+      boost: 5,
+    },
   );
 
   // 2. Collection Schedules (exact ZIP + community lookup!)
@@ -237,7 +296,7 @@ function buildIndex(): IndexedEntry[] {
       sourceLabel: `County News · ${item.date}`,
       actionLabel: 'Read news update',
       searchText: `${item.title} ${item.deck} ${item.category} ${item.department}`,
-      target: { kind: 'route', hash: '#news' },
+      target: { kind: 'route', hash: '#news-events' },
     });
   }
 
@@ -249,7 +308,7 @@ function buildIndex(): IndexedEntry[] {
       sourceLabel: `Upcoming Event · ${evt.categoryLabel}`,
       actionLabel: 'See upcoming events',
       searchText: `${evt.title} ${evt.summary} ${evt.location} ${evt.categoryLabel} event meeting hearing`,
-      target: { kind: 'route', hash: '#events' },
+      target: { kind: 'route', hash: '#news-events' },
     });
   }
 

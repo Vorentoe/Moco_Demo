@@ -4,9 +4,11 @@ export interface TranslationPack {
   langName: string;
   skipToContent: string;
   navServices: string;
+  navBusinesses: string;
   navDepartments: string;
   navNews: string;
   navGovernment: string;
+  navSearch: string;
   callMc311: string;
   a11yLabel: string;
   languageLabel: string;
@@ -22,6 +24,14 @@ export interface TranslationPack {
   searchAria: string;
   popularTasks: string;
   noResults: string;
+  hubHhsTitle: string;
+  hubHhsMeta: string;
+  hubHousingTitle: string;
+  hubHousingMeta: string;
+  hubBusinessTitle: string;
+  hubBusinessMeta: string;
+  hubGovTitle: string;
+  hubGovMeta: string;
   ribbonMc311Title: string;
   ribbonMc311Value: string;
   ribbonMc311Sub: string;
@@ -43,6 +53,7 @@ export interface TranslationPack {
   filterHealth: string;
   filterParks: string;
   filterBusiness: string;
+  filterJobs: string;
   scheduleHeading: string;
   scheduleSubheading: string;
   scheduleInputLabel: string;
@@ -61,6 +72,40 @@ export interface TranslationPack {
   requestAccommodation: string;
   footerAddress: string;
   footerNote: string;
+  footerPopularHubs: string;
+  footerGovernment: string;
+  footerSafetyPolicies: string;
+  footerDocuments: string;
+  footerCareers: string;
+  footerOpenData: string;
+  footerPublicRecords: string;
+  footerAccessibilityStatement: string;
+  footerPrivacyPolicy: string;
+  footerFollowCounty: string;
+  footerBackToTop: string;
+  footerStaffCms: string;
+  footerLanguagesNote: string;
+  footerEmergency: string;
+  footerPoliceNonEmergency: string;
+  footerCrisisCenter: string;
+  footerSuicideLifeline: string;
+  footerOigHotline: string;
+  footerAllDepartments: string;
+  footerFullSearch: string;
+  footerAlertSignup: string;
+  footerRegionalCenters: string;
+  footerFindCouncilmember: string;
+  footerTrashSchedule: string;
+  footerMc311Center: string;
+  feedbackQuestion: string;
+  feedbackYes: string;
+  feedbackNo: string;
+  feedbackThanksYes: string;
+  feedbackPromptNo: string;
+  feedbackPlaceholder: string;
+  feedbackSubmit: string;
+  feedbackReportMc311: string;
+  feedbackThanksNo: string;
   mobileHome: string;
   mobileServices: string;
   mobileSchedule: string;
@@ -72,9 +117,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     langName: 'English',
     skipToContent: 'Skip to main content',
     navServices: 'Services',
+    navBusinesses: 'Businesses',
     navDepartments: 'Departments',
     navNews: 'News & Events',
     navGovernment: 'Government',
+    navSearch: 'Search',
     callMc311: 'Call MC311',
     a11yLabel: 'Display & accessibility',
     languageLabel: 'Language',
@@ -91,6 +138,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Search Montgomery County services, departments, news, and events',
     popularTasks: 'Common tasks',
     noResults: 'No matching county resources found. Try another keyword or contact MC311.',
+    hubHhsTitle: 'Food, Health & Bills (HHS)',
+    hubHhsMeta: 'SNAP · Medicaid rules · Energy aid',
+    hubHousingTitle: 'Housing & Rent Support',
+    hubHousingMeta: '5.2% cap calculator · Eviction help',
+    hubBusinessTitle: 'Businesses, Jobs & Bids',
+    hubBusinessMeta: 'MOVE grants · Procurement · Careers',
+    hubGovTitle: 'Government & Council',
+    hubGovMeta: 'Find Councilmember · Open Budget · OIG',
     ribbonMc311Title: 'MC311 Support',
     ribbonMc311Value: 'Dial 311',
     ribbonMc311Sub: '150+ languages · 240-777-0311',
@@ -113,6 +168,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterHealth: 'Health & Social',
     filterParks: 'Parks & Libraries',
     filterBusiness: 'Business & Permits',
+    filterJobs: 'Jobs & Careers',
     scheduleHeading: 'Check Your Collection Schedule',
     scheduleSubheading:
       'Select your community or enter a Montgomery County ZIP code to view trash, recycling, yard trim, and bulk pickup guidance.',
@@ -136,6 +192,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     requestAccommodation: 'Request accommodation',
     footerAddress: '101 Monroe Street, Rockville, MD 20850',
     footerNote: 'Official resident portal concept for Montgomery County, Maryland.',
+    footerPopularHubs: 'Popular Hubs',
+    footerGovernment: 'Government & Resources',
+    footerSafetyPolicies: 'Safety & Policies',
+    footerDocuments: 'Documents & PDFs',
+    footerCareers: 'County Jobs & Careers',
+    footerOpenData: 'Open Budget & Data',
+    footerPublicRecords: 'Public Records (MPIA)',
+    footerAccessibilityStatement: 'Accessibility Statement',
+    footerPrivacyPolicy: 'Privacy & User Rights',
+    footerFollowCounty: 'Connect with Montgomery County',
+    footerBackToTop: 'Back to top',
+    footerStaffCms: 'Staff Content Studio (CMS)',
+    footerLanguagesNote: '150+ languages supported · Press 2 for Spanish',
+    footerEmergency: 'Emergency',
+    footerPoliceNonEmergency: 'Police non-emergency',
+    footerCrisisCenter: '24/7 Crisis Center',
+    footerSuicideLifeline: 'Suicide & Crisis Lifeline',
+    footerOigHotline: 'OIG Fraud Hotline',
+    footerAllDepartments: 'All 28 Departments & Offices',
+    footerFullSearch: 'Full Search & Filters',
+    footerAlertSignup: 'Alert Montgomery & Updates',
+    footerRegionalCenters: 'Regional Services Centers',
+    footerFindCouncilmember: 'Find my Councilmember',
+    footerTrashSchedule: 'Trash & Recycling Schedule',
+    footerMc311Center: 'MC311 Service Center',
+    feedbackQuestion: 'Was this page helpful?',
+    feedbackYes: 'Yes',
+    feedbackNo: 'No',
+    feedbackThanksYes: 'Thank you for letting us know. Your feedback helps keep county information clear.',
+    feedbackPromptNo: 'Tell us what was missing or unclear (optional):',
+    feedbackPlaceholder: 'Example: broken link, missing form, or unclear instructions',
+    feedbackSubmit: 'Send feedback',
+    feedbackReportMc311: 'Report issue via MC311',
+    feedbackThanksNo: 'Thank you — your note has been recorded for our content team.',
     mobileHome: 'Home',
     mobileServices: 'Services',
     mobileSchedule: 'Schedule',
@@ -145,9 +235,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     langName: 'Español',
     skipToContent: 'Saltar al contenido principal',
     navServices: 'Servicios',
+    navBusinesses: 'Negocios',
     navDepartments: 'Departamentos',
     navNews: 'Noticias',
     navGovernment: 'Gobierno',
+    navSearch: 'Buscar',
     callMc311: 'Llamar MC311',
     a11yLabel: 'Accesibilidad',
     languageLabel: 'Idioma',
@@ -164,6 +256,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Buscar servicios del Condado de Montgomery',
     popularTasks: 'Tareas frecuentes',
     noResults: 'No se encontraron resultados. Intente otra palabra o llame al MC311.',
+    hubHhsTitle: 'Alimentos, Salud y Ayuda (HHS)',
+    hubHhsMeta: 'SNAP · Medicaid · Ayuda de energía',
+    hubHousingTitle: 'Vivienda y Alquiler',
+    hubHousingMeta: 'Límite 5.2% · Ayuda contra desalojo',
+    hubBusinessTitle: 'Negocios, Empleos y Licitaciones',
+    hubBusinessMeta: 'Subvenciones MOVE · Compras · Carreras',
+    hubGovTitle: 'Gobierno y Concejo',
+    hubGovMeta: 'Mi Concejal · Presupuesto · OIG',
     ribbonMc311Title: 'Centro MC311',
     ribbonMc311Value: 'Marque 311',
     ribbonMc311Sub: '150+ idiomas · 240-777-0311',
@@ -186,6 +286,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterHealth: 'Salud y Ayuda',
     filterParks: 'Parques y Bibliotecas',
     filterBusiness: 'Negocios y Permisos',
+    filterJobs: 'Empleos',
     scheduleHeading: 'Consulte su Horario de Recolección',
     scheduleSubheading:
       'Elija su comunidad o ingrese su código postal para ver los días de basura, reciclaje y residuos de jardín.',
@@ -209,6 +310,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     requestAccommodation: 'Solicitar adaptación',
     footerAddress: '101 Monroe Street, Rockville, MD 20850',
     footerNote: 'Portal conceptual accesible para residentes del Condado de Montgomery, Maryland.',
+    footerPopularHubs: 'Centros Populares',
+    footerGovernment: 'Gobierno y Recursos',
+    footerSafetyPolicies: 'Seguridad y Políticas',
+    footerDocuments: 'Documentos y PDFs',
+    footerCareers: 'Empleos del Condado',
+    footerOpenData: 'Presupuesto y Datos Abiertos',
+    footerPublicRecords: 'Registros Públicos (MPIA)',
+    footerAccessibilityStatement: 'Declaración de Accesibilidad',
+    footerPrivacyPolicy: 'Privacidad y Derechos',
+    footerFollowCounty: 'Conéctese con el Condado',
+    footerBackToTop: 'Volver arriba',
+    footerStaffCms: 'Estudio de Contenido (CMS)',
+    footerLanguagesNote: 'Más de 150 idiomas · Presione 2 para español',
+    footerEmergency: 'Emergencia',
+    footerPoliceNonEmergency: 'Policía (no emergencia)',
+    footerCrisisCenter: 'Centro de Crisis 24/7',
+    footerSuicideLifeline: 'Línea de Crisis y Suicidio',
+    footerOigHotline: 'Línea de Fraude OIG',
+    footerAllDepartments: 'Todos los 28 Departamentos',
+    footerFullSearch: 'Búsqueda Completa y Filtros',
+    footerAlertSignup: 'Alert Montgomery y Avisos',
+    footerRegionalCenters: 'Centros de Servicios Regionales',
+    footerFindCouncilmember: 'Buscar mi Concejal',
+    footerTrashSchedule: 'Horario de Basura y Reciclaje',
+    footerMc311Center: 'Centro de Servicio MC311',
+    feedbackQuestion: '¿Le resultó útil esta página?',
+    feedbackYes: 'Sí',
+    feedbackNo: 'No',
+    feedbackThanksYes: 'Gracias por informarnos. Sus comentarios ayudan a mejorar la información del condado.',
+    feedbackPromptNo: 'Cuéntenos qué faltó o no quedó claro (opcional):',
+    feedbackPlaceholder: 'Ejemplo: enlace roto, formulario faltante o instrucciones poco claras',
+    feedbackSubmit: 'Enviar comentario',
+    feedbackReportMc311: 'Reportar por MC311',
+    feedbackThanksNo: 'Gracias — hemos registrado su comentario para nuestro equipo editorial.',
     mobileHome: 'Inicio',
     mobileServices: 'Servicios',
     mobileSchedule: 'Horario',
@@ -218,9 +353,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     langName: 'Français',
     skipToContent: 'Aller au contenu principal',
     navServices: 'Services',
+    navBusinesses: 'Entreprises',
     navDepartments: 'Départements',
     navNews: 'Actualités',
     navGovernment: 'Gouvernement',
+    navSearch: 'Rechercher',
     callMc311: 'Appeler MC311',
     a11yLabel: 'Accessibilité',
     languageLabel: 'Langue',
@@ -237,6 +374,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Rechercher dans le portail du comté de Montgomery',
     popularTasks: 'Tâches courantes',
     noResults: 'Aucun résultat trouvé. Essayez un autre mot-clé ou appelez le MC311.',
+    hubHhsTitle: 'Aide Alimentaire, Santé (HHS)',
+    hubHhsMeta: 'SNAP · Medicaid · Aide énergie',
+    hubHousingTitle: 'Logement et Loyer',
+    hubHousingMeta: 'Plafond 5,2 % · Aide expulsion',
+    hubBusinessTitle: 'Entreprises, Emplois et Appels d’offres',
+    hubBusinessMeta: 'Subventions MOVE · Marchés · Carrières',
+    hubGovTitle: 'Gouvernement et Conseil',
+    hubGovMeta: 'Élus · Budget ouvert · OIG',
     ribbonMc311Title: 'Support MC311',
     ribbonMc311Value: 'Composez 311',
     ribbonMc311Sub: '150+ langues · 240-777-0311',
@@ -259,6 +404,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterHealth: 'Santé et Social',
     filterParks: 'Parcs et Bibliothèques',
     filterBusiness: 'Entreprises et Permis',
+    filterJobs: 'Emplois',
     scheduleHeading: 'Vérifier Votre Jour de Collecte',
     scheduleSubheading:
       'Sélectionnez votre ville ou entrez un code postal pour connaître les jours de collecte des déchets et du recyclage.',
@@ -282,6 +428,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     requestAccommodation: 'Demander un aménagement',
     footerAddress: '101 Monroe Street, Rockville, MD 20850',
     footerNote: 'Concept de portail résident accessible pour le comté de Montgomery, Maryland.',
+    footerPopularHubs: 'Pôles Populaires',
+    footerGovernment: 'Gouvernement et Ressources',
+    footerSafetyPolicies: 'Sécurité et Politiques',
+    footerDocuments: 'Documents et PDF',
+    footerCareers: 'Carrières du Comté',
+    footerOpenData: 'Budget et Données Ouvertes',
+    footerPublicRecords: 'Archives Publiques (MPIA)',
+    footerAccessibilityStatement: 'Déclaration d’accessibilité',
+    footerPrivacyPolicy: 'Confidentialité et Droits',
+    footerFollowCounty: 'Suivre le Comté de Montgomery',
+    footerBackToTop: 'Haut de page',
+    footerStaffCms: 'Studio de Contenu (CMS)',
+    footerLanguagesNote: 'Plus de 150 langues prises en charge',
+    footerEmergency: 'Urgences',
+    footerPoliceNonEmergency: 'Police (non-urgence)',
+    footerCrisisCenter: 'Centre de Crise 24/7',
+    footerSuicideLifeline: 'Ligne d’aide et crise',
+    footerOigHotline: 'Ligne anti-fraude OIG',
+    footerAllDepartments: 'Les 28 Départements et Bureaux',
+    footerFullSearch: 'Recherche Complète et Filtres',
+    footerAlertSignup: 'Alert Montgomery et Alertes',
+    footerRegionalCenters: 'Centres de Services Régionaux',
+    footerFindCouncilmember: 'Trouver mon Conseiller',
+    footerTrashSchedule: 'Calendrier Déchets et Recyclage',
+    footerMc311Center: 'Centre de Service MC311',
+    feedbackQuestion: 'Cette page vous a-t-elle été utile ?',
+    feedbackYes: 'Oui',
+    feedbackNo: 'Non',
+    feedbackThanksYes: 'Merci pour votre retour. Cela nous aide à garder les informations claires.',
+    feedbackPromptNo: 'Dites-nous ce qui manquait ou manquait de clarté (facultatif) :',
+    feedbackPlaceholder: 'Exemple : lien brisé, formulaire manquant ou instructions peu claires',
+    feedbackSubmit: 'Envoyer',
+    feedbackReportMc311: 'Signaler via MC311',
+    feedbackThanksNo: 'Merci — votre remarque a été enregistrée pour notre équipe.',
     mobileHome: 'Accueil',
     mobileServices: 'Services',
     mobileSchedule: 'Collecte',
@@ -291,9 +471,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     langName: '中文',
     skipToContent: '跳至主要内容',
     navServices: '居民服务',
+    navBusinesses: '商业与招标',
     navDepartments: '政府部门',
     navNews: '新闻与活动',
     navGovernment: '县政府',
+    navSearch: '搜索',
     callMc311: '拨打 MC311',
     a11yLabel: '无障碍显示',
     languageLabel: '语言',
@@ -310,6 +492,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: '搜索蒙哥马利县政府服务与部门',
     popularTasks: '常用服务',
     noResults: '未找到相关结果。请更换关键词或拨打 MC311。',
+    hubHhsTitle: '食品、健康与补助 (HHS)',
+    hubHhsMeta: 'SNAP · 医保规则 · 能源补助',
+    hubHousingTitle: '住房与租金支持',
+    hubHousingMeta: '5.2% 涨幅计算器 · 防驱逐协助',
+    hubBusinessTitle: '商业、就业与招标',
+    hubBusinessMeta: 'MOVE 补助 · 政府采购 · 县府招聘',
+    hubGovTitle: '县政府与县议会',
+    hubGovMeta: '查找议员 · 公开预算 · 监察长',
     ribbonMc311Title: 'MC311 客服',
     ribbonMc311Value: '拨打 311',
     ribbonMc311Sub: '150+ 种语言 · 240-777-0311',
@@ -331,6 +521,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterHealth: '健康与援助',
     filterParks: '公园与图书馆',
     filterBusiness: '商业与许可',
+    filterJobs: '职位招聘',
     scheduleHeading: '查询垃圾与回收时间表',
     scheduleSubheading: '选择社区或输入邮政编码，查看垃圾、回收、园林废弃物与大件清运指南。',
     scheduleInputLabel: '邮政编码或社区',
@@ -349,6 +540,40 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     requestAccommodation: '申请无障碍协助',
     footerAddress: '101 Monroe Street, Rockville, MD 20850',
     footerNote: '马里兰州蒙哥马利县无障碍居民门户改版方案。',
+    footerPopularHubs: '热门服务中心',
+    footerGovernment: '政府与公开资源',
+    footerSafetyPolicies: '安全热线与政策',
+    footerDocuments: '文件与 PDF 表格',
+    footerCareers: '县政府职位招聘',
+    footerOpenData: '公开预算与数据',
+    footerPublicRecords: '公共记录申请 (MPIA)',
+    footerAccessibilityStatement: '无障碍声明',
+    footerPrivacyPolicy: '隐私政策与用户权利',
+    footerFollowCounty: '关注蒙哥马利县',
+    footerBackToTop: '返回顶部',
+    footerStaffCms: '员工内容管理后台 (CMS)',
+    footerLanguagesNote: '支持 150+ 种语言 · 提供免费口译服务',
+    footerEmergency: '紧急报警',
+    footerPoliceNonEmergency: '警方非紧急热线',
+    footerCrisisCenter: '24 小时危机中心',
+    footerSuicideLifeline: '心理危机援助热线',
+    footerOigHotline: '监察长举报热线 (OIG)',
+    footerAllDepartments: '全部 28 个政府部门',
+    footerFullSearch: '全站搜索与筛选',
+    footerAlertSignup: 'Alert Montgomery 预警订阅',
+    footerRegionalCenters: '区域服务中心',
+    footerFindCouncilmember: '查找所在选区议员',
+    footerTrashSchedule: '垃圾与回收时间表',
+    footerMc311Center: 'MC311 客服中心',
+    feedbackQuestion: '此页面对您有帮助吗？',
+    feedbackYes: '有帮助',
+    feedbackNo: '没有帮助',
+    feedbackThanksYes: '感谢反馈！您的意见有助于我们保持政务信息清晰准确。',
+    feedbackPromptNo: '请告诉我们缺少或不清楚的内容（选填）：',
+    feedbackPlaceholder: '例如：链接失效、缺少表格或说明不够清晰',
+    feedbackSubmit: '提交反馈',
+    feedbackReportMc311: '通过 MC311 反馈问题',
+    feedbackThanksNo: '感谢反馈，我们已记录您的意见供内容团队改进。',
     mobileHome: '首页',
     mobileServices: '服务',
     mobileSchedule: '回收日',

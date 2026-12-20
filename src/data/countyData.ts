@@ -7,12 +7,16 @@ import type {
   NewsItem,
 } from '../types/county';
 
+import { COUNTY_PHOTO_LIBRARY } from '../lib/countyMedia';
+
+const _photoMap = Object.fromEntries(COUNTY_PHOTO_LIBRARY.map((p) => [p.key, p.src]));
+
 export const COUNTY_IMAGES = {
-  heroCivic: '/src/assets/images/moco_hero_civic_1797757828888.jpg',
-  transitBus: '/src/assets/images/moco_transit_bus_1797757828979.jpg',
-  libraryCommunity: '/src/assets/images/moco_library_community_1797757829986.jpg',
-  parkGreenway: '/src/assets/images/moco_park_greenway_1797757829667.jpg',
-  councilTownhall: '/src/assets/images/moco_council_townhall_1797757831649.jpg',
+  heroCivic: _photoMap.heroCivic,
+  transitBus: _photoMap.transitBus,
+  libraryCommunity: _photoMap.libraryCommunity,
+  parkGreenway: _photoMap.parkGreenway,
+  councilTownhall: _photoMap.councilTownhall,
 };
 
 export const COUNTY_ALERTS: CountyAlert[] = [
@@ -319,8 +323,8 @@ export const COUNTY_SERVICES: CountyService[] = [
     id: 'county-jobs',
     title: 'County Jobs & Careers',
     shortDesc: 'Browse civil service roles, internships, seasonal positions, and benefits info.',
-    category: 'business',
-    categoryLabel: 'Business & Permits',
+    category: 'jobs',
+    categoryLabel: 'Jobs & Careers',
     departmentId: 'ohr',
     departmentName: 'Office of Human Resources',
     estimatedTime: '20–30 minutes to apply',
@@ -340,6 +344,84 @@ export const COUNTY_SERVICES: CountyService[] = [
     actionLabel: 'Request hiring accommodation',
     keywords: ['jobs', 'careers', 'employment', 'hiring', 'resume', 'internship', 'work'],
     mc311Topic: 'Employment & Application Help',
+  },
+  {
+    id: 'alert-montgomery',
+    title: 'Alert Montgomery Emergency Alerts',
+    shortDesc: 'Get free text, email, and voice alerts for severe weather, traffic, and school closures.',
+    category: 'transit',
+    categoryLabel: 'Transit & Roads',
+    departmentId: 'oemhs',
+    departmentName: 'Emergency Management (OEMHS)',
+    estimatedTime: '3 minutes to sign up',
+    fee: 'Free public service',
+    summary:
+      'Receive official real-time emergency notifications tailored to your home, work, or school ZIP codes across Montgomery County in multiple languages.',
+    steps: [
+      'Choose how you want to be reached: SMS text, email, voice call, or TTY-compatible alert.',
+      'Select the locations and alert topics that matter to your household.',
+      'Update or pause preferences anytime without calling in.',
+    ],
+    requiredDocs: ['Email address or mobile number', 'ZIP code(s) for alerts'],
+    phone: '240-777-2300',
+    tty: '301-251-4850',
+    hours: '24/7 automated alert delivery',
+    onlineAvailable: true,
+    actionLabel: 'Ask about emergency alerts',
+    keywords: ['alert', 'emergency', 'weather', 'snow', 'closure', 'text', 'notification', 'oemhs'],
+    mc311Topic: 'General County Question',
+  },
+  {
+    id: 'gilchrist-center',
+    title: 'Gilchrist Immigrant Resource Center',
+    shortDesc: 'Free ESOL classes, citizenship prep, legal referrals, and multilingual community navigation.',
+    category: 'health',
+    categoryLabel: 'Health & Social',
+    departmentId: 'gilchrist',
+    departmentName: 'Gilchrist Immigrant Resource Center',
+    estimatedTime: 'Walk-in or appointment',
+    fee: 'Free resident programs',
+    summary:
+      'A welcoming county center connecting immigrants and newcomers to English classes, legal clinics, workforce programs, healthcare, and housing guidance.',
+    steps: [
+      'Choose the Wheaton or Gaithersburg Library center, or call 240-777-4940.',
+      'Ask for help in your preferred language—staff speak Spanish, French, Amharic, Chinese, and more.',
+      'Join a weekly ESOL class, citizenship workshop, or free legal consultation.',
+    ],
+    requiredDocs: ['No immigration status paperwork required for county navigation'],
+    phone: '240-777-4940',
+    tty: '301-251-4850',
+    hours: 'Mon–Fri (hours vary by site)',
+    onlineAvailable: true,
+    actionLabel: 'Connect with Gilchrist Center',
+    keywords: ['immigrant', 'esol', 'english', 'citizenship', 'gilchrist', 'newcomer', 'legal', 'spanish'],
+    mc311Topic: 'General County Question',
+  },
+  {
+    id: 'facility-rental',
+    title: 'Rent a School, Room or Athletic Field',
+    shortDesc: 'Reserve county meeting rooms, auditoriums, gyms, or fields through CUPF.',
+    category: 'parks',
+    categoryLabel: 'Parks & Libraries',
+    departmentId: 'cupf',
+    departmentName: 'Community Use of Public Facilities',
+    estimatedTime: '5–10 minutes online',
+    fee: 'Reduced or waived for eligible nonprofits',
+    summary:
+      'Book public school rooms, community centers, and athletic fields outside school hours with accessibility features listed for each space.',
+    steps: [
+      'Check room capacity, location, and accessibility details.',
+      'Submit your preferred dates and group type.',
+      'Confirm insurance requirements and receive permit approval.',
+    ],
+    requiredDocs: ['Organization or contact details', 'Event date and estimated attendance'],
+    phone: '240-777-2725',
+    tty: '301-251-4850',
+    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    onlineAvailable: true,
+    actionLabel: 'Ask about room reservations',
+    keywords: ['rent', 'facility', 'room', 'gym', 'field', 'auditorium', 'cupf', 'meeting space'],
+    mc311Topic: 'General County Question',
   },
 ];
 
@@ -786,15 +868,15 @@ export const COUNTY_EVENTS: CountyEvent[] = [
 export const LEADERSHIP_OFFICES = [
   {
     id: 'exec',
-    role: 'Office of the County Executive',
+    role: 'Office of the County Executive · Will Jawando',
     summary: 'Oversees daily county operations, emergency management, department budgets, and public service delivery.',
     address: '101 Monroe Street, 2nd Floor, Rockville, MD 20850',
     phone: '240-777-2500',
   },
   {
     id: 'council',
-    role: 'Montgomery County Council',
-    summary: 'Enacts local laws, approves the annual operating and capital budgets, and hosts weekly public hearings.',
+    role: 'Montgomery County Council · Concejo del Condado',
+    summary: 'Enacts local laws, approves operating and capital budgets, and hosts accessible weekly public hearings.',
     address: '100 Maryland Avenue, 6th Floor, Rockville, MD 20850',
     phone: '240-777-7900',
   },
@@ -804,5 +886,12 @@ export const LEADERSHIP_OFFICES = [
     summary: 'Coordinates ASL interpreters, CART captioning, Braille/large print documents, and facility accessibility.',
     address: '101 Monroe Street, 9th Floor, Rockville, MD 20850',
     phone: '240-777-6197',
+  },
+  {
+    id: 'oig',
+    role: 'Office of the Inspector General (OIG)',
+    summary: 'Independent watchdog investigating fraud, waste, abuse, and inefficiency in county government programs.',
+    address: '51 Monroe Street, Suite 600, Rockville, MD 20850',
+    phone: '240-777-7644',
   },
 ];

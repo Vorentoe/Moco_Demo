@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
-import { CalendarPlus, MapPin, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowUpRight, CalendarPlus, MapPin, X } from 'lucide-react';
 import type { CountyEvent, EventCategory, NewsItem } from '../types/county';
 import type { TranslationPack } from '../data/translations';
 import { AccessibleImage } from './AccessibleImage';
+import { NewsShareBar } from './NewsShareBar';
 
 interface NewsAndEventsProps {
   t: TranslationPack;
   news: NewsItem[];
   events: CountyEvent[];
   onViewAll?: (tab: 'all' | 'news' | 'events') => void;
+  onOpenArticle?: (articleId: string) => void;
 }
 
 function downloadEventIcs(event: CountyEvent) {
@@ -37,10 +39,27 @@ function downloadEventIcs(event: CountyEvent) {
   URL.revokeObjectURL(url);
 }
 
-export function NewsAndEvents({ t, news, events, onViewAll }: NewsAndEventsProps) {
+export function NewsAndEvents({
+  t,
+  news,
+  events,
+  onViewAll,
+  onOpenArticle,
+}: NewsAndEventsProps) {
   const [selectedArticle, setSelectedArticle] = useState<NewsItem | null>(null);
   const [eventFilter, setEventFilter] = useState<EventCategory>('all');
   const [savedCalendarMsg, setSavedCalendarMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!selectedArticle) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedArticle(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedArticle]);
 
   const leadStory = news[0];
   const secondaryStories = news.slice(1, 3);
@@ -275,18 +294,34 @@ export function NewsAndEvents({ t, news, events, onViewAll }: NewsAndEventsProps
             className="sheet-enter w-full md:max-w-2xl max-h-[90vh] surface-card border border-hairline rounded-t-2xl md:rounded-xl overflow-y-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-10 px-5 sm:px-6 py-3.5 surface-card border-b border-hairline flex items-center justify-between gap-4">
+            <div className="sticky top-0 z-10 px-5 sm:px-6 py-3 surface-card border-b border-hairline flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs font-medium text-muted-ink">
                 {selectedArticle.department} · {selectedArticle.date}
               </p>
-              <button
-                type="button"
-                aria-label="Close article"
-                onClick={() => setSelectedArticle(null)}
-                className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-secondary-ink hover:bg-black/5 cursor-pointer"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
+              <div className="flex items-center gap-2">
+                {onOpenArticle && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = selectedArticle.id;
+                      setSelectedArticle(null);
+                      onOpenArticle(id);
+                    }}
+                    className="btn-civic-secondary inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+                  >
+                    <span>Open on News page</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="button"
+                  aria-label="Close article"
+                  onClick={() => setSelectedArticle(null)}
+                  className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-secondary-ink hover:bg-black/5 cursor-pointer"
+                >
+                  <X className="w-5 h-5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
             {selectedArticle.image && (
               <div className="aspect-[16/9] w-full overflow-hidden">
@@ -294,24 +329,59 @@ export function NewsAndEvents({ t, news, events, onViewAll }: NewsAndEventsProps
                   src={selectedArticle.image}
                   alt={selectedArticle.imageAlt || selectedArticle.title}
                   className="w-full h-full object-cover"
+                  fallbackLabel={selectedArticle.department}
                 />
               </div>
             )}
-            <div className="p-6 sm:p-8 space-y-4">
-              <h3
-                id="news-reader-title"
-                className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink leading-tight"
-              >
-                {selectedArticle.title}
-              </h3>
-              <p className="text-base font-medium text-secondary-ink leading-relaxed">
-                {selectedArticle.deck}
-              </p>
-              <div className="pt-2 space-y-4 text-base text-secondary-ink leading-relaxed max-w-[65ch]">
+            <div className="p-6 sm:p-8 space-y-5">
+              <div className="space-y-3">
+                <p className="text-xs font-medium text-muted-ink">
+                  {selectedArticle.category}
+                  <span aria-hidden="true"> · </span>
+                  <span>{selectedArticle.readTime}</span>
+                </p>
+                <h3
+                  id="news-reader-title"
+                  className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink leading-tight"
+                >
+                  {selectedArticle.title}
+                </h3>
+                <p className="text-base font-medium text-secondary-ink leading-relaxed">
+                  {selectedArticle.deck}
+                </p>
+              </div>
+
+              <NewsShareBar article={selectedArticle} compact />
+
+              <div className="pt-1 space-y-4 text-base text-secondary-ink leading-relaxed max-w-[65ch]">
                 {selectedArticle.body.map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}
               </div>
+
+              {onOpenArticle && (
+                <div className="pt-4 border-t border-hairline flex flex-wrap items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const id = selectedArticle.id;
+                      setSelectedArticle(null);
+                      onOpenArticle(id);
+                    }}
+                    className="btn-civic-primary inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                  >
+                    <span>Open on News page</span>
+                    <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArticle(null)}
+                    className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                  >
+                    Close
+                  </button>
+                </div>
+              )}
             </div>
           </article>
         </div>

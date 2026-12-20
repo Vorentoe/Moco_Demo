@@ -17,6 +17,7 @@ import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 
 interface MC311PageProps {
   initialTopic?: string;
+  initialDraft?: { topic?: string; location?: string; description?: string };
   requests: MC311Request[];
   onSubmitRequest: (req: MC311Request) => void;
   onDeleteRequest?: (id: string) => void;
@@ -440,6 +441,7 @@ function detectBestMatch(text: string): RequestCategoryRule {
 
 export function MC311Page({
   initialTopic,
+  initialDraft,
   requests,
   onSubmitRequest,
   onDeleteRequest,
@@ -451,10 +453,14 @@ export function MC311Page({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const trackSectionRef = useRef<HTMLElement>(null);
 
-  const [formMode, setFormMode] = useState<'describe' | 'full'>(initialTopic ? 'full' : 'describe');
-  const [description, setDescription] = useState('');
-  const [location, setLocation] = useState('');
-  const [selectedTopic, setSelectedTopic] = useState<string>(initialTopic || '');
+  const [formMode, setFormMode] = useState<'describe' | 'full'>(
+    initialTopic || initialDraft?.topic || initialDraft?.description ? 'full' : 'describe',
+  );
+  const [description, setDescription] = useState(initialDraft?.description || '');
+  const [location, setLocation] = useState(initialDraft?.location || '');
+  const [selectedTopic, setSelectedTopic] = useState<string>(
+    initialDraft?.topic || initialTopic || '',
+  );
   const [extraValue, setExtraValue] = useState('');
   const [contact, setContact] = useState('');
   const [needsAccommodation, setNeedsAccommodation] = useState(false);
@@ -469,13 +475,22 @@ export function MC311Page({
   }, []);
 
   useEffect(() => {
+    if (initialDraft && (initialDraft.topic || initialDraft.location || initialDraft.description)) {
+      if (initialDraft.topic) setSelectedTopic(initialDraft.topic);
+      if (initialDraft.location) setLocation(initialDraft.location);
+      if (initialDraft.description) setDescription(initialDraft.description);
+      setFormMode('full');
+      setSubmittedRef(null);
+      setExtraValue('');
+      return;
+    }
     if (initialTopic) {
       setSelectedTopic(initialTopic);
       setFormMode('full');
       setSubmittedRef(null);
       setExtraValue('');
     }
-  }, [initialTopic]);
+  }, [initialTopic, initialDraft]);
 
   const activeRule = useMemo<RequestCategoryRule>(() => {
     if (selectedTopic) {

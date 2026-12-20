@@ -9,7 +9,8 @@ export type ServiceCategory =
   | 'transit'
   | 'health'
   | 'parks'
-  | 'business';
+  | 'business'
+  | 'jobs';
 
 export type EventCategory = 'all' | 'hearing' | 'community' | 'library' | 'recreation';
 
@@ -109,6 +110,8 @@ export interface NewsItem {
   readTime: string;
   department: string;
   image?: string;
+  imageKey?: string;
+  imageUrl?: string;
   imageAlt?: string;
   featured?: boolean;
 }

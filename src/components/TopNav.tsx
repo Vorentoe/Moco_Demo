@@ -1,55 +1,109 @@
+import { Search } from 'lucide-react';
+import mocoOfficialSeal from '../assets/images/moco-official-apple-icon.png';
 import type { TranslationPack } from '../data/translations';
+
+export type ActiveNavKey =
+  | 'home'
+  | 'services'
+  | 'business'
+  | 'departments'
+  | 'news-events'
+  | 'government'
+  | 'mc311'
+  | 'housing'
+  | 'hhs'
+  | 'search';
 
 interface TopNavProps {
   t: TranslationPack;
+  activeRoute?: ActiveNavKey;
   onOpenMC311: (topic?: string) => void;
   onNavigate: (hash: string) => void;
 }
 
-export function TopNav({ t, onOpenMC311, onNavigate }: TopNavProps) {
-  const navItems = [
-    { label: t.navServices, href: '#services' },
-    { label: t.navDepartments, href: '#departments' },
-    { label: t.navNews, href: '#news-events' },
-    { label: t.navGovernment, href: '#government' },
+export function TopNav({ t, activeRoute = 'home', onOpenMC311, onNavigate }: TopNavProps) {
+  const navItems: { key: ActiveNavKey; label: string; href: string }[] = [
+    { key: 'services', label: t.navServices, href: '#services' },
+    { key: 'business', label: t.navBusinesses, href: '#business' },
+    { key: 'departments', label: t.navDepartments, href: '#departments' },
+    { key: 'news-events', label: t.navNews, href: '#news-events' },
+    { key: 'government', label: t.navGovernment, href: '#government-hub' },
   ];
 
   return (
     <header className="sticky top-0 z-40 h-14 md:h-16 surface-header border-b border-hairline">
-      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-line brand wordmark */}
+      <div className="max-w-7xl mx-auto h-full px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-6">
+        {/* Zone 1: County shield logo + single-line brand wordmark */}
         <a
           href="#top"
           onClick={(e) => {
             e.preventDefault();
             onNavigate('#top');
           }}
-          className="font-display text-lg sm:text-xl font-semibold tracking-tight text-primary-ink whitespace-nowrap shrink-0 min-h-[44px] flex items-center"
+          className="font-display text-lg sm:text-xl font-semibold tracking-tight text-primary-ink whitespace-nowrap shrink-0 min-h-[44px] flex items-center gap-2.5"
         >
-          Montgomery County
+          <span className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white overflow-hidden shrink-0 inline-flex items-center justify-center">
+            <img
+              src={mocoOfficialSeal}
+              alt=""
+              aria-hidden="true"
+              className="w-full h-full object-contain scale-[1.18]"
+            />
+          </span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-base sm:text-lg font-semibold tracking-tight text-primary-ink">
+              Montgomery County
+            </span>
+            <span className="text-[11px] font-medium text-secondary-ink tracking-wide mt-0.5">
+              Maryland
+            </span>
+          </span>
         </a>
 
-        {/* Zone 2: 4 concise single-line nav links */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate(item.href);
-              }}
-              className="text-sm font-medium text-secondary-ink hover:text-primary-ink underline-offset-8 hover:underline transition-colors whitespace-nowrap shrink-0 py-2"
-            >
-              {item.label}
-            </a>
-          ))}
+        {/* Zone 2: 5 concise single-line nav links with clear active state */}
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-6 lg:gap-7">
+          {navItems.map((item) => {
+            const isActive = activeRoute === item.key;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  onNavigate(item.href);
+                }}
+                className={`text-sm underline-offset-8 transition-colors whitespace-nowrap shrink-0 py-2 ${
+                  isActive
+                    ? 'font-semibold text-primary-ink underline decoration-2'
+                    : 'font-medium text-secondary-ink hover:text-primary-ink hover:underline'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
-        <div className="flex items-center shrink-0">
+        {/* Zone 3: Quick Search + Primary Action */}
+        <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
+            aria-label={t.navSearch}
+            aria-current={activeRoute === 'search' ? 'page' : undefined}
+            onClick={() => onNavigate('#search')}
+            className={`min-h-[40px] md:min-h-[42px] px-2.5 lg:px-3.5 py-2 rounded-lg text-sm font-semibold inline-flex items-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
+              activeRoute === 'search'
+                ? 'surface-subtle border-[var(--border-strong)] text-primary-ink'
+                : 'surface-canvas border-hairline text-secondary-ink hover:text-primary-ink hover:border-[var(--border-strong)]'
+            }`}
+          >
+            <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span className="hidden lg:inline">{t.navSearch}</span>
+          </button>
+          <button
+            type="button"
+            aria-current={activeRoute === 'mc311' ? 'page' : undefined}
             onClick={() => onOpenMC311()}
             className="btn-civic-primary min-h-[40px] md:min-h-[42px] px-4 py-2 text-sm font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >

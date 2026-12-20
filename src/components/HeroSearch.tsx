@@ -14,6 +14,16 @@ interface SearchResult {
   onSelect: () => void;
 }
 
+function queryMatchesTerms(query: string, terms: string[]): boolean {
+  const words = query
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length >= 2);
+  if (words.length === 0) return false;
+  return words.some((word) => terms.some((term) => term === word || (word.length >= 3 && term.startsWith(word))));
+}
+
 interface HeroSearchProps {
   t: TranslationPack;
   services: CountyService[];
@@ -87,7 +97,7 @@ export function HeroSearch({
         title: n.title,
         meta: `News · ${n.date}`,
         kind: 'news',
-        onSelect: () => onNavigate('#news-events'),
+        onSelect: () => onNavigate(`#news-events/${encodeURIComponent(n.id)}`),
       }));
 
     const eventMatches: SearchResult[] = events
@@ -101,67 +111,185 @@ export function HeroSearch({
         onSelect: () => onNavigate('#news-events'),
       }));
 
-    const mc311Matches: SearchResult[] =
-      'mc311 311 customer service support help report request complaint ticket'
-        .includes(q) || q.includes('311')
-        ? [
-            {
-              id: 'page-mc311',
-              title: 'MC311 Customer Service Center',
-              meta: 'Page · Dial 311 · 150+ languages · Submit & track requests',
-              kind: 'service',
-              onSelect: () => onOpenMC311(),
-            },
-          ]
-        : [];
+    const mc311Matches: SearchResult[] = queryMatchesTerms(q, [
+      'mc311',
+      '311',
+      'customer',
+      'support',
+      'report',
+      'request',
+      'complaint',
+      'ticket',
+      'track',
+    ])
+      ? [
+          {
+            id: 'page-mc311',
+            title: 'MC311 Customer Service Center',
+            meta: 'Page · Dial 311 · 150+ languages · Submit & track requests',
+            kind: 'service',
+            onSelect: () => onOpenMC311(),
+          },
+        ]
+      : [];
 
-    const housingMatches: SearchResult[] =
-      'housing rent eviction landlord tenant mpdu affordable lease repairs code stabilization'.includes(
-        q,
-      )
-        ? [
-            {
-              id: 'page-housing',
-              title: 'Housing Support & Rent Calculator',
-              meta: 'Page · DHCA & HHS · Eviction help, complaint finder & 5.2% cap tool',
-              kind: 'service',
-              onSelect: () => onNavigate('#housing'),
-            },
-          ]
-        : [];
+    const housingMatches: SearchResult[] = queryMatchesTerms(q, [
+      'housing',
+      'rent',
+      'eviction',
+      'landlord',
+      'tenant',
+      'mpdu',
+      'affordable',
+      'lease',
+      'repairs',
+      'stabilization',
+      'mold',
+    ])
+      ? [
+          {
+            id: 'page-housing',
+            title: 'Housing Support & Rent Calculator',
+            meta: 'Page · DHCA & HHS · Eviction help, complaint finder & 5.2% cap tool',
+            kind: 'service',
+            onSelect: () => onNavigate('#housing'),
+          },
+        ]
+      : [];
 
-    const hhsMatches: SearchResult[] =
-      'medicaid snap food benefits hhs dhhs wic 80 hours energy utility bill meap crisis health'.includes(
-        q,
-      )
-        ? [
-            {
-              id: 'page-hhs',
-              title: 'Food, Health & Help with Bills (HHS)',
-              meta: 'Page · DHHS · Benefits finder, Medicaid rules check & crisis help',
-              kind: 'service',
-              onSelect: () => onNavigate('#hhs'),
-            },
-          ]
-        : [];
+    const hhsMatches: SearchResult[] = queryMatchesTerms(q, [
+      'medicaid',
+      'snap',
+      'food',
+      'benefits',
+      'hhs',
+      'dhhs',
+      'wic',
+      'hours',
+      'energy',
+      'utility',
+      'meap',
+      'crisis',
+      'health',
+    ])
+      ? [
+          {
+            id: 'page-hhs',
+            title: 'Food, Health & Help with Bills (HHS)',
+            meta: 'Page · DHHS · Benefits finder, Medicaid rules check & crisis help',
+            kind: 'service',
+            onSelect: () => onNavigate('#hhs'),
+          },
+        ]
+      : [];
 
-    const newsEventsPageMatches: SearchResult[] =
-      'news events announcements press releases hearings calendar meetings'.includes(q)
-        ? [
-            {
-              id: 'page-news-events',
-              title: 'County News & Events',
-              meta: 'Page · Announcements, public hearings & .ics calendar invites',
-              kind: 'news',
-              onSelect: () => onNavigate('#news-events'),
-            },
-          ]
-        : [];
+    const businessMatches: SearchResult[] = queryMatchesTerms(q, [
+      'business',
+      'businesses',
+      'bid',
+      'bids',
+      'procurement',
+      'contract',
+      'contracts',
+      'rfp',
+      'vendor',
+      'grant',
+      'move',
+      'worksource',
+      'mcedc',
+      'jobs',
+      'job',
+      'career',
+      'careers',
+    ])
+      ? [
+          {
+            id: 'page-business',
+            title: 'Businesses, Jobs & County Contracts',
+            meta: 'Page · Business Center, MOVE grants, Procurement bids & Careers',
+            kind: 'service',
+            onSelect: () => onNavigate('#business'),
+          },
+        ]
+      : [];
+
+    const govMatches: SearchResult[] = queryMatchesTerms(q, [
+      'government',
+      'council',
+      'councilmember',
+      'executive',
+      'jawando',
+      'legislation',
+      'budget',
+      'datamontgomery',
+      'countystat',
+      'fraud',
+      'oig',
+      'inspector',
+      'regional',
+      'concejo',
+    ])
+      ? [
+          {
+            id: 'page-gov',
+            title: 'Government, Council & Civic Transparency',
+            meta: 'Page · Find my Councilmember, Open Budget, dataMontgomery & OIG',
+            kind: 'department',
+            onSelect: () => onNavigate('#government-hub'),
+          },
+        ]
+      : [];
+
+    const alertMatches: SearchResult[] = queryMatchesTerms(q, [
+      'alert',
+      'alerts',
+      'emergency',
+      'weather',
+      'snow',
+      'subscribe',
+      'newsletter',
+      'esubscription',
+      'updates',
+    ])
+      ? [
+          {
+            id: 'page-alerts',
+            title: 'Alert Montgomery & County Updates',
+            meta: 'Section · Free text, email & voice emergency alerts by ZIP',
+            kind: 'news',
+            onSelect: () => onNavigate('#alerts'),
+          },
+        ]
+      : [];
+
+    const newsEventsPageMatches: SearchResult[] = queryMatchesTerms(q, [
+      'news',
+      'events',
+      'event',
+      'announcements',
+      'hearing',
+      'hearings',
+      'calendar',
+      'meetings',
+    ])
+      ? [
+          {
+            id: 'page-news-events',
+            title: 'County News & Events',
+            meta: 'Page · Announcements, public hearings & .ics calendar invites',
+            kind: 'news',
+            onSelect: () => onNavigate('#news-events'),
+          },
+        ]
+      : [];
 
     return [
       ...mc311Matches,
       ...housingMatches,
       ...hhsMatches,
+      ...businessMatches,
+      ...govMatches,
+      ...alertMatches,
       ...newsEventsPageMatches,
       ...serviceMatches,
       ...deptMatches,
@@ -220,11 +348,12 @@ export function HeroSearch({
   };
 
   const quickTasks = [
+    { label: 'Food & health (HHS)', action: () => onNavigate('#hhs') },
     { label: 'Housing help', action: () => onNavigate('#housing') },
+    { label: 'County jobs', action: () => onNavigate('#business') },
+    { label: 'Alert Montgomery', action: () => onNavigate('#alerts') },
     { label: 'Pay property tax', action: () => onSelectService(services[0]) },
     { label: 'Trash & recycling day', action: () => onNavigate('#schedule') },
-    { label: 'Ride On transit', action: () => onSelectService(services[4]) },
-    { label: 'Report a pothole', action: () => onOpenMC311('Pothole or Sidewalk Repair') },
   ];
 
   const operationalRibbon = [
@@ -404,6 +533,19 @@ export function HeroSearch({
                       ))}
                     </ul>
                   )}
+                  <div className="px-4 py-2.5 surface-subtle border-t border-hairline flex items-center justify-between gap-2 text-xs">
+                    <span className="text-muted-ink">Need filters by department or topic?</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setOpen(false);
+                        onNavigate(`#search?q=${encodeURIComponent(query.trim())}`);
+                      }}
+                      className="font-semibold accent-text hover:underline underline-offset-4 cursor-pointer whitespace-nowrap"
+                    >
+                      Open full search &amp; filters →
+                    </button>
+                  </div>
                 </div>
               )}
             </form>
@@ -432,6 +574,13 @@ export function HeroSearch({
                   {sample}
                 </button>
               ))}
+              <button
+                type="button"
+                onClick={() => onNavigate('#search')}
+                className="text-xs font-semibold accent-text underline underline-offset-4 hover:opacity-80 cursor-pointer whitespace-nowrap ml-1"
+              >
+                Full search &amp; filters
+              </button>
             </div>
 
             {/* Common tasks inline row */}

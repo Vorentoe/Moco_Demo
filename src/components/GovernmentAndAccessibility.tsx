@@ -5,9 +5,14 @@ import { AccessibleImage } from './AccessibleImage';
 interface GovernmentAndAccessibilityProps {
   t: TranslationPack;
   onOpenMC311: (topic?: string) => void;
+  onOpenGovernment?: () => void;
 }
 
-export function GovernmentAndAccessibility({ t, onOpenMC311 }: GovernmentAndAccessibilityProps) {
+export function GovernmentAndAccessibility({
+  t,
+  onOpenMC311,
+  onOpenGovernment,
+}: GovernmentAndAccessibilityProps) {
   return (
     <section
       id="government"
@@ -37,6 +42,17 @@ export function GovernmentAndAccessibility({ t, onOpenMC311 }: GovernmentAndAcce
                 </div>
               ))}
             </div>
+            {onOpenGovernment && (
+              <div className="mt-5">
+                <button
+                  type="button"
+                  onClick={onOpenGovernment}
+                  className="btn-civic-secondary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
+                >
+                  Open Government, Council &amp; Open Data
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="lg:col-span-6 flex flex-col">

@@ -33,7 +33,7 @@ export function AccessibilityStrip({
   return (
     <section
       aria-label={t.a11yLabel}
-      className="surface-subtle border-b border-hairline"
+      className="no-print surface-subtle border-b border-hairline"
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         {/* Language selector */}

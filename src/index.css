@@ -209,3 +209,34 @@ body {
     transform: translateY(0);
   }
 }
+
+@media print {
+  .no-print,
+  header,
+  footer,
+  nav[aria-label='Mobile quick navigation'] {
+    display: none !important;
+  }
+
+  html,
+  body,
+  .surface-canvas,
+  .surface-card,
+  .surface-subtle {
+    background: #ffffff !important;
+    color: #000000 !important;
+    box-shadow: none !important;
+  }
+
+  article,
+  section,
+  figure {
+    break-inside: avoid;
+  }
+
+  a[href^='http']::after {
+    content: ' (' attr(href) ')';
+    font-size: 0.8em;
+    color: #333333;
+  }
+}

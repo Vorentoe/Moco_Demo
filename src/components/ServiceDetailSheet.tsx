@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
-import { Bookmark, CheckCircle2, Clock, FileText, Phone, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bookmark, Check, CheckCircle2, Clock, FileText, Link2, Phone, X } from 'lucide-react';
 import type { CountyService } from '../types/county';
 
 interface ServiceDetailSheetProps {
@@ -19,7 +19,10 @@ export function ServiceDetailSheet({
   onStartMC311,
   onOpenDepartment,
 }: ServiceDetailSheetProps) {
+  const [copiedLink, setCopiedLink] = useState(false);
+
   useEffect(() => {
+    setCopiedLink(false);
     if (!service) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -29,6 +32,32 @@ export function ServiceDetailSheet({
   }, [service, onClose]);
 
   if (!service) return null;
+
+  const handleCopyServiceLink = async () => {
+    const shareUrl = `${window.location.origin}${window.location.pathname}#service/${encodeURIComponent(service.id)}`;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareUrl);
+      } else {
+        const input = document.createElement('textarea');
+        input.value = shareUrl;
+        input.setAttribute('readonly', 'true');
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        document.body.removeChild(input);
+      }
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2400);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
+  const phoneDigits = service.phone.replace(/[^0-9]/g, '');
+  const ttyDigits = service.tty ? service.tty.replace(/[^0-9]/g, '') : '';
 
   return (
     <div
@@ -137,11 +166,31 @@ export function ServiceDetailSheet({
               <span>Need help by phone?</span>
             </h3>
             <p className="text-sm text-secondary-ink tabular-nums">
-              Direct: <strong className="text-primary-ink">{service.phone}</strong>
+              Direct:{' '}
+              {phoneDigits ? (
+                <a
+                  href={`tel:${phoneDigits}`}
+                  className="font-semibold accent-text underline underline-offset-4"
+                >
+                  {service.phone}
+                </a>
+              ) : (
+                <strong className="text-primary-ink">{service.phone}</strong>
+              )}
               {service.tty && (
                 <>
                   {' '}
-                  · TTY: <strong className="text-primary-ink">{service.tty}</strong>
+                  · TTY:{' '}
+                  {ttyDigits ? (
+                    <a
+                      href={`tel:${ttyDigits}`}
+                      className="font-semibold text-primary-ink underline underline-offset-4"
+                    >
+                      {service.tty}
+                    </a>
+                  ) : (
+                    <strong className="text-primary-ink">{service.tty}</strong>
+                  )}
                 </>
               )}
             </p>
@@ -150,7 +199,7 @@ export function ServiceDetailSheet({
         </div>
 
         {/* Sheet Footer */}
-        <div className="px-5 sm:px-6 py-4 border-t border-hairline surface-card flex flex-col sm:flex-row gap-3 shrink-0 pb-safe">
+        <div className="px-5 sm:px-6 py-4 border-t border-hairline surface-card flex flex-col sm:flex-row gap-2.5 shrink-0 pb-safe">
           <button
             type="button"
             onClick={() => {
@@ -158,23 +207,38 @@ export function ServiceDetailSheet({
               onClose();
               onStartMC311(topic);
             }}
-            className="btn-civic-primary flex-1 min-h-[48px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
+            className="btn-civic-primary flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
           >
             {service.actionLabel}
           </button>
-          <button
-            type="button"
-            aria-pressed={isSaved}
-            onClick={() => onToggleSave(service.id)}
-            className="btn-civic-secondary min-h-[48px] px-4 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-          >
-            <Bookmark
-              className="w-4 h-4"
-              fill={isSaved ? 'currentColor' : 'none'}
-              aria-hidden="true"
-            />
-            <span>{isSaved ? 'Saved' : 'Save service'}</span>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={isSaved}
+              onClick={() => onToggleSave(service.id)}
+              className="btn-civic-secondary flex-1 sm:flex-initial min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              <Bookmark
+                className="w-4 h-4"
+                fill={isSaved ? 'currentColor' : 'none'}
+                aria-hidden="true"
+              />
+              <span>{isSaved ? 'Saved' : 'Save'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCopyServiceLink()}
+              aria-label={`Copy direct link to ${service.title}`}
+              className="btn-civic-secondary min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+            >
+              {copiedLink ? (
+                <Check className="w-4 h-4 accent-text" aria-hidden="true" />
+              ) : (
+                <Link2 className="w-4 h-4" aria-hidden="true" />
+              )}
+              <span>{copiedLink ? 'Copied' : 'Share'}</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>

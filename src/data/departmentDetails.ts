@@ -1463,6 +1463,31 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     category: 'Government',
     overview:
       'Provides legal advice and representation to Montgomery County Government, agencies, and commissions. Note: This office cannot give private legal advice to residents.',
+    divisions: [
+      {
+        name: 'General Counsel & Government Operations',
+        description: 'Advises the County Executive, County Council, and agencies on County Code, contracts, and Maryland Public Information Act (MPIA) compliance.',
+        contact: '240-777-6700',
+      },
+      {
+        name: 'Litigation & Risk Management',
+        description: 'Handles civil litigation, property claims, and administrative hearings on behalf of Montgomery County.',
+      },
+    ],
+    programs: [
+      {
+        title: 'Maryland Public Information Act (MPIA) Legal Guidance',
+        description: 'Coordinates countywide legal standards for public records requests and statutory timelines.',
+        actionLabel: 'Submit an MPIA request',
+        mc311Topic: 'Maryland Public Information Act (MPIA) Records Request',
+      },
+      {
+        title: 'Notice of Claim Against County',
+        description: 'Information on filing a formal written claim for property damage or injury involving county operations.',
+        actionLabel: 'Ask about claims process',
+        mc311Topic: 'General County Question',
+      },
+    ],
     locations: [
       {
         name: 'Executive Office Building',
@@ -1475,6 +1500,10 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         question: 'Can the County Attorney give me personal legal advice?',
         answer: 'No. The Office of the County Attorney represents county government only. For free resident legal help, contact the Bar Foundation or Maryland Legal Aid through MC311.',
+      },
+      {
+        question: 'How do I request public records under the MPIA?',
+        answer: 'Submit your request directly to the department holding the records or start through MC311. Most responses are issued within 10 to 30 calendar days.',
       },
     ],
     mc311Topic: 'General County Question',
@@ -1494,6 +1523,17 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     category: 'Government',
     overview:
       'The Office of the Inspector General is an independent office that investigates suspected fraud, waste, or abuse involving Montgomery County government funds, contracts, or programs.',
+    divisions: [
+      {
+        name: 'Audit & Inspection Division',
+        description: 'Conducts independent performance and compliance audits of county departments, grants, and public agencies.',
+        contact: '240-777-7644',
+      },
+      {
+        name: 'Investigations & Hotline Unit',
+        description: 'Reviews confidential whistleblower complaints and investigates suspected misuse of taxpayer funds.',
+      },
+    ],
     programs: [
       {
         title: 'Confidential Fraud, Waste & Abuse Hotline',
@@ -1501,11 +1541,21 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         actionLabel: 'Contact OIG via MC311',
         mc311Topic: 'General County Question',
       },
+      {
+        title: 'Public Inspection & Audit Reports',
+        description: 'Published findings and corrective-action tracking across county departments, MCPS, Montgomery College, and WSSC Water.',
+        actionLabel: 'Request an OIG report',
+        mc311Topic: 'General County Question',
+      },
     ],
     faqs: [
       {
         question: 'How do I report fraud, waste, or abuse in county government?',
         answer: 'Call the OIG Hotline at 240-777-7644 or email ig@montgomerycountymd.gov. Reports can be made confidentially.',
+      },
+      {
+        question: 'Can I remain anonymous when submitting a tip?',
+        answer: 'Yes. Whistleblowers and residents may submit tips anonymously and are protected from retaliation under County law.',
       },
     ],
     mc311Topic: 'General County Question',
@@ -1588,6 +1638,31 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     category: 'Government',
     overview:
       'OMB prepares the County Executive’s recommended Operating Budget and Capital Improvements Program (CIP) and publishes transparent Open Budget reports for residents.',
+    divisions: [
+      {
+        name: 'Operating Budget & Fiscal Analysis',
+        description: 'Develops annual department budgets, multi-year fiscal plans, and taxpayer revenue forecasts.',
+        contact: '240-777-2800',
+      },
+      {
+        name: 'Capital Improvements Program (CIP)',
+        description: 'Tracks 6-year capital investments in schools, libraries, parks, transit corridors, and facilities.',
+      },
+    ],
+    programs: [
+      {
+        title: 'Open Budget & CountyStat Performance',
+        description: 'Explore interactive line-by-line spending, capital project timelines, and public budget forums.',
+        actionLabel: 'Ask about budget forums',
+        mc311Topic: 'General County Question',
+      },
+    ],
+    faqs: [
+      {
+        question: 'When can residents testify on the annual county budget?',
+        answer: 'The County Executive hosts budget listening forums in the fall and winter, and the County Council holds public hearings in April before final adoption in May.',
+      },
+    ],
     mc311Topic: 'General County Question',
     relatedIds: ['finance', 'oig', 'tebs'],
   },
@@ -1605,6 +1680,25 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     category: 'Government',
     overview:
       'Montgomery County operates five Regional Services Centers—Bethesda-Chevy Chase, East County, Mid-County (Wheaton), Silver Spring, and Upcounty (Germantown)—bringing local problem-solving and community boards close to home.',
+    divisions: [
+      {
+        name: 'Citizens Advisory Boards',
+        description: 'Neighborhood volunteer boards advising the County Executive and Council on local traffic, land use, and services.',
+        contact: '240-777-5300',
+      },
+      {
+        name: 'Urban Districts (Bethesda, Silver Spring, Wheaton)',
+        description: 'Maintains clean, safe, welcoming downtown streetscapes, public plazas, and free community concerts.',
+      },
+    ],
+    programs: [
+      {
+        title: 'Neighborhood Problem Solving & Community Events',
+        description: 'Connect with your regional director for civic association partnerships, plaza permits, and local service coordination.',
+        actionLabel: 'Contact your Regional Center',
+        mc311Topic: 'General County Question',
+      },
+    ],
     locations: [
       {
         name: 'Bethesda-Chevy Chase Regional Services Center',
@@ -1632,6 +1726,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
       },
     ],
+    faqs: [
+      {
+        question: 'Can civic associations reserve meeting rooms at Regional Services Centers?',
+        answer: 'Yes. Community groups can request meeting rooms and civic plaza spaces through CUPF or directly with their regional center.',
+      },
+    ],
     mc311Topic: 'General County Question',
     relatedIds: ['dhhs', 'gilchrist', 'cupf'],
   },
@@ -1649,6 +1749,31 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     category: 'Health & Social',
     overview:
       'The Gilchrist Immigrant Resource Center serves as a welcoming front door for newcomers and immigrant families—offering free English conversation classes, citizenship workshops, legal referrals, and navigation in multiple languages.',
+    divisions: [
+      {
+        name: 'Multilingual Information & Referral',
+        description: 'One-on-one help connecting newcomers to healthcare, housing, schools, and job training in Spanish, French, Amharic, Chinese, Korean, and more.',
+        contact: '240-777-4940',
+      },
+      {
+        name: 'ESOL & Citizenship Education',
+        description: 'Free beginner-to-advanced English classes, computer literacy, and U.S. naturalization exam preparation.',
+      },
+    ],
+    programs: [
+      {
+        title: 'Free Legal Clinics & Pro Bono Referrals',
+        description: 'Monthly immigration and family legal clinics staffed by volunteer attorneys.',
+        actionLabel: 'Request legal clinic schedule',
+        mc311Topic: 'General County Question',
+      },
+      {
+        title: 'English (ESOL) & Citizenship Classes',
+        description: 'In-person and online classes hosted at Wheaton, Gaithersburg, and East County libraries.',
+        actionLabel: 'Ask about ESOL registration',
+        mc311Topic: 'General County Question',
+      },
+    ],
     locations: [
       {
         name: 'Wheaton Main Office',

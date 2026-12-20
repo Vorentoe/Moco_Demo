@@ -190,6 +190,30 @@ export function Footer({
               </li>
               <li>
                 <a
+                  href="#transit"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('#transit');
+                  }}
+                  className={linkClass}
+                >
+                  Transit, Ride On &amp; Roads
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#parks-rec"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('#parks-rec');
+                  }}
+                  className={linkClass}
+                >
+                  Libraries, Parks &amp; Recreation
+                </a>
+              </li>
+              <li>
+                <a
                   href="#schedule"
                   onClick={(e) => {
                     e.preventDefault();
@@ -241,6 +265,18 @@ export function Footer({
                   className={linkClass}
                 >
                   {t.hubGovTitle}
+                </a>
+              </li>
+              <li>
+                <a
+                  href="#voting"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onNavigate('#voting');
+                  }}
+                  className={linkClass}
+                >
+                  Elections &amp; Voting
                 </a>
               </li>
               <li>

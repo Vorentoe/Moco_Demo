@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, CalendarPlus, MapPin, X } from 'lucide-react';
-import type { CountyEvent, EventCategory, NewsItem } from '../types/county';
+import type { CountyEvent, NewsItem } from '../types/county';
 import type { TranslationPack } from '../data/translations';
 import { AccessibleImage } from './AccessibleImage';
 import { NewsShareBar } from './NewsShareBar';
@@ -47,7 +47,6 @@ export function NewsAndEvents({
   onOpenArticle,
 }: NewsAndEventsProps) {
   const [selectedArticle, setSelectedArticle] = useState<NewsItem | null>(null);
-  const [eventFilter, setEventFilter] = useState<EventCategory>('all');
   const [savedCalendarMsg, setSavedCalendarMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -63,19 +62,7 @@ export function NewsAndEvents({
 
   const leadStory = news[0];
   const secondaryStories = news.slice(1, 3);
-
-  const filteredEvents = useMemo(() => {
-    const list = eventFilter === 'all' ? events : events.filter((e) => e.category === eventFilter);
-    return list.slice(0, 4);
-  }, [events, eventFilter]);
-
-  const eventTabs: { id: EventCategory; label: string }[] = [
-    { id: 'all', label: 'All' },
-    { id: 'hearing', label: 'Hearings' },
-    { id: 'community', label: 'Community' },
-    { id: 'library', label: 'Libraries' },
-    { id: 'recreation', label: 'Recreation' },
-  ];
+  const highlightedEvents = useMemo(() => events.slice(0, 3), [events]);
 
   return (
     <section id="news" className="py-14 lg:py-20 surface-card border-b border-hairline scroll-mt-20">
@@ -183,38 +170,26 @@ export function NewsAndEvents({
           </div>
         </div>
 
-        {/* Upcoming Public Meetings & Events */}
-        <div id="events" className="mt-16 pt-12 border-t border-hairline scroll-mt-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        {/* Compact Upcoming Meetings & Events Preview (full filterable calendar lives on #news-events) */}
+        <div id="events" className="mt-14 pt-10 border-t border-hairline scroll-mt-24">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h3 className="font-display text-2xl font-semibold text-primary-ink tracking-tight">
                 {t.eventsHeading}
               </h3>
-              <p className="mt-1.5 text-sm text-secondary-ink">
-                Every public hearing lists accessibility accommodations upfront. Download any event to your calendar.
+              <p className="mt-1 text-sm text-secondary-ink">
+                Every public hearing lists accessibility accommodations upfront.
               </p>
             </div>
-            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter county events">
-              {eventTabs.map((tab) => {
-                const active = eventFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setEventFilter(tab.id)}
-                    className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors cursor-pointer whitespace-nowrap ${
-                      active
-                        ? 'btn-civic-primary border-transparent'
-                        : 'surface-canvas border-hairline text-secondary-ink hover:text-primary-ink'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                );
-              })}
-            </div>
+            {onViewAll && (
+              <button
+                type="button"
+                onClick={() => onViewAll('events')}
+                className="btn-civic-secondary min-h-[40px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap self-start sm:self-end cursor-pointer"
+              >
+                Filter all {events.length} events
+              </button>
+            )}
           </div>
 
           {savedCalendarMsg && (
@@ -227,8 +202,8 @@ export function NewsAndEvents({
             </p>
           )}
 
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredEvents.map((evt) => (
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            {highlightedEvents.map((evt) => (
               <article
                 key={evt.id}
                 className="surface-canvas border border-hairline rounded-xl p-5 flex flex-col justify-between gap-4"
@@ -238,14 +213,11 @@ export function NewsAndEvents({
                     {evt.categoryLabel}
                     <span aria-hidden="true"> · </span>
                     <span>{evt.dateDisplay}</span>
-                    <span aria-hidden="true"> · </span>
-                    <span>{evt.timeDisplay}</span>
                   </p>
                   <h4 className="mt-1.5 text-base font-semibold text-primary-ink leading-snug">
                     {evt.title}
                   </h4>
-                  <p className="mt-1.5 text-sm text-secondary-ink leading-relaxed">{evt.summary}</p>
-                  <p className="mt-2.5 text-xs text-muted-ink flex items-start gap-1.5">
+                  <p className="mt-2 text-xs text-muted-ink flex items-start gap-1.5">
                     <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
                     <span>{evt.location}</span>
                   </p>
@@ -258,7 +230,7 @@ export function NewsAndEvents({
                       downloadEventIcs(evt);
                       setSavedCalendarMsg(`Calendar invite (.ics) downloaded for "${evt.title}".`);
                     }}
-                    className="inline-flex items-center gap-2 text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer min-h-[36px]"
+                    className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer min-h-[36px]"
                   >
                     <CalendarPlus className="w-4 h-4" aria-hidden="true" />
                     <span>Add to calendar (.ics)</span>
@@ -267,17 +239,6 @@ export function NewsAndEvents({
               </article>
             ))}
           </div>
-          {onViewAll && events.length > 4 && (
-            <div className="mt-6">
-              <button
-                type="button"
-                onClick={() => onViewAll('events')}
-                className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
-              >
-                See all {events.length} upcoming meetings &amp; events
-              </button>
-            </div>
-          )}
         </div>
       </div>
 

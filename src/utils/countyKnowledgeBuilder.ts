@@ -91,9 +91,27 @@ export function buildCountyRagChunks(data: {
     },
     {
       id: 'hub-alerts',
-      title: 'Alert Montgomery Hub',
+      title: 'County Status & Emergency Alerts Hub',
       route: '#alerts',
-      text: 'Route #alerts — Alert Montgomery free emergency text, email, and voice alerts for severe weather, traffic, and county operating status.',
+      text: 'Route #alerts — County Operating Status & Emergency Alerts: Current county office/transit/library/trash operating status, active advisories, Alert Montgomery free SMS/email alerts, emergency hotlines (911, 988, Crisis Center 240-777-4000), and utility outage contacts (Pepco, BGE, WSSC Water).',
+    },
+    {
+      id: 'hub-transit',
+      title: 'Transit, Ride On & Roads Hub',
+      route: '#transit',
+      text: 'Route #transit — Transit, Ride On & Roads (MCDOT): Ride On bus routes, free Youth Cruiser and Senior/Disability SmarTrip fares, Flash BRT on US 29, Ride On Flex & Call-n-Ride, Bethesda/Silver Spring/Wheaton public parking garages (free Sundays & county holidays), pothole, streetlight, sidewalk, and snow plowing requests.',
+    },
+    {
+      id: 'hub-parks-rec',
+      title: 'Libraries, Parks & Recreation Hub',
+      route: '#parks-rec',
+      text: 'Route #parks-rec — Libraries, Parks & Recreation: 21 MCPL public library branches (free cards, no overdue fines, Wi-Fi hotspots, study rooms), County Recreation (free resident fitness passes, pools, senior centers, Rec Assist financial aid), and CUPF school/community space permits.',
+    },
+    {
+      id: 'hub-voting',
+      title: 'Elections & Voting Hub',
+      route: '#voting',
+      text: 'Route #voting — Elections & Voting (Board of Elections, 240-777-8500): Check voter registration, request a mail-in ballot, locate early voting centers and 24/7 ballot drop boxes, accessible voting machines & curbside voting, and paid Election Judge / student helper applications.',
     },
   ];
 

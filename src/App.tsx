@@ -27,7 +27,6 @@ import { ScheduleLookup } from './components/ScheduleLookup';
 import { DepartmentsSection } from './components/DepartmentsSection';
 import { DepartmentPage } from './components/DepartmentPage';
 import { NewsAndEvents } from './components/NewsAndEvents';
-import { GovernmentAndAccessibility } from './components/GovernmentAndAccessibility';
 import { ServiceDetailSheet } from './components/ServiceDetailSheet';
 import { MC311Page } from './components/MC311Page';
 import { HousingSupportPage } from './components/HousingSupportPage';
@@ -35,7 +34,10 @@ import { HHSPage } from './components/HHSPage';
 import { NewsEventsPage } from './components/NewsEventsPage';
 import { BusinessPage } from './components/BusinessPage';
 import { GovernmentPage } from './components/GovernmentPage';
-import { AlertsSignupBand } from './components/AlertsSignupBand';
+import { AlertsStatusPage } from './components/AlertsStatusPage';
+import { TransitHubPage } from './components/TransitHubPage';
+import { ParksLibrariesPage } from './components/ParksLibrariesPage';
+import { VotingHubPage } from './components/VotingHubPage';
 import { StaffCMSPage } from './components/StaffCMSPage';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { Footer } from './components/Footer';
@@ -148,6 +150,18 @@ export default function App() {
   const [governmentPageActive, setGovernmentPageActive] = useState<boolean>(
     () => window.location.hash === '#government-hub',
   );
+  const [alertsPageActive, setAlertsPageActive] = useState<boolean>(
+    () => window.location.hash === '#alerts',
+  );
+  const [transitPageActive, setTransitPageActive] = useState<boolean>(
+    () => window.location.hash === '#transit',
+  );
+  const [parksRecPageActive, setParksRecPageActive] = useState<boolean>(
+    () => window.location.hash === '#parks-rec',
+  );
+  const [votingPageActive, setVotingPageActive] = useState<boolean>(
+    () => window.location.hash === '#voting',
+  );
   const [staffCmsActive, setStaffCmsActive] = useState<boolean>(
     () => window.location.hash === '#staff-cms',
   );
@@ -196,6 +210,10 @@ export default function App() {
       setActiveNewsArticleId(null);
       setBusinessPageActive(false);
       setGovernmentPageActive(false);
+      setAlertsPageActive(false);
+      setTransitPageActive(false);
+      setParksRecPageActive(false);
+      setVotingPageActive(false);
       setStaffCmsActive(false);
       setSearchPageActive(false);
       setActiveDepartmentId(null);
@@ -252,6 +270,30 @@ export default function App() {
       if (h === '#government-hub') {
         clearPages();
         setGovernmentPageActive(true);
+        setActiveMobileTab('home');
+        return;
+      }
+      if (h === '#alerts') {
+        clearPages();
+        setAlertsPageActive(true);
+        setActiveMobileTab('home');
+        return;
+      }
+      if (h === '#transit') {
+        clearPages();
+        setTransitPageActive(true);
+        setActiveMobileTab('home');
+        return;
+      }
+      if (h === '#parks-rec') {
+        clearPages();
+        setParksRecPageActive(true);
+        setActiveMobileTab('home');
+        return;
+      }
+      if (h === '#voting') {
+        clearPages();
+        setVotingPageActive(true);
         setActiveMobileTab('home');
         return;
       }
@@ -358,6 +400,10 @@ export default function App() {
     setActiveNewsArticleId(null);
     setBusinessPageActive(false);
     setGovernmentPageActive(false);
+    setAlertsPageActive(false);
+    setTransitPageActive(false);
+    setParksRecPageActive(false);
+    setVotingPageActive(false);
     setStaffCmsActive(false);
     setSearchPageActive(false);
     setActiveDepartmentId(null);
@@ -401,6 +447,34 @@ export default function App() {
     window.history.pushState(null, '', '#government-hub');
   }, [resetSubpages]);
 
+  const handleOpenAlerts = useCallback(() => {
+    resetSubpages();
+    setAlertsPageActive(true);
+    setActiveMobileTab('home');
+    window.history.pushState(null, '', '#alerts');
+  }, [resetSubpages]);
+
+  const handleOpenTransit = useCallback(() => {
+    resetSubpages();
+    setTransitPageActive(true);
+    setActiveMobileTab('home');
+    window.history.pushState(null, '', '#transit');
+  }, [resetSubpages]);
+
+  const handleOpenParksRec = useCallback(() => {
+    resetSubpages();
+    setParksRecPageActive(true);
+    setActiveMobileTab('home');
+    window.history.pushState(null, '', '#parks-rec');
+  }, [resetSubpages]);
+
+  const handleOpenVoting = useCallback(() => {
+    resetSubpages();
+    setVotingPageActive(true);
+    setActiveMobileTab('home');
+    window.history.pushState(null, '', '#voting');
+  }, [resetSubpages]);
+
   const handleOpenNewsEvents = useCallback(
     (tab: 'all' | 'news' | 'events' = 'all') => {
       resetSubpages();
@@ -428,9 +502,29 @@ export default function App() {
     [resetSubpages],
   );
 
+  const handleSelectService = useCallback((service: CountyService | null) => {
+    setSelectedService(service);
+    if (service) {
+      window.history.pushState(null, '', `#service/${encodeURIComponent(service.id)}`);
+    } else if (window.location.hash.startsWith('#service/')) {
+      window.history.replaceState(null, '', '#services');
+    }
+  }, []);
+
   const handleNavigate = useCallback(
     (hash: string) => {
       setMobileMenuOpen(false);
+      if (hash.startsWith('#service/')) {
+        const svcMatch = hash.match(/^#service\/(.+)$/);
+        if (svcMatch) {
+          const svcId = decodeURIComponent(svcMatch[1]);
+          const found = cmsStore.services.find((s) => s.id === svcId);
+          if (found) {
+            handleSelectService(found);
+            return;
+          }
+        }
+      }
       if (hash === '#search' || hash.startsWith('#search?')) {
         resetSubpages();
         const parsed = parseSearchHashParams(hash);
@@ -471,6 +565,22 @@ export default function App() {
         handleOpenGovernment();
         return;
       }
+      if (hash === '#alerts') {
+        handleOpenAlerts();
+        return;
+      }
+      if (hash === '#transit') {
+        handleOpenTransit();
+        return;
+      }
+      if (hash === '#parks-rec') {
+        handleOpenParksRec();
+        return;
+      }
+      if (hash === '#voting') {
+        handleOpenVoting();
+        return;
+      }
       if (hash === '#news-events') {
         handleOpenNewsEvents('all');
         return;
@@ -490,6 +600,10 @@ export default function App() {
         newsEventsPageActive ||
         businessPageActive ||
         governmentPageActive ||
+        alertsPageActive ||
+        transitPageActive ||
+        parksRecPageActive ||
+        votingPageActive ||
         staffCmsActive ||
         searchPageActive;
       if (wasSubpage) {
@@ -519,6 +633,7 @@ export default function App() {
       }
     },
     [
+      cmsStore.services,
       prefs.reducedMotion,
       activeDepartmentId,
       mc311PageActive,
@@ -527,13 +642,22 @@ export default function App() {
       newsEventsPageActive,
       businessPageActive,
       governmentPageActive,
+      alertsPageActive,
+      transitPageActive,
+      parksRecPageActive,
+      votingPageActive,
       staffCmsActive,
       searchPageActive,
       resetSubpages,
+      handleSelectService,
       handleOpenHousing,
       handleOpenHHS,
       handleOpenBusiness,
       handleOpenGovernment,
+      handleOpenAlerts,
+      handleOpenTransit,
+      handleOpenParksRec,
+      handleOpenVoting,
       handleOpenNewsEvents,
       handleOpenNewsArticle,
     ],
@@ -660,6 +784,22 @@ export default function App() {
   const visibleDocuments = cmsStore.documents.filter((d) => previewDrafts || isPublished(d));
   const visibleDepartments = cmsStore.departments;
 
+  // Open direct shareable #service/<id> links on initial load or hash navigation
+  useEffect(() => {
+    const syncServiceFromHash = () => {
+      const match = window.location.hash.match(/^#service\/(.+)$/);
+      if (!match) return;
+      const svcId = decodeURIComponent(match[1]);
+      const found = visibleServices.find((s) => s.id === svcId);
+      if (found) {
+        setSelectedService(found);
+      }
+    };
+    syncServiceFromHash();
+    window.addEventListener('hashchange', syncServiceFromHash);
+    return () => window.removeEventListener('hashchange', syncServiceFromHash);
+  }, [visibleServices]);
+
   const currentPageMeta = useMemo(() => {
     if (staffCmsActive) {
       return { key: 'staff-cms', label: 'Staff Content Studio', title: 'Staff Content Studio | Montgomery County, MD' };
@@ -667,6 +807,18 @@ export default function App() {
     if (searchPageActive) {
       const label = searchInitialType === 'document' ? 'Documents & PDFs' : 'Search & Directory';
       return { key: `search:${searchInitialType}`, label, title: `${label} | Montgomery County, MD` };
+    }
+    if (alertsPageActive) {
+      return { key: 'alerts', label: 'County Status & Emergency Alerts', title: 'County Status & Emergency Alerts | Montgomery County, MD' };
+    }
+    if (transitPageActive) {
+      return { key: 'transit', label: 'Transit, Ride On & Roads', title: 'Transit, Ride On & Roads | Montgomery County, MD' };
+    }
+    if (parksRecPageActive) {
+      return { key: 'parks-rec', label: 'Libraries, Parks & Recreation', title: 'Libraries, Parks & Recreation | Montgomery County, MD' };
+    }
+    if (votingPageActive) {
+      return { key: 'voting', label: 'Elections & Voting', title: 'Elections & Voting | Montgomery County, MD' };
     }
     if (mc311PageActive) {
       return { key: 'mc311', label: 'MC311 Customer Service Center', title: 'MC311 Service Center | Montgomery County, MD' };
@@ -715,6 +867,10 @@ export default function App() {
     staffCmsActive,
     searchPageActive,
     searchInitialType,
+    alertsPageActive,
+    transitPageActive,
+    parksRecPageActive,
+    votingPageActive,
     mc311PageActive,
     housingPageActive,
     hhsPageActive,
@@ -887,7 +1043,7 @@ export default function App() {
             documents={visibleDocuments}
             savedServiceIds={savedServiceIds}
             onToggleSaveService={handleToggleSaveService}
-            onSelectService={setSelectedService}
+            onSelectService={handleSelectService}
             onOpenDepartment={handleSelectDepartment}
             onNavigate={handleNavigate}
             onOpenMC311={handleOpenMC311}
@@ -897,7 +1053,7 @@ export default function App() {
           <BusinessPage
             services={visibleServices}
             onGoHome={() => handleNavigate('#top')}
-            onSelectService={setSelectedService}
+            onSelectService={handleSelectService}
             onOpenDepartment={handleSelectDepartment}
             onOpenMC311={handleOpenMC311}
           />
@@ -924,6 +1080,38 @@ export default function App() {
             onSelectArticle={handleOpenNewsArticle}
             onGoHome={() => handleNavigate('#top')}
           />
+        ) : alertsPageActive ? (
+          <AlertsStatusPage
+            alerts={visibleAlerts}
+            onGoHome={() => handleNavigate('#top')}
+            onNavigate={handleNavigate}
+            onOpenDepartment={handleSelectDepartment}
+            onOpenMC311={handleOpenMC311}
+          />
+        ) : transitPageActive ? (
+          <TransitHubPage
+            services={visibleServices}
+            onGoHome={() => handleNavigate('#top')}
+            onSelectService={handleSelectService}
+            onOpenDepartment={handleSelectDepartment}
+            onOpenMC311={handleOpenMC311}
+          />
+        ) : parksRecPageActive ? (
+          <ParksLibrariesPage
+            services={visibleServices}
+            events={visibleEvents}
+            onGoHome={() => handleNavigate('#top')}
+            onSelectService={handleSelectService}
+            onOpenDepartment={handleSelectDepartment}
+            onOpenMC311={handleOpenMC311}
+            onOpenNewsEvents={handleOpenNewsEvents}
+          />
+        ) : votingPageActive ? (
+          <VotingHubPage
+            onGoHome={() => handleNavigate('#top')}
+            onOpenDepartment={handleSelectDepartment}
+            onOpenMC311={handleOpenMC311}
+          />
         ) : housingPageActive ? (
           <HousingSupportPage
             onGoHome={() => handleNavigate('#top')}
@@ -939,7 +1127,7 @@ export default function App() {
             onDeleteRequest={handleDeleteMC311}
             onGoHome={() => handleNavigate('#top')}
             onOpenDepartment={handleSelectDepartment}
-            onSelectService={setSelectedService}
+            onSelectService={handleSelectService}
             onNavigate={handleNavigate}
           />
         ) : activeDepartmentId ? (
@@ -954,7 +1142,7 @@ export default function App() {
                 onBackToDirectory={() => handleNavigate('#departments')}
                 onGoHome={() => handleNavigate('#top')}
                 onSelectDepartment={handleSelectDepartment}
-                onSelectService={setSelectedService}
+                onSelectService={handleSelectService}
                 onOpenMC311={handleOpenMC311}
                 onOpenHousing={handleOpenHousing}
                 onOpenHHS={handleOpenHHS}
@@ -969,18 +1157,18 @@ export default function App() {
               departments={visibleDepartments}
               news={visibleNews}
               events={visibleEvents}
-              onSelectService={setSelectedService}
+              onSelectService={handleSelectService}
               onSelectDepartment={handleSelectDepartment}
               onNavigate={handleNavigate}
               onOpenMC311={handleOpenMC311}
             />
 
-            {/* Clear Audience & Support Hubs Strip so major pages are never hidden */}
+            {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
             <section
-              aria-label="Key support hubs"
+              aria-label="Key county hubs"
               className="surface-subtle border-b border-hairline py-6"
             >
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 {[
                   {
                     label: t.hubHhsTitle,
@@ -993,9 +1181,29 @@ export default function App() {
                     onClick: handleOpenHousing,
                   },
                   {
+                    label: 'Transit, Ride On & Roads',
+                    meta: 'Bus fares · Parking · Potholes',
+                    onClick: handleOpenTransit,
+                  },
+                  {
+                    label: 'Libraries, Parks & Rec',
+                    meta: '21 branches · Pools · Permits',
+                    onClick: handleOpenParksRec,
+                  },
+                  {
                     label: t.hubBusinessTitle,
                     meta: t.hubBusinessMeta,
                     onClick: handleOpenBusiness,
+                  },
+                  {
+                    label: 'County Status & Alerts',
+                    meta: 'Operating status · Alert Montgomery',
+                    onClick: handleOpenAlerts,
+                  },
+                  {
+                    label: 'Elections & Voting',
+                    meta: 'Register · Mail-in · Drop boxes',
+                    onClick: handleOpenVoting,
                   },
                   {
                     label: t.hubGovTitle,
@@ -1023,7 +1231,7 @@ export default function App() {
               showSavedOnly={showSavedOnly}
               onToggleShowSavedOnly={setShowSavedOnly}
               onToggleSave={handleToggleSaveService}
-              onSelectService={setSelectedService}
+              onSelectService={handleSelectService}
             />
 
             <ScheduleLookup
@@ -1045,14 +1253,6 @@ export default function App() {
               events={visibleEvents}
               onViewAll={handleOpenNewsEvents}
               onOpenArticle={handleOpenNewsArticle}
-            />
-
-            <AlertsSignupBand onOpenDepartment={handleSelectDepartment} />
-
-            <GovernmentAndAccessibility
-              t={t}
-              onOpenMC311={handleOpenMC311}
-              onOpenGovernment={handleOpenGovernment}
             />
           </>
         )}
@@ -1123,10 +1323,13 @@ export default function App() {
                 { label: t.footerDocuments, href: '#search?type=document' },
                 { label: t.hubHhsTitle, href: '#hhs' },
                 { label: t.hubHousingTitle, href: '#housing' },
+                { label: 'Transit, Ride On & Roads', href: '#transit' },
+                { label: 'Libraries, Parks & Recreation', href: '#parks-rec' },
                 { label: t.hubBusinessTitle, href: '#business' },
+                { label: 'County Status & Emergency Alerts', href: '#alerts' },
+                { label: 'Elections & Voting', href: '#voting' },
                 { label: t.navDepartments, href: '#departments' },
                 { label: t.navNews, href: '#news-events' },
-                { label: t.footerAlertSignup, href: '#alerts' },
                 { label: t.navGovernment, href: '#government-hub' },
               ].map((link) => (
                 <button
@@ -1168,7 +1371,7 @@ export default function App() {
       <ServiceDetailSheet
         service={selectedService}
         isSaved={selectedService ? savedServiceIds.includes(selectedService.id) : false}
-        onClose={() => setSelectedService(null)}
+        onClose={() => handleSelectService(null)}
         onToggleSave={handleToggleSaveService}
         onStartMC311={(topic) => handleOpenMC311(topic)}
         onOpenDepartment={handleSelectDepartment}

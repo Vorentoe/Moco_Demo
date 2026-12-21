@@ -1,14 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ArrowUpRight, CalendarPlus, MapPin, Printer, Search, X } from 'lucide-react';
 import type { CountyEvent, EventCategory, NewsItem } from '../types/county';
+import type { CMSPageHeroOverride } from '../types/cms';
 import { AccessibleImage } from './AccessibleImage';
 import { NewsShareBar } from './NewsShareBar';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface NewsEventsPageProps {
   news: NewsItem[];
   events: CountyEvent[];
   initialTab?: 'all' | 'news' | 'events';
   activeArticleId?: string | null;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onSelectArticle?: (articleId: string | null) => void;
   onGoHome: () => void;
 }
@@ -61,6 +66,9 @@ export function NewsEventsPage({
   events,
   initialTab = 'all',
   activeArticleId = null,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onSelectArticle,
   onGoHome,
 }: NewsEventsPageProps) {
@@ -328,17 +336,29 @@ export function NewsEventsPage({
           </div>
 
           <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-2xl">
+            <div
+              className={`max-w-2xl ${
+                visualEditMode ? 'rounded-xl p-3 -m-3 ring-2 ring-sky-500/70' : ''
+              }`}
+            >
+              {visualEditMode && (
+                <WixHeroEditButton onClick={onEditHero} label="Edit News & Events header" />
+              )}
+              {heroOverride?.kicker?.trim() && (
+                <p className="text-xs font-semibold uppercase tracking-wide accent-text mb-1.5">
+                  {heroOverride.kicker.trim()}
+                </p>
+              )}
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                News &amp; Events
+                {heroOverride?.title?.trim() || 'News & Events'}
               </h1>
               <p className="mt-3 text-base sm:text-lg text-secondary-ink leading-relaxed">
-                Official announcements, seasonal service updates, accessible public hearings, and
-                community clinics across Montgomery County.
+                {heroOverride?.subtitle?.trim() ||
+                  'Official announcements, seasonal service updates, accessible public hearings, and community clinics across Montgomery County.'}
               </p>
             </div>
 

@@ -3,8 +3,11 @@ import { ArrowRight, BookOpen, Bus, Phone, Recycle, Search, X } from 'lucide-rea
 import { COUNTY_IMAGES } from '../data/countyData';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import type { CountyDepartment, CountyEvent, CountyService, NewsItem } from '../types/county';
+import type { CMSPageHeroOverride } from '../types/cms';
 import type { TranslationPack } from '../data/translations';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface SearchResult {
   id: string;
@@ -30,6 +33,9 @@ interface HeroSearchProps {
   departments: CountyDepartment[];
   news: NewsItem[];
   events: CountyEvent[];
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onSelectService: (service: CountyService) => void;
   onSelectDepartment: (id: string) => void;
   onNavigate: (hash: string) => void;
@@ -42,6 +48,9 @@ export function HeroSearch({
   departments,
   news,
   events,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onSelectService,
   onSelectDepartment,
   onNavigate,
@@ -387,20 +396,43 @@ export function HeroSearch({
     },
   ];
 
+  const heroSrc =
+    heroOverride?.imageKey || heroOverride?.imageUrl
+      ? resolveMediaImageSrc({
+          imageKey: heroOverride?.imageKey,
+          imageUrl: heroOverride?.imageUrl,
+          fallbackKey: 'heroCivic',
+        })
+      : COUNTY_IMAGES.heroCivic;
+  const heroAlt =
+    heroOverride?.imageAlt?.trim() ||
+    (heroOverride?.imageKey && COUNTY_MEDIA_MAP[heroOverride.imageKey]?.defaultAlt) ||
+    'Sunlit modern civic plaza and public library in Montgomery County, Maryland with mature oak trees and accessible walkways used by diverse residents.';
+  const heroCaption =
+    heroOverride?.caption?.trim() ||
+    'Accessible civic spaces and libraries across Rockville, Silver Spring, Bethesda, Wheaton, and Germantown.';
+
   return (
-    <section id="top" className="surface-card border-b border-hairline">
+    <section
+      id="top"
+      className={`surface-card border-b border-hairline ${
+        visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+      }`}
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 lg:pt-12 lg:pb-12">
+        {visualEditMode && <WixHeroEditButton onClick={onEditHero} label="Edit Home hero" />}
         {/* Two-column editorial split with equal stretched height */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center">
             <p className="text-xs font-medium text-muted-ink mb-3 tracking-wide">
-              Montgomery County, Maryland · Official Resident Services
+              {heroOverride?.kicker?.trim() ||
+                'Montgomery County, Maryland · Official Resident Services'}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.9rem] font-semibold leading-[1.12] tracking-tight text-primary-ink max-w-2xl">
-              {t.heroTitle}
+              {heroOverride?.title?.trim() || t.heroTitle}
             </h1>
             <p className="mt-4 text-base sm:text-lg leading-relaxed text-secondary-ink max-w-[60ch]">
-              {t.heroSubtitle}
+              {heroOverride?.subtitle?.trim() || t.heroSubtitle}
             </p>
 
             {/* Accessible instant search combobox */}
@@ -603,15 +635,13 @@ export function HeroSearch({
           <div className="lg:col-span-5 flex flex-col">
             <div className="relative flex-1 min-h-[240px] sm:min-h-[300px] lg:min-h-[340px] rounded-xl overflow-hidden border border-hairline">
               <AccessibleImage
-                src={COUNTY_IMAGES.heroCivic}
-                alt="Sunlit modern civic plaza and public library in Montgomery County, Maryland with mature oak trees and accessible walkways used by diverse residents."
+                src={heroSrc}
+                alt={heroAlt}
                 className="w-full h-full object-cover"
                 fallbackLabel="Montgomery County Civic Center"
               />
             </div>
-            <p className="mt-2.5 text-xs text-muted-ink">
-              Accessible civic spaces and libraries across Rockville, Silver Spring, Bethesda, Wheaton, and Germantown.
-            </p>
+            <p className="mt-2.5 text-xs text-muted-ink">{heroCaption}</p>
           </div>
         </div>
 

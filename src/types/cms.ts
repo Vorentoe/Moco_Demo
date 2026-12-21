@@ -5,6 +5,7 @@ import type {
   CountyService,
   NewsItem,
 } from './county';
+import { DEFAULT_HUB_MEDIA_CONFIGS } from '../lib/countyMedia';
 
 export type WorkflowStatus = 'draft' | 'review' | 'published' | 'archived';
 
@@ -40,11 +41,105 @@ export interface CMSDocument {
   meta?: CMSMeta;
 }
 
+export interface CMSHubMedia {
+  id: string;
+  hubLabel: string;
+  departmentId: string;
+  imageKey?: string;
+  imageUrl?: string;
+  imageAlt: string;
+  caption?: string;
+  meta?: CMSMeta;
+}
+
+export type CMSPageBlockType =
+  | 'callout'
+  | 'photo-story'
+  | 'stats-strip'
+  | 'quick-links'
+  | 'faq-list'
+  | 'rich-text';
+
+export type CMSPageBlockSlot = 'top' | 'bottom';
+
+export interface CMSPageStatItem {
+  value: string;
+  label: string;
+  note?: string;
+}
+
+export interface CMSPageLinkItem {
+  title: string;
+  description: string;
+  actionLabel: string;
+  target: string; // e.g. '#mc311', '#transit', 'mc311:Pothole or Sidewalk Repair', or 'https://...'
+}
+
+export interface CMSPageFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface CMSPageBlock {
+  id: string;
+  type: CMSPageBlockType;
+  slot: CMSPageBlockSlot;
+  visible: boolean;
+  eyebrow?: string;
+  title: string;
+  body?: string;
+  tone?: 'neutral' | 'notice' | 'accent';
+  imageKey?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  imageAlign?: 'left' | 'right';
+  ctaLabel?: string;
+  ctaTarget?: string;
+  bullets?: string[];
+  stats?: CMSPageStatItem[];
+  links?: CMSPageLinkItem[];
+  faqs?: CMSPageFaqItem[];
+}
+
+export interface CMSPageLayout {
+  id: string; // e.g. 'home', 'transit', 'parks-rec', 'mc311', 'news-events', 'dept-dot'
+  pageTitle: string;
+  departmentId: string;
+  heroKicker?: string;
+  heroTitle?: string;
+  heroSubtitle?: string;
+  heroImageKey?: string;
+  heroImageUrl?: string;
+  heroImageAlt?: string;
+  heroCaption?: string;
+  blocks: CMSPageBlock[];
+  meta?: CMSMeta;
+}
+
+export interface CMSPageHeroOverride {
+  kicker?: string;
+  title?: string;
+  subtitle?: string;
+  imageKey?: string;
+  imageUrl?: string;
+  imageAlt?: string;
+  caption?: string;
+}
+
 export interface CMSRevisionEntry {
   id: string;
   timestamp: string;
   editor: string;
-  contentType: 'alert' | 'news' | 'event' | 'service' | 'department' | 'redirect' | 'document';
+  contentType:
+    | 'alert'
+    | 'news'
+    | 'event'
+    | 'service'
+    | 'department'
+    | 'redirect'
+    | 'document'
+    | 'hub_media'
+    | 'page_layout';
   title: string;
   action: string;
 }
@@ -69,7 +164,127 @@ export interface CMSContentStore {
   services: CMSService[];
   departments: CMSDepartment[];
   documents: CMSDocument[];
+  hubMedia: CMSHubMedia[];
+  pageLayouts: CMSPageLayout[];
   revisions: CMSRevisionEntry[];
+}
+
+export function createStarterPageBlock(
+  type: CMSPageBlockType,
+  slot: CMSPageBlockSlot = 'top',
+): CMSPageBlock {
+  const id = `blk-${type}-${Date.now().toString(36)}-${Math.floor(Math.random() * 900 + 100)}`;
+  switch (type) {
+    case 'callout':
+      return {
+        id,
+        type,
+        slot,
+        visible: true,
+        eyebrow: 'Resident Update',
+        title: 'Important program update or deadline',
+        body: 'Share a plain-language update, seasonal deadline, or office hours notice directly on this page.',
+        tone: 'notice',
+        ctaLabel: 'Request help via MC311',
+        ctaTarget: '#mc311',
+      };
+    case 'photo-story':
+      return {
+        id,
+        type,
+        slot,
+        visible: true,
+        eyebrow: 'Featured Program',
+        title: 'Spotlight a county program or community initiative',
+        body: 'Explain how residents benefit, who is eligible, and how to participate in two or three clear sentences.',
+        imageKey: 'heroCivic',
+        imageUrl: '',
+        imageAlt: 'Montgomery County civic building and landscaped public plaza in Rockville.',
+        imageAlign: 'right',
+        ctaLabel: 'Explore county services',
+        ctaTarget: '#services',
+      };
+    case 'stats-strip':
+      return {
+        id,
+        type,
+        slot,
+        visible: true,
+        eyebrow: 'At a Glance',
+        title: 'Key numbers for residents',
+        stats: [
+          { value: 'Free', label: 'Language access', note: '150+ languages via MC311' },
+          { value: '24/7', label: 'Online requests', note: 'Track status anytime' },
+          { value: '311', label: 'Phone assistance', note: 'Mon–Fri, 7 AM – 7 PM' },
+        ],
+      };
+    case 'quick-links':
+      return {
+        id,
+        type,
+        slot,
+        visible: true,
+        eyebrow: 'Quick Resources',
+        title: 'Helpful links and next steps',
+        links: [
+          {
+            title: 'Submit an MC311 request',
+            description: 'Report an issue or request county assistance online in under two minutes.',
+            actionLabel: 'Open MC311',
+            target: '#mc311',
+          },
+          {
+            title: 'Browse county documents & forms',
+            description: 'Find accessible guides, checklists, and official county PDFs.',
+            actionLabel: 'View documents',
+            target: '#search?type=document',
+          },
+          {
+            title: 'Check county alerts & status',
+            description: 'Review current facility hours, weather notices, and service updates.',
+            actionLabel: 'View alerts',
+            target: '#alerts',
+          },
+        ],
+      };
+    case 'faq-list':
+      return {
+        id,
+        type,
+        slot,
+        visible: true,
+        eyebrow: 'Questions & Answers',
+        title: 'Frequently asked questions',
+        faqs: [
+          {
+            question: 'Who can use this county program or service?',
+            answer:
+              'Montgomery County residents, families, and local businesses can access core county programs. Call 311 or 240-777-0311 if you need help checking eligibility.',
+          },
+          {
+            question: 'How do I request language translation or an ADA accommodation?',
+            answer:
+              'Free interpretation in 150+ languages, ASL interpreters, and alternate formats are available upon request through MC311 or TTY 301-251-4850.',
+          },
+        ],
+      };
+    case 'rich-text':
+    default:
+      return {
+        id,
+        type: 'rich-text',
+        slot,
+        visible: true,
+        eyebrow: 'Resident Guide',
+        title: 'What to prepare before you apply or visit',
+        body: 'Use this flexible editorial block to publish step-by-step instructions, eligibility summaries, or meeting takeaways.',
+        bullets: [
+          'Bring a photo ID or proof of Montgomery County residency if applying in person.',
+          'Check current operating status before traveling during severe weather or holidays.',
+          'Contact MC311 (311 or 240-777-0311) for free assistance in your preferred language.',
+        ],
+      };
+  }
 }
 
 export const CMS_STORAGE_KEY = 'moco_cms_store_v1';
@@ -265,6 +480,17 @@ export function buildDefaultCMSStore(defaults: {
     services: defaults.services.map((s) => ({ ...s, meta: { ...baseMeta } })),
     departments: defaults.departments.map((d) => ({ ...d, meta: { ...baseMeta } })),
     documents: DEFAULT_COUNTY_DOCUMENTS.map((doc) => ({ ...doc })),
+    hubMedia: DEFAULT_HUB_MEDIA_CONFIGS.map((h) => ({
+      id: h.id,
+      hubLabel: h.hubLabel,
+      departmentId: h.departmentId,
+      imageKey: h.imageKey,
+      imageUrl: '',
+      imageAlt: h.imageAlt,
+      caption: h.caption,
+      meta: { ...baseMeta },
+    })),
+    pageLayouts: [],
     revisions: [
       {
         id: 'rev-seed-1',

@@ -9,10 +9,18 @@ import {
   Trees,
 } from 'lucide-react';
 import type { CountyEvent, CountyService } from '../types/county';
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface ParksLibrariesPageProps {
   services: CountyService[];
   events: CountyEvent[];
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onSelectService: (service: CountyService) => void;
   onOpenDepartment: (id: string) => void;
@@ -23,6 +31,10 @@ interface ParksLibrariesPageProps {
 export function ParksLibrariesPage({
   services,
   events,
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onSelectService,
   onOpenDepartment,
@@ -41,11 +53,28 @@ export function ParksLibrariesPage({
     .filter((e) => e.category === 'library' || e.category === 'recreation')
     .slice(0, 4);
 
+  const heroSrc = resolveMediaImageSrc({
+    imageKey: hubMedia?.imageKey,
+    imageUrl: hubMedia?.imageUrl,
+    fallbackKey: 'libraryCommunity',
+  });
+  const heroAlt = hubMedia?.imageAlt || COUNTY_MEDIA_MAP.libraryCommunity.defaultAlt;
+  const heroCaption =
+    hubMedia?.caption ||
+    '21 public library branches, 420+ parks, and year-round recreation programs.';
+
   return (
     <div className="surface-canvas">
       {/* Header Band */}
-      <section className="surface-card border-b border-hairline">
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} label="Edit Libraries & Parks hero" />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -71,22 +100,52 @@ export function ParksLibrariesPage({
             </button>
           </div>
 
-          <div className="mt-5 max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
-              <Trees className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>MCPL · Recreation · CUPF Community Spaces</span>
-            </p>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
-            >
-              Libraries, Parks &amp; Recreation
-            </h1>
-            <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
-              One place for Montgomery County Public Libraries, recreation and aquatic centers,
-              senior programs, Rec Assist financial aid, and public school or community room permits.
-            </p>
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
+              <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
+                <Trees className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{heroOverride?.kicker?.trim() || 'MCPL · Recreation · CUPF Community Spaces'}</span>
+              </p>
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
+              >
+                {heroOverride?.title?.trim() || 'Libraries, Parks & Recreation'}
+              </h1>
+              <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
+                {heroOverride?.subtitle?.trim() ||
+                  'One place for Montgomery County Public Libraries, recreation and aquatic centers, senior programs, Rec Assist financial aid, and public school or community room permits.'}
+              </p>
+              <dl className="pt-2 border-t border-hairline grid grid-cols-3 gap-4">
+                <div>
+                  <dt className="text-xs text-muted-ink">Library branches</dt>
+                  <dd className="text-lg font-semibold text-primary-ink tabular-nums">21</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-ink">Parks &amp; trails</dt>
+                  <dd className="text-lg font-semibold text-primary-ink tabular-nums">420+</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-ink">Rec fitness passes</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">Free</dd>
+                </div>
+              </dl>
+            </div>
+
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[240px] sm:min-h-[280px] rounded-xl overflow-hidden border border-hairline">
+                <AccessibleImage
+                  src={heroSrc}
+                  alt={heroAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Public Libraries and Parks"
+                />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                {heroCaption}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -256,24 +315,45 @@ export function ParksLibrariesPage({
           </section>
         )}
 
-        {/* Inclusive Recreation Callout */}
-        <section className="surface-subtle border border-hairline rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="space-y-1 max-w-2xl">
-            <h2 className="text-base font-semibold text-primary-ink">
-              Need an accessibility accommodation for a class, pool, or library program?
-            </h2>
-            <p className="text-sm text-secondary-ink">
-              Request therapeutic recreation support, ASL interpretation, or adaptive equipment at
-              least 2 weeks ahead when possible.
-            </p>
+        {/* Parks & Paved Trails Visual Feature */}
+        <section className="surface-card border border-hairline rounded-xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
+          <div className="lg:col-span-5 min-h-[220px]">
+            <AccessibleImage
+              src={COUNTY_MEDIA_MAP.parkGreenway.src}
+              alt={COUNTY_MEDIA_MAP.parkGreenway.defaultAlt}
+              className="w-full h-full object-cover"
+              fallbackLabel="Montgomery County Parks and Greenway Trails"
+            />
           </div>
-          <button
-            type="button"
-            onClick={() => onOpenMC311('ADA / ASL / Translation Accommodation')}
-            className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer"
-          >
-            Request accommodation
-          </button>
+          <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center gap-4">
+            <p className="text-xs font-semibold uppercase tracking-wide accent-text">
+              Montgomery Parks &amp; Inclusive Recreation
+            </p>
+            <h2 className="font-display text-2xl font-semibold text-primary-ink">
+              Paved Greenways, Playgrounds &amp; Accessible Outdoor Spaces
+            </h2>
+            <p className="text-sm sm:text-base text-secondary-ink leading-relaxed">
+              Explore 270+ miles of paved and natural-surface trails, sensory-inclusive playgrounds,
+              nature centers, and therapeutic recreation programs across the county. Request ASL
+              interpretation or adaptive equipment at least 2 weeks ahead when possible.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => onOpenMC311('ADA / ASL / Translation Accommodation')}
+                className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer"
+              >
+                Request accommodation
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenDepartment('rec')}
+                className="btn-civic-secondary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer"
+              >
+                Browse Recreation programs
+              </button>
+            </div>
+          </div>
         </section>
       </div>
     </div>

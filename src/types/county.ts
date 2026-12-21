@@ -85,6 +85,8 @@ export interface CountyDepartment {
   mc311Topic?: string;
   responseNote?: string;
   heroImage?: string;
+  heroImageKey?: string;
+  heroImageUrl?: string;
   heroImageAlt?: string;
   relatedIds?: string[];
 }
@@ -149,6 +151,8 @@ export interface MC311Request {
   submittedAt: string;
   status: string;
   needsAccommodation: boolean;
+  photoName?: string;
+  photoPreviewUrl?: string;
 }
 
 export interface AccessibilityPrefs {

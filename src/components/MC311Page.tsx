@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  Camera,
   CheckCircle2,
   ChevronDown,
   ChevronUp,
@@ -11,14 +12,20 @@ import {
   Phone,
   Search,
   Trash2,
+  X,
 } from 'lucide-react';
 import type { CountyService, MC311Request } from '../types/county';
+import type { CMSPageHeroOverride } from '../types/cms';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface MC311PageProps {
   initialTopic?: string;
   initialDraft?: { topic?: string; location?: string; description?: string };
   requests: MC311Request[];
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onSubmitRequest: (req: MC311Request) => void;
   onDeleteRequest?: (id: string) => void;
   onGoHome: () => void;
@@ -439,10 +446,45 @@ function detectBestMatch(text: string): RequestCategoryRule {
   return best || REQUEST_CATEGORIES[REQUEST_CATEGORIES.length - 1];
 }
 
+const ALLOWED_PHOTO_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+const MAX_RAW_PHOTO_BYTES = 10 * 1024 * 1024;
+
+function compressPhotoFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read the selected image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Could not decode this image. Please try a JPG or PNG photo.'));
+      img.onload = () => {
+        const maxWidth = 640;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          reject(new Error('Your browser could not process this photo.'));
+          return;
+        }
+        ctx.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.72));
+      };
+      img.src = String(reader.result || '');
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export function MC311Page({
   initialTopic,
   initialDraft,
   requests,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onSubmitRequest,
   onDeleteRequest,
   onGoHome,
@@ -452,6 +494,7 @@ export function MC311Page({
 }: MC311PageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const trackSectionRef = useRef<HTMLElement>(null);
+  const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [formMode, setFormMode] = useState<'describe' | 'full'>(
     initialTopic || initialDraft?.topic || initialDraft?.description ? 'full' : 'describe',
@@ -464,6 +507,10 @@ export function MC311Page({
   const [extraValue, setExtraValue] = useState('');
   const [contact, setContact] = useState('');
   const [needsAccommodation, setNeedsAccommodation] = useState(false);
+  const [photoName, setPhotoName] = useState<string | undefined>(undefined);
+  const [photoPreviewUrl, setPhotoPreviewUrl] = useState<string | undefined>(undefined);
+  const [photoError, setPhotoError] = useState('');
+  const [photoProcessing, setPhotoProcessing] = useState(false);
   const [formError, setFormError] = useState('');
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [lookupQuery, setLookupQuery] = useState('');
@@ -540,6 +587,39 @@ export function MC311Page({
     );
   }, [requests, lookupQuery]);
 
+  const handlePhotoChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setPhotoError('');
+    if (!ALLOWED_PHOTO_TYPES.has(file.type)) {
+      setPhotoError('Please upload a JPG, PNG, or WebP photograph.');
+      if (photoInputRef.current) photoInputRef.current.value = '';
+      return;
+    }
+    if (file.size > MAX_RAW_PHOTO_BYTES) {
+      setPhotoError('Please choose a photo smaller than 10 MB.');
+      if (photoInputRef.current) photoInputRef.current.value = '';
+      return;
+    }
+    setPhotoProcessing(true);
+    try {
+      const compressed = await compressPhotoFile(file);
+      setPhotoName(file.name.slice(0, 120));
+      setPhotoPreviewUrl(compressed);
+    } catch (err) {
+      setPhotoError(err instanceof Error ? err.message : 'Unable to attach this photo.');
+    } finally {
+      setPhotoProcessing(false);
+    }
+  };
+
+  const clearAttachedPhoto = () => {
+    setPhotoName(undefined);
+    setPhotoPreviewUrl(undefined);
+    setPhotoError('');
+    if (photoInputRef.current) photoInputRef.current.value = '';
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!description.trim()) {
@@ -571,6 +651,7 @@ export function MC311Page({
       }),
       status: 'Received (Local Demo)',
       needsAccommodation,
+      ...(photoPreviewUrl ? { photoName, photoPreviewUrl } : {}),
     });
     setSubmittedRef(refId);
     setDescription('');
@@ -578,6 +659,7 @@ export function MC311Page({
     setExtraValue('');
     setContact('');
     setNeedsAccommodation(false);
+    clearAttachedPhoto();
     setFormError('');
   };
 
@@ -599,13 +681,18 @@ export function MC311Page({
       {/* Task-First Civic Hero Band */}
       <section
         id="report"
-        className="border-b border-hairline"
+        className={`border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-white/80' : ''
+        }`}
         style={{
           backgroundColor: 'var(--accent-primary)',
           color: 'var(--accent-primary-fg)',
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} inverted label="Edit MC311 header" />
+          )}
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs sm:text-sm opacity-90"
@@ -633,16 +720,21 @@ export function MC311Page({
           <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Left: Single Direct Request Form with Describe-It or Full-Form mode */}
             <div className="lg:col-span-7">
+              {heroOverride?.kicker?.trim() && (
+                <p className="text-xs font-semibold uppercase tracking-wide opacity-85 mb-2">
+                  {heroOverride.kicker.trim()}
+                </p>
+              )}
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight focus:outline-none"
               >
-                What do you need help with?
+                {heroOverride?.title?.trim() || 'What do you need help with?'}
               </h1>
               <p className="mt-3 text-base sm:text-lg opacity-90 leading-relaxed max-w-[58ch]">
-                Use one simple form for any Montgomery County request—describe it in your own words,
-                or pick directly from all {REQUEST_CATEGORIES.length} request types.
+                {heroOverride?.subtitle?.trim() ||
+                  `Use one simple form for any Montgomery County request—describe it in your own words, or pick directly from all ${REQUEST_CATEGORIES.length} request types.`}
               </p>
 
               {/* Mode toggle */}
@@ -907,6 +999,68 @@ export function MC311Page({
                       placeholder="e.g. 101 Monroe Street, Rockville or 20910"
                       className="w-full min-h-[48px] rounded-lg surface-canvas px-3.5 text-sm sm:text-base text-primary-ink placeholder:text-muted-ink border border-hairline"
                     />
+                  </div>
+
+                  {/* Optional photo attachment (helpful for road potholes, signs, trees, dumping) */}
+                  <div className="surface-subtle border border-hairline rounded-lg p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label
+                        htmlFor="mc311-photo"
+                        className="flex items-center gap-1.5 text-sm font-semibold text-primary-ink"
+                      >
+                        <Camera className="w-4 h-4 accent-text" aria-hidden="true" />
+                        <span>Attach a photo of the issue (optional)</span>
+                      </label>
+                      <span className="text-xs text-muted-ink">JPG, PNG, or WebP · Max 10 MB</span>
+                    </div>
+                    <p className="text-xs text-secondary-ink leading-relaxed">
+                      Photos help MCDOT and county crews confirm potholes, blocked sidewalks, downed
+                      branches, or damaged signs before dispatching.
+                    </p>
+                    <input
+                      ref={photoInputRef}
+                      id="mc311-photo"
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={(e) => void handlePhotoChange(e)}
+                      className="block w-full text-xs sm:text-sm text-secondary-ink file:mr-3 file:min-h-[38px] file:px-3.5 file:py-1.5 file:rounded-lg file:border file:border-hairline file:bg-white file:text-xs file:font-semibold file:text-primary-ink file:cursor-pointer cursor-pointer"
+                    />
+                    {photoProcessing && (
+                      <p className="text-xs text-muted-ink" role="status">
+                        Optimizing photo for attachment…
+                      </p>
+                    )}
+                    {photoError && (
+                      <p role="alert" className="text-xs font-medium text-[var(--accent-alert)]">
+                        {photoError}
+                      </p>
+                    )}
+                    {photoPreviewUrl && (
+                      <div className="flex items-start gap-3 pt-1">
+                        <img
+                          src={photoPreviewUrl}
+                          alt={`Preview of attached photo ${photoName || 'for service request'}`}
+                          className="w-24 h-16 object-cover rounded-lg border border-hairline shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <p className="text-xs font-semibold text-primary-ink truncate">
+                            {photoName || 'Attached photo'}
+                          </p>
+                          <p className="text-[11px] text-muted-ink leading-snug">
+                            Saved locally in this prototype; in production attaches directly to your
+                            MCDOT / MC311 ticket.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={clearAttachedPhoto}
+                            className="inline-flex items-center gap-1 text-xs font-semibold accent-text hover:underline cursor-pointer"
+                          >
+                            <X className="w-3.5 h-3.5" aria-hidden="true" />
+                            <span>Remove photo</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Optional contact + accommodation in Full Form mode, or compact in Describe mode */}
@@ -1206,6 +1360,18 @@ export function MC311Page({
                       </div>
                       <p className="text-sm font-semibold text-primary-ink">{req.topic}</p>
                       <p className="text-xs text-secondary-ink">{req.description}</p>
+                      {req.photoPreviewUrl && (
+                        <div className="pt-1.5 flex items-center gap-2.5">
+                          <img
+                            src={req.photoPreviewUrl}
+                            alt={`Submitted photo for ${req.topic} (${req.id})`}
+                            className="w-20 h-14 object-cover rounded-md border border-hairline shrink-0"
+                          />
+                          <span className="text-xs text-muted-ink truncate">
+                            Photo attached{req.photoName ? `: ${req.photoName}` : ''}
+                          </span>
+                        </div>
+                      )}
                       <p className="text-xs text-muted-ink">
                         {req.location} · Status: {req.status}
                         {req.needsAccommodation ? ' · Accommodation requested' : ''}

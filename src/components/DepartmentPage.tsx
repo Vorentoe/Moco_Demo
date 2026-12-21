@@ -11,12 +11,18 @@ import {
   Phone,
 } from 'lucide-react';
 import type { CountyDepartment, CountyService } from '../types/county';
+import type { CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface DepartmentPageProps {
   department: CountyDepartment;
   allDepartments: CountyDepartment[];
   services: CountyService[];
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onBackToDirectory: () => void;
   onGoHome: () => void;
   onSelectDepartment: (id: string) => void;
@@ -30,6 +36,9 @@ export function DepartmentPage({
   department,
   allDepartments,
   services,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onBackToDirectory,
   onGoHome,
   onSelectDepartment,
@@ -70,11 +79,35 @@ export function DepartmentPage({
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
+  const effectiveHeroSrc =
+    heroOverride?.imageKey || heroOverride?.imageUrl
+      ? resolveMediaImageSrc({
+          imageKey: heroOverride.imageKey,
+          imageUrl: heroOverride.imageUrl,
+          fallbackKey: 'heroCivic',
+        })
+      : department.heroImage;
+  const effectiveHeroAlt =
+    heroOverride?.imageAlt?.trim() ||
+    (heroOverride?.imageKey && COUNTY_MEDIA_MAP[heroOverride.imageKey]?.defaultAlt) ||
+    department.heroImageAlt ||
+    `${department.name} facility`;
+
   return (
     <div className="surface-canvas">
       {/* Department Header Band */}
-      <section className="surface-card border-b border-hairline">
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && (
+            <WixHeroEditButton
+              onClick={onEditHero}
+              label={`Edit ${department.abbreviation} hero`}
+            />
+          )}
           {/* Breadcrumb */}
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-muted-ink">
             <button
@@ -112,19 +145,25 @@ export function DepartmentPage({
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
               <p className="text-xs font-medium text-muted-ink">
-                {department.category}
-                <span aria-hidden="true"> · </span>
-                <span className="font-mono-tabular">{department.abbreviation}</span>
+                {heroOverride?.kicker?.trim() ? (
+                  heroOverride.kicker.trim()
+                ) : (
+                  <>
+                    {department.category}
+                    <span aria-hidden="true"> · </span>
+                    <span className="font-mono-tabular">{department.abbreviation}</span>
+                  </>
+                )}
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="mt-2 font-display text-3xl sm:text-4xl font-semibold text-primary-ink leading-[1.15] tracking-tight focus:outline-none"
               >
-                {department.name}
+                {heroOverride?.title?.trim() || department.name}
               </h1>
               <p className="mt-4 text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[62ch]">
-                {department.overview || department.mission}
+                {heroOverride?.subtitle?.trim() || department.overview || department.mission}
               </p>
 
               <div className="mt-7 flex flex-wrap gap-3">
@@ -167,15 +206,22 @@ export function DepartmentPage({
 
             {/* Right panel: Editorial photo or structured snapshot */}
             <div className="lg:col-span-5 flex flex-col">
-              {department.heroImage ? (
-                <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] rounded-xl overflow-hidden border border-hairline">
-                  <AccessibleImage
-                    src={department.heroImage}
-                    alt={department.heroImageAlt || `${department.name} facility`}
-                    className="w-full h-full object-cover"
-                    fallbackLabel={department.name}
-                  />
-                </div>
+              {effectiveHeroSrc ? (
+                <figure className="flex-1 flex flex-col">
+                  <div className="relative flex-1 min-h-[220px] sm:min-h-[260px] rounded-xl overflow-hidden border border-hairline">
+                    <AccessibleImage
+                      src={effectiveHeroSrc}
+                      alt={effectiveHeroAlt}
+                      className="w-full h-full object-cover"
+                      fallbackLabel={department.name}
+                    />
+                  </div>
+                  {heroOverride?.caption?.trim() && (
+                    <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                      {heroOverride.caption.trim()}
+                    </figcaption>
+                  )}
+                </figure>
               ) : (
                 <div className="flex-1 surface-canvas border border-hairline rounded-xl p-6 flex flex-col justify-between gap-5">
                   <div>

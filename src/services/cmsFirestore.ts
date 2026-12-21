@@ -21,7 +21,11 @@ import type {
   CMSDocument,
   CMSDocumentType,
   CMSEvent,
+  CMSHubMedia,
   CMSNewsItem,
+  CMSPageBlock,
+  CMSPageBlockType,
+  CMSPageLayout,
   CMSRedirectRecord,
   CMSRevisionEntry,
   CMSService,
@@ -30,7 +34,7 @@ import type {
 } from '../types/cms';
 import type { EventCategory, ServiceCategory } from '../types/county';
 import type { StaffRole } from '../components/FirebaseProvider';
-import { isValidHttpsImageUrl, resolveNewsImageSrc } from '../lib/countyMedia';
+import { isValidHttpsImageUrl, resolveMediaImageSrc, resolveNewsImageSrc } from '../lib/countyMedia';
 
 // Defensive payload limits synced verbatim with firebase-blueprint.json and firestore.rules
 const ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
@@ -245,12 +249,158 @@ function mapDocumentDoc(id: string, d: Record<string, unknown>): CMSDocument {
   };
 }
 
+function mapHubMediaDoc(
+  id: string,
+  d: Record<string, unknown>,
+  defaultsById: Map<string, CMSHubMedia>,
+): CMSHubMedia {
+  const base = defaultsById.get(id);
+  const imageKey = typeof d.imageKey === 'string' && d.imageKey ? d.imageKey : undefined;
+  const imageUrl = typeof d.imageUrl === 'string' && d.imageUrl ? d.imageUrl : undefined;
+  return {
+    id,
+    hubLabel: String(d.hubLabel || base?.hubLabel || id),
+    departmentId: String(d.departmentId || base?.departmentId || 'pio'),
+    imageKey: imageKey ?? base?.imageKey,
+    imageUrl: imageUrl ?? base?.imageUrl ?? '',
+    imageAlt: String(d.imageAlt || base?.imageAlt || ''),
+    caption: typeof d.caption === 'string' ? d.caption : base?.caption,
+    meta: {
+      status: (d.status as WorkflowStatus) || 'published',
+      updatedAt: formatTs(d.updatedAt, 'Live CMS'),
+      updatedBy: String(d.updatedByName || 'County Staff'),
+    },
+  };
+}
+
+const VALID_BLOCK_TYPES = new Set<CMSPageBlockType>([
+  'callout',
+  'photo-story',
+  'stats-strip',
+  'quick-links',
+  'faq-list',
+  'rich-text',
+]);
+
+function sanitizePageBlocks(rawBlocks: unknown): CMSPageBlock[] {
+  if (!Array.isArray(rawBlocks)) return [];
+  const cleaned: CMSPageBlock[] = [];
+  for (const item of rawBlocks.slice(0, 12)) {
+    if (!item || typeof item !== 'object') continue;
+    const b = item as Record<string, unknown>;
+    const rawType = String(b.type || 'rich-text') as CMSPageBlockType;
+    const type: CMSPageBlockType = VALID_BLOCK_TYPES.has(rawType) ? rawType : 'rich-text';
+    const rawUrl = typeof b.imageUrl === 'string' ? b.imageUrl.trim() : '';
+    const safeUrl = rawUrl && isValidHttpsImageUrl(rawUrl) ? rawUrl.slice(0, 500) : '';
+    const safeImageKey =
+      typeof b.imageKey === 'string'
+        ? b.imageKey.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64)
+        : '';
+
+    const block: CMSPageBlock = {
+      id: sanitizeId(String(b.id || `blk-${cleaned.length + 1}`), 64, 'blk'),
+      type,
+      slot: b.slot === 'bottom' ? 'bottom' : 'top',
+      visible: b.visible !== false,
+      eyebrow: typeof b.eyebrow === 'string' ? b.eyebrow.trim().slice(0, 100) : undefined,
+      title: clip(typeof b.title === 'string' ? b.title : '', 180, 'Section heading'),
+      body: typeof b.body === 'string' ? b.body.trim().slice(0, 1400) : undefined,
+      tone: b.tone === 'notice' || b.tone === 'accent' ? b.tone : 'neutral',
+      imageKey: safeImageKey || undefined,
+      imageUrl: safeUrl || undefined,
+      imageAlt: typeof b.imageAlt === 'string' ? b.imageAlt.trim().slice(0, 300) : undefined,
+      imageAlign: b.imageAlign === 'left' ? 'left' : 'right',
+      ctaLabel: typeof b.ctaLabel === 'string' ? b.ctaLabel.trim().slice(0, 80) : undefined,
+      ctaTarget: typeof b.ctaTarget === 'string' ? b.ctaTarget.trim().slice(0, 200) : undefined,
+    };
+
+    if (Array.isArray(b.bullets)) {
+      block.bullets = b.bullets
+        .map((x) => String(x || '').trim().slice(0, 240))
+        .filter(Boolean)
+        .slice(0, 8);
+    }
+    if (Array.isArray(b.stats)) {
+      block.stats = b.stats
+        .slice(0, 4)
+        .filter((s): s is Record<string, unknown> => Boolean(s && typeof s === 'object'))
+        .map((s) => ({
+          value: clip(String(s.value || ''), 32, '—'),
+          label: clip(String(s.label || ''), 80, 'Metric'),
+          note: typeof s.note === 'string' ? s.note.trim().slice(0, 100) : undefined,
+        }));
+    }
+    if (Array.isArray(b.links)) {
+      block.links = b.links
+        .slice(0, 6)
+        .filter((l): l is Record<string, unknown> => Boolean(l && typeof l === 'object'))
+        .map((l) => ({
+          title: clip(String(l.title || ''), 120, 'County resource'),
+          description: clip(String(l.description || ''), 240, ''),
+          actionLabel: clip(String(l.actionLabel || ''), 60, 'Open'),
+          target: clip(String(l.target || ''), 200, '#mc311'),
+        }));
+    }
+    if (Array.isArray(b.faqs)) {
+      block.faqs = b.faqs
+        .slice(0, 8)
+        .filter((f): f is Record<string, unknown> => Boolean(f && typeof f === 'object'))
+        .map((f) => ({
+          question: clip(String(f.question || ''), 200, 'Question'),
+          answer: clip(String(f.answer || ''), 700, ''),
+        }));
+    }
+
+    cleaned.push(block);
+  }
+  return cleaned;
+}
+
+function mapPageLayoutDoc(id: string, d: Record<string, unknown>): CMSPageLayout {
+  let parsedBlocks: CMSPageBlock[] = [];
+  if (typeof d.blocksJson === 'string' && d.blocksJson.trim()) {
+    try {
+      parsedBlocks = sanitizePageBlocks(JSON.parse(d.blocksJson));
+    } catch {
+      parsedBlocks = [];
+    }
+  }
+  return {
+    id,
+    pageTitle: String(d.pageTitle || id),
+    departmentId: String(d.departmentId || 'pio'),
+    heroKicker: typeof d.heroKicker === 'string' && d.heroKicker ? d.heroKicker : undefined,
+    heroTitle: typeof d.heroTitle === 'string' && d.heroTitle ? d.heroTitle : undefined,
+    heroSubtitle: typeof d.heroSubtitle === 'string' && d.heroSubtitle ? d.heroSubtitle : undefined,
+    heroImageKey: typeof d.heroImageKey === 'string' && d.heroImageKey ? d.heroImageKey : undefined,
+    heroImageUrl: typeof d.heroImageUrl === 'string' && d.heroImageUrl ? d.heroImageUrl : undefined,
+    heroImageAlt: typeof d.heroImageAlt === 'string' && d.heroImageAlt ? d.heroImageAlt : undefined,
+    heroCaption: typeof d.heroCaption === 'string' && d.heroCaption ? d.heroCaption : undefined,
+    blocks: parsedBlocks,
+    meta: {
+      status: (d.status as WorkflowStatus) || 'published',
+      updatedAt: formatTs(d.updatedAt, 'Live CMS'),
+      updatedBy: String(d.updatedByName || 'County Staff'),
+    },
+  };
+}
+
 function mapDepartmentDoc(
   id: string,
   d: Record<string, unknown>,
   defaultsById: Map<string, CMSDepartment>,
 ): CMSDepartment {
   const base = defaultsById.get(id);
+  const heroImageKey = typeof d.heroImageKey === 'string' && d.heroImageKey ? d.heroImageKey : undefined;
+  const heroImageUrl = typeof d.heroImageUrl === 'string' && d.heroImageUrl ? d.heroImageUrl : undefined;
+  const resolvedHero =
+    heroImageUrl || heroImageKey
+      ? resolveMediaImageSrc({
+          imageKey: heroImageKey,
+          imageUrl: heroImageUrl,
+          fallbackImage: base?.heroImage,
+        })
+      : base?.heroImage;
   return {
     ...(base || {
       id,
@@ -280,6 +430,13 @@ function mapDepartmentDoc(
     accessibilityNote: d.accessibilityNote ? String(d.accessibilityNote) : base?.accessibilityNote,
     languagesNote: d.languagesNote ? String(d.languagesNote) : base?.languagesNote,
     responseNote: d.responseNote ? String(d.responseNote) : base?.responseNote,
+    heroImageKey: heroImageKey ?? base?.heroImageKey,
+    heroImageUrl: heroImageUrl ?? base?.heroImageUrl,
+    heroImage: resolvedHero,
+    heroImageAlt:
+      typeof d.heroImageAlt === 'string' && d.heroImageAlt.trim()
+        ? d.heroImageAlt
+        : base?.heroImageAlt,
     meta: {
       status: (d.status as WorkflowStatus) || 'published',
       updatedAt: formatTs(d.updatedAt, 'Live CMS'),
@@ -311,6 +468,8 @@ export async function loadPortalCMSContent(
     services: Set<string>;
     departments: Set<string>;
     documents: Set<string>;
+    hubMedia: Set<string>;
+    pageLayouts: Set<string>;
   };
 }> {
   const buildQ = (colName: string, maxDocs: number) =>
@@ -326,13 +485,24 @@ export async function loadPortalCMSContent(
     }
   };
 
-  const [alertsSnap, newsSnap, eventsSnap, servicesSnap, deptsSnap, docsSnap] = await Promise.all([
+  const [
+    alertsSnap,
+    newsSnap,
+    eventsSnap,
+    servicesSnap,
+    deptsSnap,
+    docsSnap,
+    hubMediaSnap,
+    pageLayoutsSnap,
+  ] = await Promise.all([
     readCol('cms_alerts', 30),
     readCol('cms_news', 60),
     readCol('cms_events', 60),
     readCol('cms_services', 60),
     readCol('cms_departments', 60),
     readCol('cms_documents', 80),
+    readCol('cms_hub_media', 30),
+    readCol('cms_page_layouts', 80),
   ]);
 
   let revisions: CMSRevisionEntry[] = [];
@@ -359,6 +529,7 @@ export async function loadPortalCMSContent(
 
   const defaultNewsMap = new Map(defaults.news.map((n) => [n.id, n]));
   const defaultDeptMap = new Map(defaults.departments.map((d) => [d.id, d]));
+  const defaultHubMediaMap = new Map(defaults.hubMedia.map((h) => [h.id, h]));
 
   const remoteAlerts = alertsSnap.docs.map((d) => mapAlertDoc(d.id, d.data()));
   const remoteNews = newsSnap.docs.map((d) => mapNewsDoc(d.id, d.data(), defaultNewsMap));
@@ -366,6 +537,10 @@ export async function loadPortalCMSContent(
   const remoteServices = servicesSnap.docs.map((d) => mapServiceDoc(d.id, d.data()));
   const remoteDepts = deptsSnap.docs.map((d) => mapDepartmentDoc(d.id, d.data(), defaultDeptMap));
   const remoteDocs = docsSnap.docs.map((d) => mapDocumentDoc(d.id, d.data()));
+  const remoteHubMedia = hubMediaSnap.docs.map((d) =>
+    mapHubMediaDoc(d.id, d.data(), defaultHubMediaMap),
+  );
+  const remotePageLayouts = pageLayoutsSnap.docs.map((d) => mapPageLayoutDoc(d.id, d.data()));
 
   const persistedIds = {
     alerts: new Set(remoteAlerts.map((x) => x.id)),
@@ -374,6 +549,8 @@ export async function loadPortalCMSContent(
     services: new Set(remoteServices.map((x) => x.id)),
     departments: new Set(remoteDepts.map((x) => x.id)),
     documents: new Set(remoteDocs.map((x) => x.id)),
+    hubMedia: new Set(remoteHubMedia.map((x) => x.id)),
+    pageLayouts: new Set(remotePageLayouts.map((x) => x.id)),
   };
 
   const persistedCount =
@@ -382,7 +559,9 @@ export async function loadPortalCMSContent(
     remoteEvents.length +
     remoteServices.length +
     remoteDepts.length +
-    remoteDocs.length;
+    remoteDocs.length +
+    remoteHubMedia.length +
+    remotePageLayouts.length;
 
   return {
     persistedCount,
@@ -394,6 +573,8 @@ export async function loadPortalCMSContent(
       services: mergeById(defaults.services, remoteServices),
       departments: mergeById(defaults.departments, remoteDepts),
       documents: mergeById(defaults.documents, remoteDocs),
+      hubMedia: mergeById(defaults.hubMedia, remoteHubMedia),
+      pageLayouts: mergeById(defaults.pageLayouts, remotePageLayouts),
       revisions,
     },
   };
@@ -401,7 +582,18 @@ export async function loadPortalCMSContent(
 
 async function writeRevision(
   actor: EditorActor,
-  contentType: 'alert' | 'news' | 'event' | 'service' | 'department' | 'staff' | 'seed' | 'redirect' | 'document',
+  contentType:
+    | 'alert'
+    | 'news'
+    | 'event'
+    | 'service'
+    | 'department'
+    | 'staff'
+    | 'seed'
+    | 'redirect'
+    | 'document'
+    | 'hub_media'
+    | 'page_layout',
   docId: string,
   title: string,
   action: string,
@@ -645,6 +837,15 @@ export async function saveDepartmentToFirestore(
 ): Promise<void> {
   const id = sanitizeId(draft.id, 64, 'dept');
   const ref = doc(db, 'cms_departments', id);
+  const cleanedHeroUrl = (draft.heroImageUrl || '').trim();
+  if (cleanedHeroUrl && !isValidHttpsImageUrl(cleanedHeroUrl)) {
+    throw new Error('Department hero photo URL must start with https:// and be 500 characters or fewer.');
+  }
+  const safeHeroKey = (draft.heroImageKey || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 64);
+
   const editableFields = {
     name: clip(draft.name, 160, 'County Office'),
     abbreviation: clip(draft.abbreviation, 32, 'MCG'),
@@ -660,6 +861,9 @@ export async function saveDepartmentToFirestore(
     accessibilityNote: clip(draft.accessibilityNote, 400, ''),
     languagesNote: clip(draft.languagesNote, 400, ''),
     responseNote: clip(draft.responseNote, 400, ''),
+    heroImageKey: safeHeroKey,
+    heroImageUrl: cleanedHeroUrl.slice(0, 500),
+    heroImageAlt: clip(draft.heroImageAlt, 300, ''),
     status,
     updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
@@ -1246,4 +1450,158 @@ export async function deleteDocumentFromFirestore(
     handleFirestoreError(err, OperationType.DELETE, `cms_documents/${safeId}`);
   }
   await writeRevision(actor, 'document', safeId, title, 'Deleted document');
+}
+
+// -----------------------------------------------------------------------------
+// Hub Banner Photography Overrides (Public published read, Dept Editor / Admin write)
+// -----------------------------------------------------------------------------
+
+export async function saveHubMediaToFirestore(
+  draft: CMSHubMedia,
+  status: WorkflowStatus,
+  actor: EditorActor,
+  existsInDb: boolean,
+): Promise<void> {
+  const id = sanitizeId(draft.id, 64, 'hub');
+  const safeDeptId = sanitizeId(draft.departmentId || 'pio', 64, 'pio');
+  const cleanedUrl = (draft.imageUrl || '').trim();
+  if (cleanedUrl && !isValidHttpsImageUrl(cleanedUrl)) {
+    throw new Error('Hub banner photo URL must start with https:// and be 500 characters or fewer.');
+  }
+  const safeImageKey = (draft.imageKey || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 64);
+  const imageAlt = clip(draft.imageAlt, 300, '');
+  if (!imageAlt) {
+    throw new Error('Descriptive WCAG alt text is required for every hub banner photo.');
+  }
+
+  const editableFields = {
+    hubLabel: clip(draft.hubLabel, 140, 'County Hub'),
+    imageKey: safeImageKey,
+    imageUrl: cleanedUrl.slice(0, 500),
+    imageAlt,
+    caption: clip(draft.caption, 240, ''),
+    status,
+    updatedBy: sanitizeId(actor.uid),
+    updatedByName: clip(actor.displayName, 120, 'County Staff'),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (existsInDb) {
+      await updateDoc(doc(db, 'cms_hub_media', id), editableFields);
+    } else {
+      await setDoc(doc(db, 'cms_hub_media', id), {
+        id,
+        departmentId: safeDeptId,
+        ...editableFields,
+        authorId: sanitizeId(actor.uid),
+        createdAt: serverTimestamp(),
+      });
+    }
+  } catch (err) {
+    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_hub_media/${id}`);
+  }
+  await writeRevision(actor, 'hub_media', id, editableFields.hubLabel, status);
+}
+
+export async function deleteHubMediaFromFirestore(
+  id: string,
+  hubLabel: string,
+  actor: EditorActor,
+): Promise<void> {
+  const safeId = sanitizeId(id, 64, 'hub');
+  try {
+    await deleteDoc(doc(db, 'cms_hub_media', safeId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `cms_hub_media/${safeId}`);
+  }
+  await writeRevision(actor, 'hub_media', safeId, hubLabel, 'Reset banner to default');
+}
+
+// -----------------------------------------------------------------------------
+// Visual Page Builder Layouts (Wix-like per-page hero overrides + modular blocks)
+// -----------------------------------------------------------------------------
+
+export async function savePageLayoutToFirestore(
+  draft: CMSPageLayout,
+  status: WorkflowStatus,
+  actor: EditorActor,
+  existsInDb: boolean,
+): Promise<void> {
+  const id = sanitizeId(draft.id, 64, 'page');
+  const safeDeptId = sanitizeId(draft.departmentId || 'pio', 64, 'pio');
+  const cleanedHeroUrl = (draft.heroImageUrl || '').trim();
+  if (cleanedHeroUrl && !isValidHttpsImageUrl(cleanedHeroUrl)) {
+    throw new Error('Hero photo URL must start with https:// and be 500 characters or fewer.');
+  }
+  const safeHeroKey = (draft.heroImageKey || '')
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 64);
+
+  const sanitizedBlocks = sanitizePageBlocks(draft.blocks);
+  for (const blk of sanitizedBlocks) {
+    if (blk.type === 'photo-story' && (blk.imageUrl || blk.imageKey) && !blk.imageAlt?.trim()) {
+      throw new Error(`Photo section "${blk.title}" requires descriptive WCAG alt text.`);
+    }
+  }
+  const blocksJson = JSON.stringify(sanitizedBlocks);
+  if (blocksJson.length > 24000) {
+    throw new Error('This page has too much custom section text. Please shorten or remove a section.');
+  }
+
+  const editableFields = {
+    pageTitle: clip(draft.pageTitle, 140, 'County Page'),
+    heroKicker: clip(draft.heroKicker, 120, ''),
+    heroTitle: clip(draft.heroTitle, 200, ''),
+    heroSubtitle: clip(draft.heroSubtitle, 500, ''),
+    heroImageKey: safeHeroKey,
+    heroImageUrl: cleanedHeroUrl.slice(0, 500),
+    heroImageAlt: clip(draft.heroImageAlt, 300, ''),
+    heroCaption: clip(draft.heroCaption, 240, ''),
+    blocksJson,
+    blockCount: sanitizedBlocks.length,
+    status,
+    updatedBy: sanitizeId(actor.uid),
+    updatedByName: clip(actor.displayName, 120, 'County Staff'),
+    updatedAt: serverTimestamp(),
+  };
+
+  try {
+    if (existsInDb) {
+      await updateDoc(doc(db, 'cms_page_layouts', id), editableFields);
+    } else {
+      await setDoc(doc(db, 'cms_page_layouts', id), {
+        id,
+        departmentId: safeDeptId,
+        ...editableFields,
+        authorId: sanitizeId(actor.uid),
+        createdAt: serverTimestamp(),
+      });
+    }
+  } catch (err) {
+    handleFirestoreError(
+      err,
+      existsInDb ? OperationType.UPDATE : OperationType.CREATE,
+      `cms_page_layouts/${id}`,
+    );
+  }
+  await writeRevision(actor, 'page_layout', id, editableFields.pageTitle, status);
+}
+
+export async function deletePageLayoutFromFirestore(
+  id: string,
+  pageTitle: string,
+  actor: EditorActor,
+): Promise<void> {
+  const safeId = sanitizeId(id, 64, 'page');
+  try {
+    await deleteDoc(doc(db, 'cms_page_layouts', safeId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, `cms_page_layouts/${safeId}`);
+  }
+  await writeRevision(actor, 'page_layout', safeId, pageTitle, 'Reset page layout to default');
 }

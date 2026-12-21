@@ -11,14 +11,31 @@ import { TRANSLATIONS } from './data/translations';
 import type { AccessibilityPrefs, CountyService, MC311Request } from './types/county';
 import {
   buildDefaultCMSStore,
+  createStarterPageBlock,
   DEFAULT_LEGACY_REDIRECTS,
   isPublished,
   type CMSContentStore,
+  type CMSHubMedia,
+  type CMSPageBlock,
+  type CMSPageBlockSlot,
+  type CMSPageBlockType,
+  type CMSPageHeroOverride,
+  type CMSPageLayout,
   type CMSRedirectRecord,
+  type WorkflowStatus,
 } from './types/cms';
 import { useFirebase } from './components/FirebaseProvider';
-import { loadPortalCMSContent, loadPublicActiveRedirects } from './services/cmsFirestore';
+import {
+  deletePageLayoutFromFirestore,
+  loadPortalCMSContent,
+  loadPublicActiveRedirects,
+  savePageLayoutToFirestore,
+} from './services/cmsFirestore';
 import { getReadableErrorMessage } from './lib/firebase';
+import { buildAllEditablePages, type EditablePortalPage } from './lib/portalPages';
+import { WixPageEditorBar, type WixViewportMode } from './components/WixPageEditorBar';
+import { WixInspectorPanel, type WixInspectorTab } from './components/WixInspectorPanel';
+import { CMSPageBlocksRenderer } from './components/CMSPageBlocksRenderer';
 import { TopNav, type ActiveNavKey } from './components/TopNav';
 import { AccessibilityStrip } from './components/AccessibilityStrip';
 import { HeroSearch } from './components/HeroSearch';
@@ -104,10 +121,12 @@ const EMPTY_PERSISTED_IDS = {
   services: new Set<string>(),
   departments: new Set<string>(),
   documents: new Set<string>(),
+  hubMedia: new Set<string>(),
+  pageLayouts: new Set<string>(),
 };
 
 export default function App() {
-  const { authReady, isStaff, staffLoading } = useFirebase();
+  const { authReady, user, staffProfile, isAdmin, isStaff, staffLoading } = useFirebase();
   const [prefs, setPrefs] = useState<AccessibilityPrefs>(() =>
     readStorage('moco_prefs_v1', DEFAULT_PREFS),
   );
@@ -197,6 +216,18 @@ export default function App() {
     }
     return null;
   });
+
+  // Universal Wix-like Live Page Builder state (all 39 pages)
+  const [wixEditMode, setWixEditMode] = useState<boolean>(false);
+  const [wixViewport, setWixViewport] = useState<WixViewportMode>('desktop');
+  const [wixDraft, setWixDraft] = useState<CMSPageLayout | null>(null);
+  const [wixDirty, setWixDirty] = useState<boolean>(false);
+  const [wixSelectedBlockId, setWixSelectedBlockId] = useState<string | null>(null);
+  const [wixInspectorTab, setWixInspectorTab] = useState<WixInspectorTab>('hero');
+  const [wixAddModalSlot, setWixAddModalSlot] = useState<CMSPageBlockSlot | null>(null);
+  const [wixBusy, setWixBusy] = useState<boolean>(false);
+  const [wixStatusMsg, setWixStatusMsg] = useState<string | null>(null);
+  const [wixErrorMsg, setWixErrorMsg] = useState<string | null>(null);
 
   const t = TRANSLATIONS[prefs.language];
 
@@ -384,7 +415,10 @@ export default function App() {
     if (!isStaff && previewDrafts) {
       setPreviewDrafts(false);
     }
-  }, [isStaff, previewDrafts]);
+    if (!isStaff && wixEditMode) {
+      setWixEditMode(false);
+    }
+  }, [isStaff, previewDrafts, wixEditMode]);
 
   const handleUpdatePrefs = useCallback((patch: Partial<AccessibilityPrefs>) => {
     setPrefs((prev) => ({ ...prev, ...patch }));
@@ -590,6 +624,13 @@ export default function App() {
         handleOpenNewsArticle(articleMatch ? decodeURIComponent(articleMatch[1]) : null);
         return;
       }
+      if (hash.startsWith('#department/')) {
+        const deptMatch = hash.match(/^#department\/([a-z0-9-]+)$/i);
+        if (deptMatch) {
+          handleSelectDepartment(deptMatch[1]);
+          return;
+        }
+      }
 
       const id = hash.replace('#', '');
       const wasSubpage =
@@ -660,6 +701,7 @@ export default function App() {
       handleOpenVoting,
       handleOpenNewsEvents,
       handleOpenNewsArticle,
+      handleSelectDepartment,
     ],
   );
 
@@ -783,6 +825,440 @@ export default function App() {
   const visibleServices = cmsStore.services.filter((s) => previewDrafts || isPublished(s));
   const visibleDocuments = cmsStore.documents.filter((d) => previewDrafts || isPublished(d));
   const visibleDepartments = cmsStore.departments;
+  const visibleHubMediaById = useMemo(
+    () =>
+      new Map(
+        cmsStore.hubMedia
+          .filter((h) => previewDrafts || isPublished(h))
+          .map((h) => [h.id, h]),
+      ),
+    [cmsStore.hubMedia, previewDrafts],
+  );
+
+  // Universal Wix-like page catalog and active page layout
+  const allEditablePages = useMemo(
+    () => buildAllEditablePages(visibleDepartments),
+    [visibleDepartments],
+  );
+
+  const currentEditablePageId = useMemo<string | null>(() => {
+    if (staffCmsActive || searchPageActive) return null;
+    if (transitPageActive) return 'transit';
+    if (parksRecPageActive) return 'parks-rec';
+    if (housingPageActive) return 'housing';
+    if (hhsPageActive) return 'hhs';
+    if (businessPageActive) return 'business';
+    if (votingPageActive) return 'voting';
+    if (alertsPageActive) return 'alerts';
+    if (governmentPageActive) return 'government-hub';
+    if (newsEventsPageActive) return 'news-events';
+    if (mc311PageActive) return 'mc311';
+    if (activeDepartmentId) return `dept-${activeDepartmentId}`;
+    return 'home';
+  }, [
+    staffCmsActive,
+    searchPageActive,
+    transitPageActive,
+    parksRecPageActive,
+    housingPageActive,
+    hhsPageActive,
+    businessPageActive,
+    votingPageActive,
+    alertsPageActive,
+    governmentPageActive,
+    newsEventsPageActive,
+    mc311PageActive,
+    activeDepartmentId,
+  ]);
+
+  const currentEditablePage = useMemo<EditablePortalPage | null>(
+    () =>
+      currentEditablePageId
+        ? allEditablePages.find((p) => p.id === currentEditablePageId) ?? null
+        : null,
+    [allEditablePages, currentEditablePageId],
+  );
+
+  const canEditCurrentPage = useMemo(() => {
+    if (!isStaff || !currentEditablePage) return false;
+    if (isAdmin) return true;
+    return (
+      staffProfile?.role === 'editor' &&
+      (staffProfile.departmentId === 'ALL' ||
+        staffProfile.departmentId === currentEditablePage.departmentId)
+    );
+  }, [isStaff, isAdmin, staffProfile, currentEditablePage]);
+
+  const buildLayoutShell = useCallback(
+    (page: EditablePortalPage): CMSPageLayout => {
+      const stored = cmsStore.pageLayouts.find((l) => l.id === page.id);
+      if (stored) {
+        return {
+          ...stored,
+          blocks: stored.blocks.map((b) => ({
+            ...b,
+            bullets: b.bullets ? [...b.bullets] : undefined,
+            stats: b.stats ? b.stats.map((s) => ({ ...s })) : undefined,
+            links: b.links ? b.links.map((lk) => ({ ...lk })) : undefined,
+            faqs: b.faqs ? b.faqs.map((fq) => ({ ...fq })) : undefined,
+          })),
+        };
+      }
+      return {
+        id: page.id,
+        pageTitle: page.label,
+        departmentId: page.departmentId,
+        heroKicker: '',
+        heroTitle: '',
+        heroSubtitle: '',
+        heroImageKey: '',
+        heroImageUrl: '',
+        heroImageAlt: '',
+        heroCaption: '',
+        blocks: [],
+      };
+    },
+    [cmsStore.pageLayouts],
+  );
+
+  // Sync live Wix draft when navigating to a different page
+  useEffect(() => {
+    if (!currentEditablePage) {
+      setWixDraft(null);
+      setWixDirty(false);
+      setWixSelectedBlockId(null);
+      setWixAddModalSlot(null);
+      return;
+    }
+    setWixDraft(buildLayoutShell(currentEditablePage));
+    setWixDirty(false);
+    setWixSelectedBlockId(null);
+    setWixAddModalSlot(null);
+    setWixErrorMsg(null);
+  }, [currentEditablePage?.id]);
+
+  // Refresh clean draft when cloud data refreshes and there are no unsaved edits
+  useEffect(() => {
+    if (!currentEditablePage || wixDirty) return;
+    setWixDraft(buildLayoutShell(currentEditablePage));
+  }, [cmsStore.pageLayouts, currentEditablePage, wixDirty, buildLayoutShell]);
+
+  const activePageLayout = useMemo<CMSPageLayout | null>(() => {
+    if (!currentEditablePage) return null;
+    if (wixEditMode && wixDraft && wixDraft.id === currentEditablePage.id) {
+      return wixDraft;
+    }
+    const stored = cmsStore.pageLayouts.find((l) => l.id === currentEditablePage.id);
+    if (!stored) return null;
+    if (previewDrafts || isPublished(stored)) return stored;
+    return null;
+  }, [currentEditablePage, wixEditMode, wixDraft, cmsStore.pageLayouts, previewDrafts]);
+
+  const activeHeroOverride = useMemo<CMSPageHeroOverride | undefined>(() => {
+    if (!activePageLayout) return undefined;
+    const hasAny = Boolean(
+      activePageLayout.heroKicker?.trim() ||
+        activePageLayout.heroTitle?.trim() ||
+        activePageLayout.heroSubtitle?.trim() ||
+        activePageLayout.heroImageKey?.trim() ||
+        activePageLayout.heroImageUrl?.trim() ||
+        activePageLayout.heroImageAlt?.trim() ||
+        activePageLayout.heroCaption?.trim(),
+    );
+    if (!hasAny) return undefined;
+    return {
+      kicker: activePageLayout.heroKicker,
+      title: activePageLayout.heroTitle,
+      subtitle: activePageLayout.heroSubtitle,
+      imageKey: activePageLayout.heroImageKey,
+      imageUrl: activePageLayout.heroImageUrl,
+      imageAlt: activePageLayout.heroImageAlt,
+      caption: activePageLayout.heroCaption,
+    };
+  }, [activePageLayout]);
+
+  const getMergedHubMedia = useCallback(
+    (hubId: string): CMSHubMedia | undefined => {
+      const base = visibleHubMediaById.get(hubId);
+      if (!activePageLayout || activePageLayout.id !== hubId) return base;
+      const hasCustomPhoto = Boolean(
+        activePageLayout.heroImageKey?.trim() ||
+          activePageLayout.heroImageUrl?.trim() ||
+          activePageLayout.heroImageAlt?.trim() ||
+          activePageLayout.heroCaption?.trim(),
+      );
+      if (!hasCustomPhoto) return base;
+      return {
+        id: hubId,
+        hubLabel: base?.hubLabel || activePageLayout.pageTitle,
+        departmentId: base?.departmentId || activePageLayout.departmentId,
+        imageKey:
+          activePageLayout.heroImageKey?.trim() ||
+          (activePageLayout.heroImageUrl?.trim() ? '' : base?.imageKey || ''),
+        imageUrl: activePageLayout.heroImageUrl?.trim() || base?.imageUrl || '',
+        imageAlt: activePageLayout.heroImageAlt?.trim() || base?.imageAlt || '',
+        caption: activePageLayout.heroCaption?.trim() || base?.caption || '',
+        meta: base?.meta,
+      };
+    },
+    [visibleHubMediaById, activePageLayout],
+  );
+
+  const wixActor = useMemo(
+    () => ({
+      uid: user?.uid || 'unknown',
+      displayName:
+        staffProfile?.displayName ||
+        user?.displayName ||
+        user?.email?.split('@')[0] ||
+        'County Staff',
+    }),
+    [staffProfile, user],
+  );
+
+  const flashWixStatus = useCallback((msg: string) => {
+    setWixErrorMsg(null);
+    setWixStatusMsg(msg);
+    window.setTimeout(() => {
+      setWixStatusMsg((curr) => (curr === msg ? null : curr));
+    }, 4000);
+  }, []);
+
+  const handleUpdateWixDraft = useCallback(
+    (updater: (prev: CMSPageLayout) => CMSPageLayout) => {
+      setWixDraft((prev) => {
+        if (!prev) return prev;
+        return updater(prev);
+      });
+      setWixDirty(true);
+      setWixErrorMsg(null);
+    },
+    [],
+  );
+
+  const handleInsertWixBlock = useCallback(
+    (type: CMSPageBlockType, slot: CMSPageBlockSlot) => {
+      if (!canEditCurrentPage) return;
+      const fresh = createStarterPageBlock(type, slot);
+      setWixDraft((prev) => {
+        if (!prev) return prev;
+        if (prev.blocks.length >= 12) {
+          setWixErrorMsg('Each page supports up to 12 custom sections.');
+          return prev;
+        }
+        return { ...prev, blocks: [...prev.blocks, fresh] };
+      });
+      setWixSelectedBlockId(fresh.id);
+      setWixInspectorTab('section');
+      setWixAddModalSlot(null);
+      setWixDirty(true);
+    },
+    [canEditCurrentPage],
+  );
+
+  const handleMoveWixBlock = useCallback(
+    (blockId: string, dir: 'up' | 'down') => {
+      if (!canEditCurrentPage) return;
+      handleUpdateWixDraft((prev) => {
+        const target = prev.blocks.find((b) => b.id === blockId);
+        if (!target) return prev;
+        const sameSlotIndices = prev.blocks
+          .map((b, idx) => (b.slot === target.slot ? idx : -1))
+          .filter((idx) => idx >= 0);
+        const pos = sameSlotIndices.indexOf(prev.blocks.findIndex((b) => b.id === blockId));
+        if (pos === -1) return prev;
+        const swapPos = dir === 'up' ? pos - 1 : pos + 1;
+        if (swapPos < 0 || swapPos >= sameSlotIndices.length) return prev;
+        const nextBlocks = [...prev.blocks];
+        const idxA = sameSlotIndices[pos];
+        const idxB = sameSlotIndices[swapPos];
+        const temp = nextBlocks[idxA];
+        nextBlocks[idxA] = nextBlocks[idxB];
+        nextBlocks[idxB] = temp;
+        return { ...prev, blocks: nextBlocks };
+      });
+    },
+    [canEditCurrentPage, handleUpdateWixDraft],
+  );
+
+  const handleDuplicateWixBlock = useCallback(
+    (blockId: string) => {
+      if (!canEditCurrentPage) return;
+      let createdId: string | null = null;
+      handleUpdateWixDraft((prev) => {
+        if (prev.blocks.length >= 12) {
+          setWixErrorMsg('Each page supports up to 12 custom sections.');
+          return prev;
+        }
+        const idx = prev.blocks.findIndex((b) => b.id === blockId);
+        if (idx === -1) return prev;
+        const orig = prev.blocks[idx];
+        const copyId = `blk-${orig.type}-${Date.now().toString(36)}-${Math.floor(Math.random() * 900 + 100)}`;
+        createdId = copyId;
+        const cloned: CMSPageBlock = {
+          ...orig,
+          id: copyId,
+          title: `${orig.title} (Copy)`.slice(0, 140),
+          bullets: orig.bullets ? [...orig.bullets] : undefined,
+          stats: orig.stats ? orig.stats.map((s) => ({ ...s })) : undefined,
+          links: orig.links ? orig.links.map((lk) => ({ ...lk })) : undefined,
+          faqs: orig.faqs ? orig.faqs.map((fq) => ({ ...fq })) : undefined,
+        };
+        const nextBlocks = [...prev.blocks];
+        nextBlocks.splice(idx + 1, 0, cloned);
+        return { ...prev, blocks: nextBlocks };
+      });
+      if (createdId) {
+        setWixSelectedBlockId(createdId);
+        setWixInspectorTab('section');
+      }
+    },
+    [canEditCurrentPage, handleUpdateWixDraft],
+  );
+
+  const handleToggleWixBlockVisibility = useCallback(
+    (blockId: string) => {
+      if (!canEditCurrentPage) return;
+      handleUpdateWixDraft((prev) => ({
+        ...prev,
+        blocks: prev.blocks.map((b) => (b.id === blockId ? { ...b, visible: !b.visible } : b)),
+      }));
+    },
+    [canEditCurrentPage, handleUpdateWixDraft],
+  );
+
+  const handleDeleteWixBlock = useCallback(
+    (blockId: string) => {
+      if (!canEditCurrentPage) return;
+      handleUpdateWixDraft((prev) => ({
+        ...prev,
+        blocks: prev.blocks.filter((b) => b.id !== blockId),
+      }));
+      setWixSelectedBlockId((curr) => (curr === blockId ? null : curr));
+    },
+    [canEditCurrentPage, handleUpdateWixDraft],
+  );
+
+  const handleDiscardWixDraft = useCallback(() => {
+    if (!currentEditablePage) return;
+    setWixDraft(buildLayoutShell(currentEditablePage));
+    setWixDirty(false);
+    setWixSelectedBlockId(null);
+    setWixErrorMsg(null);
+    flashWixStatus('Reverted unsaved changes.');
+  }, [currentEditablePage, buildLayoutShell, flashWixStatus]);
+
+  const handleSaveWixLayout = useCallback(
+    async (status: WorkflowStatus) => {
+      if (!wixDraft || !currentEditablePage) return;
+      // Enforce WCAG 2.2 AA alt text on custom photos before saving
+      if ((wixDraft.heroImageKey?.trim() || wixDraft.heroImageUrl?.trim()) && !wixDraft.heroImageAlt?.trim()) {
+        setWixErrorMsg('Add descriptive alt text for your custom hero photograph before saving.');
+        setWixInspectorTab('hero');
+        return;
+      }
+      const missingBlockAlt = wixDraft.blocks.find(
+        (b) =>
+          b.type === 'photo-story' &&
+          (b.imageKey?.trim() || b.imageUrl?.trim()) &&
+          !b.imageAlt?.trim(),
+      );
+      if (missingBlockAlt) {
+        setWixErrorMsg(
+          `Add descriptive alt text for "${missingBlockAlt.title}" before saving (WCAG 2.2 AA).`,
+        );
+        setWixSelectedBlockId(missingBlockAlt.id);
+        setWixInspectorTab('section');
+        return;
+      }
+      setWixBusy(true);
+      setWixErrorMsg(null);
+      try {
+        await savePageLayoutToFirestore(
+          wixDraft,
+          status,
+          wixActor,
+          persistedIds.pageLayouts.has(wixDraft.id),
+        );
+        await refreshCMSFromCloud();
+        setWixDirty(false);
+        flashWixStatus(
+          status === 'published'
+            ? `Published live changes to ${currentEditablePage.shortLabel}.`
+            : `Saved ${status} for ${currentEditablePage.shortLabel}.`,
+        );
+      } catch (err) {
+        setWixErrorMsg(getReadableErrorMessage(err));
+      } finally {
+        setWixBusy(false);
+      }
+    },
+    [
+      wixDraft,
+      currentEditablePage,
+      wixActor,
+      persistedIds.pageLayouts,
+      refreshCMSFromCloud,
+      flashWixStatus,
+    ],
+  );
+
+  const handleResetWixPage = useCallback(async () => {
+    if (!currentEditablePage || !isAdmin) return;
+    setWixBusy(true);
+    setWixErrorMsg(null);
+    try {
+      if (persistedIds.pageLayouts.has(currentEditablePage.id)) {
+        await deletePageLayoutFromFirestore(
+          currentEditablePage.id,
+          currentEditablePage.label,
+          wixActor,
+        );
+        await refreshCMSFromCloud();
+      }
+      setWixDraft({
+        id: currentEditablePage.id,
+        pageTitle: currentEditablePage.label,
+        departmentId: currentEditablePage.departmentId,
+        blocks: [],
+      });
+      setWixDirty(false);
+      setWixSelectedBlockId(null);
+      flashWixStatus(`Reset ${currentEditablePage.shortLabel} to county default.`);
+    } catch (err) {
+      setWixErrorMsg(getReadableErrorMessage(err));
+    } finally {
+      setWixBusy(false);
+    }
+  }, [
+    currentEditablePage,
+    isAdmin,
+    persistedIds.pageLayouts,
+    wixActor,
+    refreshCMSFromCloud,
+    flashWixStatus,
+  ]);
+
+  const handleOpenVisualEditorForPage = useCallback(
+    (routeHash: string) => {
+      handleNavigate(routeHash);
+      setWixEditMode(true);
+      setWixInspectorTab('hero');
+      setWixSelectedBlockId(null);
+      setWixErrorMsg(null);
+    },
+    [handleNavigate],
+  );
+
+  const handleFocusHeroInspector = useCallback(() => {
+    setWixSelectedBlockId(null);
+    setWixInspectorTab('hero');
+  }, []);
+
+  const handleSelectCanvasBlock = useCallback((blockId: string) => {
+    setWixSelectedBlockId(blockId);
+    setWixInspectorTab('section');
+  }, []);
 
   // Open direct shareable #service/<id> links on initial load or hash navigation
   useEffect(() => {
@@ -1014,249 +1490,423 @@ export default function App() {
         </div>
       )}
 
-      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
-        {staffCmsActive ? (
-          <StaffCMSPage
-            store={cmsStore}
-            defaults={DEFAULT_CMS_STORE}
-            persistedCount={persistedCount}
-            persistedIds={persistedIds}
-            activeRedirects={activeRedirects}
-            previewDrafts={previewDrafts}
-            isSyncing={cmsSyncing}
-            syncError={cmsSyncError}
-            onTogglePreviewDrafts={setPreviewDrafts}
-            onRefreshFromCloud={refreshCMSFromCloud}
-            onTestLegacyPath={handleResolveLegacyPath}
-            onGoHome={() => handleNavigate('#top')}
-          />
-        ) : searchPageActive ? (
-          <SearchPage
-            key={`${searchInitialQuery}::${searchInitialType}`}
-            initialQuery={searchInitialQuery}
-            initialType={searchInitialType}
-            services={visibleServices}
-            departments={visibleDepartments}
-            news={visibleNews}
-            events={visibleEvents}
-            alerts={visibleAlerts}
-            documents={visibleDocuments}
-            savedServiceIds={savedServiceIds}
-            onToggleSaveService={handleToggleSaveService}
-            onSelectService={handleSelectService}
-            onOpenDepartment={handleSelectDepartment}
-            onNavigate={handleNavigate}
-            onOpenMC311={handleOpenMC311}
-            onGoHome={() => handleNavigate('#top')}
-          />
-        ) : businessPageActive ? (
-          <BusinessPage
-            services={visibleServices}
-            onGoHome={() => handleNavigate('#top')}
-            onSelectService={handleSelectService}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenMC311={handleOpenMC311}
-          />
-        ) : governmentPageActive ? (
-          <GovernmentPage
-            onGoHome={() => handleNavigate('#top')}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenMC311={handleOpenMC311}
-            onOpenNewsEvents={handleOpenNewsEvents}
-          />
-        ) : hhsPageActive ? (
-          <HHSPage
-            onGoHome={() => handleNavigate('#top')}
-            onOpenMC311={handleOpenMC311}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenHousing={handleOpenHousing}
-          />
-        ) : newsEventsPageActive ? (
-          <NewsEventsPage
-            news={visibleNews}
-            events={visibleEvents}
-            initialTab={newsEventsInitialTab}
-            activeArticleId={activeNewsArticleId}
-            onSelectArticle={handleOpenNewsArticle}
-            onGoHome={() => handleNavigate('#top')}
-          />
-        ) : alertsPageActive ? (
-          <AlertsStatusPage
-            alerts={visibleAlerts}
-            onGoHome={() => handleNavigate('#top')}
-            onNavigate={handleNavigate}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenMC311={handleOpenMC311}
-          />
-        ) : transitPageActive ? (
-          <TransitHubPage
-            services={visibleServices}
-            onGoHome={() => handleNavigate('#top')}
-            onSelectService={handleSelectService}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenMC311={handleOpenMC311}
-          />
-        ) : parksRecPageActive ? (
-          <ParksLibrariesPage
-            services={visibleServices}
-            events={visibleEvents}
-            onGoHome={() => handleNavigate('#top')}
-            onSelectService={handleSelectService}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenMC311={handleOpenMC311}
-            onOpenNewsEvents={handleOpenNewsEvents}
-          />
-        ) : votingPageActive ? (
-          <VotingHubPage
-            onGoHome={() => handleNavigate('#top')}
-            onOpenDepartment={handleSelectDepartment}
-            onOpenMC311={handleOpenMC311}
-          />
-        ) : housingPageActive ? (
-          <HousingSupportPage
-            onGoHome={() => handleNavigate('#top')}
-            onOpenMC311={handleOpenMC311}
-            onOpenDepartment={handleSelectDepartment}
-          />
-        ) : mc311PageActive ? (
-          <MC311Page
-            initialTopic={mc311Topic}
-            initialDraft={mc311Draft}
-            requests={mc311Requests}
-            onSubmitRequest={handleSubmitMC311}
-            onDeleteRequest={handleDeleteMC311}
-            onGoHome={() => handleNavigate('#top')}
-            onOpenDepartment={handleSelectDepartment}
-            onSelectService={handleSelectService}
-            onNavigate={handleNavigate}
-          />
-        ) : activeDepartmentId ? (
-          (() => {
-            const dept = visibleDepartments.find((d) => d.id === activeDepartmentId);
-            if (!dept) return null;
-            return (
-              <DepartmentPage
-                department={dept}
-                allDepartments={visibleDepartments}
-                services={visibleServices}
-                onBackToDirectory={() => handleNavigate('#departments')}
-                onGoHome={() => handleNavigate('#top')}
-                onSelectDepartment={handleSelectDepartment}
-                onSelectService={handleSelectService}
-                onOpenMC311={handleOpenMC311}
-                onOpenHousing={handleOpenHousing}
-                onOpenHHS={handleOpenHHS}
-              />
-            );
-          })()
-        ) : (
-          <>
-            <HeroSearch
-              t={t}
-              services={visibleServices}
-              departments={visibleDepartments}
-              news={visibleNews}
-              events={visibleEvents}
-              onSelectService={handleSelectService}
-              onSelectDepartment={handleSelectDepartment}
+      {/* Universal Wix-like Staff Live Page Editor Bar (appears on all 39 pages for signed-in staff) */}
+      {isStaff && currentEditablePage && !staffCmsActive && !searchPageActive && (
+        <WixPageEditorBar
+          active={wixEditMode}
+          currentPage={currentEditablePage}
+          allPages={allEditablePages}
+          persistedPageIds={persistedIds.pageLayouts}
+          viewport={wixViewport}
+          canEdit={canEditCurrentPage}
+          isDirty={wixDirty}
+          busy={wixBusy}
+          blockCount={activePageLayout?.blocks.length || 0}
+          statusMessage={wixStatusMsg}
+          errorMessage={wixErrorMsg}
+          addModalSlot={wixAddModalSlot}
+          onEnterEditMode={() => {
+            setWixEditMode(true);
+            setWixInspectorTab('hero');
+          }}
+          onExitEditMode={() => {
+            setWixEditMode(false);
+            setWixAddModalSlot(null);
+            setWixViewport('desktop');
+          }}
+          onSelectPage={(page) => {
+            handleNavigate(page.routeHash);
+            setWixInspectorTab('hero');
+            setWixSelectedBlockId(null);
+          }}
+          onChangeViewport={setWixViewport}
+          onOpenAddModal={(slot) => setWixAddModalSlot(slot)}
+          onCloseAddModal={() => setWixAddModalSlot(null)}
+          onInsertBlock={handleInsertWixBlock}
+          onDiscard={handleDiscardWixDraft}
+          onSaveStatus={(status) => void handleSaveWixLayout(status)}
+          onOpenStudio={() => {
+            setWixEditMode(false);
+            handleNavigate('#staff-cms');
+          }}
+        />
+      )}
+
+      {(() => {
+        const isLiveWixStage = Boolean(
+          wixEditMode && currentEditablePage && wixDraft && !staffCmsActive && !searchPageActive,
+        );
+        const pageBlocks = activePageLayout?.blocks || [];
+        const renderBlocksSlot = (slot: CMSPageBlockSlot) =>
+          currentEditablePage && !staffCmsActive && !searchPageActive ? (
+            <CMSPageBlocksRenderer
+              blocks={pageBlocks}
+              slot={slot}
+              editMode={isLiveWixStage}
+              canEdit={canEditCurrentPage}
+              selectedBlockId={wixSelectedBlockId}
+              onSelectBlock={handleSelectCanvasBlock}
+              onMoveBlock={handleMoveWixBlock}
+              onDuplicateBlock={handleDuplicateWixBlock}
+              onToggleVisibility={handleToggleWixBlockVisibility}
+              onDeleteBlock={handleDeleteWixBlock}
+              onOpenAddSection={(targetSlot) => setWixAddModalSlot(targetSlot)}
               onNavigate={handleNavigate}
               onOpenMC311={handleOpenMC311}
             />
+          ) : null;
 
-            {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
-            <section
-              aria-label="Key county hubs"
-              className="surface-subtle border-b border-hairline py-6"
-            >
-              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                {[
-                  {
-                    label: t.hubHhsTitle,
-                    meta: t.hubHhsMeta,
-                    onClick: handleOpenHHS,
-                  },
-                  {
-                    label: t.hubHousingTitle,
-                    meta: t.hubHousingMeta,
-                    onClick: handleOpenHousing,
-                  },
-                  {
-                    label: 'Transit, Ride On & Roads',
-                    meta: 'Bus fares · Parking · Potholes',
-                    onClick: handleOpenTransit,
-                  },
-                  {
-                    label: 'Libraries, Parks & Rec',
-                    meta: '21 branches · Pools · Permits',
-                    onClick: handleOpenParksRec,
-                  },
-                  {
-                    label: t.hubBusinessTitle,
-                    meta: t.hubBusinessMeta,
-                    onClick: handleOpenBusiness,
-                  },
-                  {
-                    label: 'County Status & Alerts',
-                    meta: 'Operating status · Alert Montgomery',
-                    onClick: handleOpenAlerts,
-                  },
-                  {
-                    label: 'Elections & Voting',
-                    meta: 'Register · Mail-in · Drop boxes',
-                    onClick: handleOpenVoting,
-                  },
-                  {
-                    label: t.hubGovTitle,
-                    meta: t.hubGovMeta,
-                    onClick: handleOpenGovernment,
-                  },
-                ].map((hub) => (
-                  <button
-                    key={hub.label}
-                    type="button"
-                    onClick={hub.onClick}
-                    className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
+        const isHomePage =
+          !staffCmsActive &&
+          !searchPageActive &&
+          !businessPageActive &&
+          !governmentPageActive &&
+          !hhsPageActive &&
+          !newsEventsPageActive &&
+          !alertsPageActive &&
+          !transitPageActive &&
+          !parksRecPageActive &&
+          !votingPageActive &&
+          !housingPageActive &&
+          !mc311PageActive &&
+          !activeDepartmentId;
+
+        const stageWidthClass = isLiveWixStage
+          ? wixViewport === 'mobile'
+            ? 'max-w-[390px] mx-auto my-5 rounded-2xl border border-hairline shadow-md overflow-hidden surface-canvas'
+            : wixViewport === 'tablet'
+              ? 'max-w-[768px] mx-auto my-5 rounded-2xl border border-hairline shadow-md overflow-hidden surface-canvas'
+              : ''
+          : '';
+
+        const mainEl = (
+          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+            <div className={stageWidthClass}>
+              {!isHomePage && renderBlocksSlot('top')}
+              {staffCmsActive ? (
+                <StaffCMSPage
+                  store={cmsStore}
+                  defaults={DEFAULT_CMS_STORE}
+                  persistedCount={persistedCount}
+                  persistedIds={persistedIds}
+                  activeRedirects={activeRedirects}
+                  previewDrafts={previewDrafts}
+                  isSyncing={cmsSyncing}
+                  syncError={cmsSyncError}
+                  onTogglePreviewDrafts={setPreviewDrafts}
+                  onRefreshFromCloud={refreshCMSFromCloud}
+                  onTestLegacyPath={handleResolveLegacyPath}
+                  onOpenVisualEditorForPage={handleOpenVisualEditorForPage}
+                  onGoHome={() => handleNavigate('#top')}
+                />
+              ) : searchPageActive ? (
+                <SearchPage
+                  key={`${searchInitialQuery}::${searchInitialType}`}
+                  initialQuery={searchInitialQuery}
+                  initialType={searchInitialType}
+                  services={visibleServices}
+                  departments={visibleDepartments}
+                  news={visibleNews}
+                  events={visibleEvents}
+                  alerts={visibleAlerts}
+                  documents={visibleDocuments}
+                  savedServiceIds={savedServiceIds}
+                  onToggleSaveService={handleToggleSaveService}
+                  onSelectService={handleSelectService}
+                  onOpenDepartment={handleSelectDepartment}
+                  onNavigate={handleNavigate}
+                  onOpenMC311={handleOpenMC311}
+                  onGoHome={() => handleNavigate('#top')}
+                />
+              ) : businessPageActive ? (
+                <BusinessPage
+                  services={visibleServices}
+                  hubMedia={getMergedHubMedia('business')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onSelectService={handleSelectService}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenMC311={handleOpenMC311}
+                />
+              ) : governmentPageActive ? (
+                <GovernmentPage
+                  hubMedia={getMergedHubMedia('government-hub')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenMC311={handleOpenMC311}
+                  onOpenNewsEvents={handleOpenNewsEvents}
+                />
+              ) : hhsPageActive ? (
+                <HHSPage
+                  hubMedia={getMergedHubMedia('hhs')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onOpenMC311={handleOpenMC311}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenHousing={handleOpenHousing}
+                />
+              ) : newsEventsPageActive ? (
+                <NewsEventsPage
+                  news={visibleNews}
+                  events={visibleEvents}
+                  initialTab={newsEventsInitialTab}
+                  activeArticleId={activeNewsArticleId}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onSelectArticle={handleOpenNewsArticle}
+                  onGoHome={() => handleNavigate('#top')}
+                />
+              ) : alertsPageActive ? (
+                <AlertsStatusPage
+                  alerts={visibleAlerts}
+                  hubMedia={getMergedHubMedia('alerts')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onNavigate={handleNavigate}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenMC311={handleOpenMC311}
+                />
+              ) : transitPageActive ? (
+                <TransitHubPage
+                  services={visibleServices}
+                  hubMedia={getMergedHubMedia('transit')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onSelectService={handleSelectService}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenMC311={handleOpenMC311}
+                />
+              ) : parksRecPageActive ? (
+                <ParksLibrariesPage
+                  services={visibleServices}
+                  events={visibleEvents}
+                  hubMedia={getMergedHubMedia('parks-rec')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onSelectService={handleSelectService}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenMC311={handleOpenMC311}
+                  onOpenNewsEvents={handleOpenNewsEvents}
+                />
+              ) : votingPageActive ? (
+                <VotingHubPage
+                  hubMedia={getMergedHubMedia('voting')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onOpenDepartment={handleSelectDepartment}
+                  onOpenMC311={handleOpenMC311}
+                />
+              ) : housingPageActive ? (
+                <HousingSupportPage
+                  hubMedia={getMergedHubMedia('housing')}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onGoHome={() => handleNavigate('#top')}
+                  onOpenMC311={handleOpenMC311}
+                  onOpenDepartment={handleSelectDepartment}
+                />
+              ) : mc311PageActive ? (
+                <MC311Page
+                  initialTopic={mc311Topic}
+                  initialDraft={mc311Draft}
+                  requests={mc311Requests}
+                  heroOverride={activeHeroOverride}
+                  visualEditMode={isLiveWixStage}
+                  onEditHero={handleFocusHeroInspector}
+                  onSubmitRequest={handleSubmitMC311}
+                  onDeleteRequest={handleDeleteMC311}
+                  onGoHome={() => handleNavigate('#top')}
+                  onOpenDepartment={handleSelectDepartment}
+                  onSelectService={handleSelectService}
+                  onNavigate={handleNavigate}
+                />
+              ) : activeDepartmentId ? (
+                (() => {
+                  const dept = visibleDepartments.find((d) => d.id === activeDepartmentId);
+                  if (!dept) return null;
+                  return (
+                    <DepartmentPage
+                      department={dept}
+                      allDepartments={visibleDepartments}
+                      services={visibleServices}
+                      heroOverride={activeHeroOverride}
+                      visualEditMode={isLiveWixStage}
+                      onEditHero={handleFocusHeroInspector}
+                      onBackToDirectory={() => handleNavigate('#departments')}
+                      onGoHome={() => handleNavigate('#top')}
+                      onSelectDepartment={handleSelectDepartment}
+                      onSelectService={handleSelectService}
+                      onOpenMC311={handleOpenMC311}
+                      onOpenHousing={handleOpenHousing}
+                      onOpenHHS={handleOpenHHS}
+                    />
+                  );
+                })()
+              ) : (
+                <>
+                  <HeroSearch
+                    t={t}
+                    services={visibleServices}
+                    departments={visibleDepartments}
+                    news={visibleNews}
+                    events={visibleEvents}
+                    heroOverride={activeHeroOverride}
+                    visualEditMode={isLiveWixStage}
+                    onEditHero={handleFocusHeroInspector}
+                    onSelectService={handleSelectService}
+                    onSelectDepartment={handleSelectDepartment}
+                    onNavigate={handleNavigate}
+                    onOpenMC311={handleOpenMC311}
+                  />
+
+                  {renderBlocksSlot('top')}
+
+                  {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
+                  <section
+                    aria-label="Key county hubs"
+                    className="surface-subtle border-b border-hairline py-6"
                   >
-                    <p className="text-sm font-semibold text-primary-ink">{hub.label}</p>
-                    <p className="text-xs text-muted-ink mt-0.5">{hub.meta}</p>
-                  </button>
-                ))}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                      {[
+                        {
+                          label: t.hubHhsTitle,
+                          meta: t.hubHhsMeta,
+                          onClick: handleOpenHHS,
+                        },
+                        {
+                          label: t.hubHousingTitle,
+                          meta: t.hubHousingMeta,
+                          onClick: handleOpenHousing,
+                        },
+                        {
+                          label: 'Transit, Ride On & Roads',
+                          meta: 'Bus fares · Parking · Potholes',
+                          onClick: handleOpenTransit,
+                        },
+                        {
+                          label: 'Libraries, Parks & Rec',
+                          meta: '21 branches · Pools · Permits',
+                          onClick: handleOpenParksRec,
+                        },
+                        {
+                          label: t.hubBusinessTitle,
+                          meta: t.hubBusinessMeta,
+                          onClick: handleOpenBusiness,
+                        },
+                        {
+                          label: 'County Status & Alerts',
+                          meta: 'Operating status · Alert Montgomery',
+                          onClick: handleOpenAlerts,
+                        },
+                        {
+                          label: 'Elections & Voting',
+                          meta: 'Register · Mail-in · Drop boxes',
+                          onClick: handleOpenVoting,
+                        },
+                        {
+                          label: t.hubGovTitle,
+                          meta: t.hubGovMeta,
+                          onClick: handleOpenGovernment,
+                        },
+                      ].map((hub) => (
+                        <button
+                          key={hub.label}
+                          type="button"
+                          onClick={hub.onClick}
+                          className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
+                        >
+                          <p className="text-sm font-semibold text-primary-ink">{hub.label}</p>
+                          <p className="text-xs text-muted-ink mt-0.5">{hub.meta}</p>
+                        </button>
+                      ))}
+                    </div>
+                  </section>
+
+                  <ServicesSection
+                    t={t}
+                    services={visibleServices}
+                    savedIds={savedServiceIds}
+                    showSavedOnly={showSavedOnly}
+                    onToggleShowSavedOnly={setShowSavedOnly}
+                    onToggleSave={handleToggleSaveService}
+                    onSelectService={handleSelectService}
+                  />
+
+                  <ScheduleLookup
+                    t={t}
+                    savedReminderZip={reminderZip}
+                    onToggleReminder={handleToggleReminderZip}
+                    onOpenMC311={handleOpenMC311}
+                  />
+
+                  <DepartmentsSection
+                    t={t}
+                    departments={visibleDepartments}
+                    onSelectDepartment={handleSelectDepartment}
+                  />
+
+                  <NewsAndEvents
+                    t={t}
+                    news={visibleNews}
+                    events={visibleEvents}
+                    onViewAll={handleOpenNewsEvents}
+                    onOpenArticle={handleOpenNewsArticle}
+                  />
+                </>
+              )}
+              {renderBlocksSlot('bottom')}
+            </div>
+          </main>
+        );
+
+        if (isLiveWixStage && currentEditablePage && wixDraft) {
+          return (
+            <div className="flex-1 flex flex-col lg:flex-row items-stretch">
+              <div className="flex-1 min-w-0 surface-subtle">{mainEl}</div>
+              <div className="w-full lg:w-[350px] xl:w-[380px] shrink-0 lg:sticky lg:top-[58px] lg:h-[calc(100vh-58px)] overflow-hidden">
+                <WixInspectorPanel
+                  page={currentEditablePage}
+                  draft={wixDraft}
+                  activeTab={wixInspectorTab}
+                  selectedBlockId={wixSelectedBlockId}
+                  canEdit={canEditCurrentPage}
+                  isAdmin={isAdmin}
+                  isPersisted={persistedIds.pageLayouts.has(currentEditablePage.id)}
+                  busy={wixBusy}
+                  onChangeTab={setWixInspectorTab}
+                  onSelectBlock={setWixSelectedBlockId}
+                  onUpdateDraft={handleUpdateWixDraft}
+                  onOpenAddSection={(slot) => setWixAddModalSlot(slot)}
+                  onMoveBlock={handleMoveWixBlock}
+                  onDuplicateBlock={handleDuplicateWixBlock}
+                  onToggleBlockVisibility={handleToggleWixBlockVisibility}
+                  onDeleteBlock={handleDeleteWixBlock}
+                  onResetPage={() => void handleResetWixPage()}
+                />
               </div>
-            </section>
+            </div>
+          );
+        }
 
-            <ServicesSection
-              t={t}
-              services={visibleServices}
-              savedIds={savedServiceIds}
-              showSavedOnly={showSavedOnly}
-              onToggleShowSavedOnly={setShowSavedOnly}
-              onToggleSave={handleToggleSaveService}
-              onSelectService={handleSelectService}
-            />
-
-            <ScheduleLookup
-              t={t}
-              savedReminderZip={reminderZip}
-              onToggleReminder={handleToggleReminderZip}
-              onOpenMC311={handleOpenMC311}
-            />
-
-            <DepartmentsSection
-              t={t}
-              departments={visibleDepartments}
-              onSelectDepartment={handleSelectDepartment}
-            />
-
-            <NewsAndEvents
-              t={t}
-              news={visibleNews}
-              events={visibleEvents}
-              onViewAll={handleOpenNewsEvents}
-              onOpenArticle={handleOpenNewsArticle}
-            />
-          </>
-        )}
-      </main>
+        return mainEl;
+      })()}
 
       {!staffCmsActive && (
         <PageFeedbackBar

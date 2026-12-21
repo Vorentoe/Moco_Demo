@@ -10,9 +10,17 @@ import {
   Users,
 } from 'lucide-react';
 import type { CountyService } from '../types/county';
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface BusinessPageProps {
   services: CountyService[];
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onSelectService: (service: CountyService) => void;
   onOpenDepartment: (id: string) => void;
@@ -66,6 +74,10 @@ const BUSINESS_RESOURCES = [
 
 export function BusinessPage({
   services,
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onSelectService,
   onOpenDepartment,
@@ -90,8 +102,15 @@ export function BusinessPage({
   return (
     <div className="surface-canvas">
       {/* Header Band */}
-      <section className="surface-card border-b border-hairline">
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} label="Edit Business & Jobs hero" />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -117,21 +136,43 @@ export function BusinessPage({
             </button>
           </div>
 
-          <div className="mt-5 max-w-3xl">
-            <p className="text-xs font-medium text-muted-ink">
-              Business Center · Office of Procurement · Office of Human Resources
-            </p>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
-            >
-              Businesses, Jobs &amp; County Contracts
-            </h1>
-            <p className="mt-3.5 text-base sm:text-lg text-secondary-ink leading-relaxed">
-              Start or expand a business, apply for county grants, bid on open solicitations, or
-              explore civil service careers in Montgomery County.
-            </p>
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center">
+              <p className="text-xs font-medium text-muted-ink">
+                {heroOverride?.kicker?.trim() ||
+                  'Business Center · Office of Procurement · Office of Human Resources'}
+              </p>
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
+              >
+                {heroOverride?.title?.trim() || 'Businesses, Jobs & County Contracts'}
+              </h1>
+              <p className="mt-3.5 text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
+                {heroOverride?.subtitle?.trim() ||
+                  'Start or expand a business, apply for county grants, bid on open solicitations, or explore civil service careers in Montgomery County.'}
+              </p>
+            </div>
+
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[230px] sm:min-h-[260px] rounded-xl overflow-hidden border border-hairline">
+                <AccessibleImage
+                  src={resolveMediaImageSrc({
+                    imageKey: hubMedia?.imageKey,
+                    imageUrl: hubMedia?.imageUrl,
+                    fallbackKey: 'businessMainstreet',
+                  })}
+                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.businessMainstreet.defaultAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Local Business Main Street"
+                />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                {hubMedia?.caption ||
+                  'Small business licensing, commercial permits, and county procurement.'}
+              </figcaption>
+            </figure>
           </div>
 
           {/* 4 Clear Audience Lanes */}

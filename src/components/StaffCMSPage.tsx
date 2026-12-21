@@ -47,11 +47,13 @@ import { getReadableErrorMessage } from '../lib/firebase';
 import {
   COUNTY_PHOTO_LIBRARY,
   isValidHttpsImageUrl,
+  resolveMediaImageSrc,
   resolveNewsImageSrc,
 } from '../lib/countyMedia';
 import { CMSVisualEditor } from './CMSVisualEditor';
 import { CMSBulkImporter } from './CMSBulkImporter';
 import { CMSDocumentsLibrary } from './CMSDocumentsLibrary';
+import { CMSHubMediaPanel } from './CMSHubMediaPanel';
 import { CMSGovernancePanel } from './CMSGovernancePanel';
 
 interface PersistedIdSets {
@@ -61,6 +63,8 @@ interface PersistedIdSets {
   services: Set<string>;
   departments: Set<string>;
   documents: Set<string>;
+  hubMedia: Set<string>;
+  pageLayouts: Set<string>;
 }
 
 interface StaffCMSPageProps {
@@ -75,6 +79,7 @@ interface StaffCMSPageProps {
   onTogglePreviewDrafts: (val: boolean) => void;
   onRefreshFromCloud: () => Promise<void>;
   onTestLegacyPath: (legacyPath: string) => void;
+  onOpenVisualEditorForPage: (routeHash: string) => void;
   onGoHome: () => void;
 }
 
@@ -85,6 +90,7 @@ type CMSTab =
   | 'events'
   | 'services'
   | 'departments'
+  | 'media'
   | 'documents'
   | 'import'
   | 'revisions'
@@ -116,6 +122,7 @@ export function StaffCMSPage({
   onTogglePreviewDrafts,
   onRefreshFromCloud,
   onTestLegacyPath,
+  onOpenVisualEditorForPage,
   onGoHome,
 }: StaffCMSPageProps) {
   const {
@@ -474,6 +481,7 @@ export function StaffCMSPage({
     { id: 'events', label: 'Events', count: store.events.length },
     { id: 'services', label: 'Services', count: visibleServices.length },
     { id: 'departments', label: 'Departments', count: visibleDepts.length },
+    { id: 'media', label: 'Hub Banners & Photos', count: store.hubMedia.length },
     { id: 'documents', label: 'Documents & PDFs', count: store.documents.length },
     { id: 'import', label: 'Bulk Import' },
     { id: 'revisions', label: 'History', count: store.revisions.length },
@@ -655,6 +663,7 @@ export function StaffCMSPage({
             assignedDeptId={assignedDeptId}
             activeDeptAbbr={activeDeptFilter?.abbreviation}
             busy={busy}
+            onOpenVisualEditorForPage={onOpenVisualEditorForPage}
             onSaveAlert={(item, st) =>
               runAction(
                 () => saveAlertToFirestore(item, st, actor, persistedIds.alerts.has(item.id)),
@@ -1918,6 +1927,128 @@ export function StaffCMSPage({
                     className="w-full min-h-[42px] px-3 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
                   />
                 </label>
+
+                {/* Department Hero Photo Picker */}
+                <div className="surface-subtle border border-hairline rounded-xl p-4 space-y-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ImageIcon className="w-4 h-4 accent-text" aria-hidden="true" />
+                      <h4 className="text-sm font-semibold text-primary-ink">
+                        Department Hero Photo (optional)
+                      </h4>
+                    </div>
+                    {(editingDept.heroImageKey ||
+                      editingDept.heroImageUrl ||
+                      editingDept.heroImage) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingDept({
+                            ...editingDept,
+                            heroImageKey: '',
+                            heroImageUrl: '',
+                            heroImage: undefined,
+                            heroImageAlt: '',
+                          })
+                        }
+                        className="text-xs font-semibold text-muted-ink hover:text-primary-ink underline cursor-pointer"
+                      >
+                        Remove photo
+                      </button>
+                    )}
+                  </div>
+
+                  {(editingDept.heroImageKey ||
+                    editingDept.heroImageUrl ||
+                    editingDept.heroImage) && (
+                    <div className="flex flex-col sm:flex-row gap-3 items-start">
+                      <img
+                        src={resolveMediaImageSrc({
+                          imageKey: editingDept.heroImageKey,
+                          imageUrl: editingDept.heroImageUrl,
+                          fallbackImage: editingDept.heroImage,
+                        })}
+                        alt={editingDept.heroImageAlt || `${editingDept.name} hero preview`}
+                        className="w-full sm:w-44 aspect-[16/9] object-cover rounded-lg border border-hairline shrink-0"
+                      />
+                      <p className="text-xs text-secondary-ink leading-relaxed">
+                        Shown in the right-hand editorial hero panel of the {editingDept.name}{' '}
+                        microsite.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+                    {COUNTY_PHOTO_LIBRARY.map((asset) => {
+                      const active =
+                        !editingDept.heroImageUrl?.trim() &&
+                        editingDept.heroImageKey === asset.key;
+                      return (
+                        <button
+                          key={asset.key}
+                          type="button"
+                          onClick={() =>
+                            setEditingDept({
+                              ...editingDept,
+                              heroImageKey: asset.key,
+                              heroImageUrl: '',
+                              heroImage: asset.src,
+                              heroImageAlt: editingDept.heroImageAlt?.trim() || asset.defaultAlt,
+                            })
+                          }
+                          className={`text-left rounded-lg border overflow-hidden cursor-pointer ${
+                            active
+                              ? 'border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/30'
+                              : 'border-hairline hover:border-[var(--border-strong)]'
+                          }`}
+                        >
+                          <img
+                            src={asset.src}
+                            alt=""
+                            className="w-full aspect-[16/10] object-cover"
+                          />
+                          <span className="block px-1.5 py-1 text-[11px] font-medium text-primary-ink truncate">
+                            {asset.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label className="text-xs font-medium text-muted-ink space-y-1">
+                      <span>Or verified https:// photo URL</span>
+                      <input
+                        type="url"
+                        maxLength={500}
+                        value={editingDept.heroImageUrl || ''}
+                        onChange={(e) =>
+                          setEditingDept({
+                            ...editingDept,
+                            heroImageUrl: e.target.value,
+                            heroImage: e.target.value.trim() || editingDept.heroImage,
+                          })
+                        }
+                        placeholder="https://www.montgomerycountymd.gov/media/..."
+                        className="w-full min-h-[40px] px-3 rounded-lg surface-canvas border border-hairline text-xs sm:text-sm text-primary-ink"
+                      />
+                    </label>
+                    <label className="text-xs font-medium text-muted-ink space-y-1">
+                      <span>WCAG photo alt text (required when photo is set)</span>
+                      <input
+                        type="text"
+                        maxLength={300}
+                        value={editingDept.heroImageAlt || ''}
+                        onChange={(e) =>
+                          setEditingDept({ ...editingDept, heroImageAlt: e.target.value })
+                        }
+                        placeholder="Describe what appears in the department photo"
+                        className="w-full min-h-[40px] px-3 rounded-lg surface-canvas border border-hairline text-xs sm:text-sm text-primary-ink"
+                      />
+                    </label>
+                  </div>
+                </div>
+
                 <div className="flex flex-wrap gap-2.5 pt-2">
                   <button
                     type="submit"
@@ -1965,6 +2096,27 @@ export function StaffCMSPage({
               })}
             </div>
           </section>
+        )}
+
+        {/* HUB BANNERS & COUNTY PHOTO LIBRARY TAB */}
+        {tab === 'media' && (
+          <CMSHubMediaPanel
+            hubMedia={store.hubMedia}
+            persistedHubIds={persistedIds.hubMedia}
+            actor={actor}
+            isAdmin={isAdmin}
+            canEditDept={(deptId) =>
+              isAdmin ||
+              (effectiveRole === 'editor' && (assignedDeptId === 'ALL' || assignedDeptId === deptId))
+            }
+            isReviewerOnly={!canEditContent}
+            onRefresh={onRefreshFromCloud}
+            onFlash={flash}
+            onError={(msg) => {
+              setToast(null);
+              setActionError(msg);
+            }}
+          />
         )}
 
         {/* REVISION LOG TAB */}

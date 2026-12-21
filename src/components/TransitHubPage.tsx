@@ -3,49 +3,59 @@ import {
   ArrowLeft,
   ArrowRight,
   Bus,
+  Camera,
   Car,
   Construction,
   MapPin,
+  ParkingCircle,
   ShieldCheck,
+  Zap,
 } from 'lucide-react';
 import type { CountyService } from '../types/county';
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface TransitHubPageProps {
   services: CountyService[];
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onSelectService: (service: CountyService) => void;
   onOpenDepartment: (id: string) => void;
   onOpenMC311: (topic?: string) => void;
 }
 
-const TRANSIT_CARDS = [
+const FLASH_BRT_STATIONS = [
+  { name: 'Silver Spring', detail: 'Transit Center · Red Line & MARC' },
+  { name: 'Four Corners', detail: 'US 29 & University Blvd' },
+  { name: 'White Oak', detail: 'FDA & Lockwood Dr' },
+  { name: 'Tech Road', detail: 'Park & Ride Lot' },
+  { name: 'Briggs Chaney', detail: 'East County Park & Ride' },
+  { name: 'Burtonsville', detail: 'US 29 North Terminus' },
+];
+
+const PARKING_DISTRICTS = [
   {
-    title: 'Ride On Bus & Youth/Senior Free Fares',
-    meta: '80+ routes · Accessible low-floor fleet',
-    desc: 'Every Ride On bus is wheelchair accessible with kneeling ramps and audio-visual stop announcements. Youth 18 and under ride free with a Youth Cruiser SmarTrip card; seniors 65+ and residents with disabilities ride free with a Senior SmarTrip or MetroAccess ID.',
-    actionLabel: 'Request Youth/Senior pass info',
-    mc311Topic: 'Ride On Bus & Transit Assistance',
+    district: 'Bethesda',
+    garages: '12+ County garages & lots (Woodmont, Waverly, Elm St)',
+    freeHours: 'Free Sundays & County holidays · Pay-by-plate mobile or kiosk',
+    evNote: 'Level 2 EV chargers & ADA van spaces on ground/lower decks',
   },
   {
-    title: 'Flash Bus Rapid Transit (US 29)',
-    meta: 'Silver Spring ↔ Burtonsville / Briggs Chaney',
-    desc: 'Frequent, level-boarding rapid bus service with real-time arrival signs, onboard Wi-Fi, USB charging, and dedicated bike racks along the Colesville Road / US 29 corridor.',
-    actionLabel: 'Ask about Flash BRT stations',
-    mc311Topic: 'Ride On Bus & Transit Assistance',
+    district: 'Silver Spring',
+    garages: 'Town Square, Wayne Ave, Bonifant & Cameron St garages',
+    freeHours: 'Free Saturdays, Sundays & County holidays in most County garages',
+    evNote: 'Direct covered walkways to Civic Building, AFI & Metro',
   },
   {
-    title: 'Public Parking Garages & Permits',
-    meta: 'Bethesda · Silver Spring · Wheaton',
-    desc: 'County-operated garages and lots offer hourly pay-by-plate, monthly commuter permits, EV charging spaces, and free parking on Sundays and County holidays.',
-    actionLabel: 'Parking permit & citation help',
-    mc311Topic: 'Public Parking & Permits',
-  },
-  {
-    title: 'Ride On Flex & Call-n-Ride',
-    meta: 'On-demand & subsidized taxi/rideshare',
-    desc: 'On-demand microtransit zones in Rockville and Glenmont/Wheaton plus Call-n-Ride subsidized transportation for income-eligible seniors and adults with disabilities.',
-    actionLabel: 'Apply for Call-n-Ride',
-    mc311Topic: 'Ride On Bus & Transit Assistance',
+    district: 'Wheaton',
+    garages: 'Amherst Garage, Reedie Dr & Wheaton Marketplace lots',
+    freeHours: 'Free Sundays & County holidays · Affordable monthly commuter permits',
+    evNote: 'Adjacent to Wheaton Metro, DPS & Mid-County Regional Center',
   },
 ];
 
@@ -74,6 +84,10 @@ const ROAD_REPORT_ACTIONS = [
 
 export function TransitHubPage({
   services,
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onSelectService,
   onOpenDepartment,
@@ -88,11 +102,56 @@ export function TransitHubPage({
 
   const transitServices = services.filter((s) => s.category === 'transit');
 
+  const heroSrc = resolveMediaImageSrc({
+    imageKey: hubMedia?.imageKey,
+    imageUrl: hubMedia?.imageUrl,
+    fallbackKey: 'transitBus',
+  });
+  const heroAlt = hubMedia?.imageAlt || COUNTY_MEDIA_MAP.transitBus.defaultAlt;
+  const heroCaption =
+    hubMedia?.caption ||
+    'Ride On serves 80+ wheelchair-accessible routes across Montgomery County.';
+
+  const visualPrograms = [
+    {
+      title: 'Ride On Bus, Flex & Call-n-Ride',
+      meta: '80+ routes · Accessible low-floor fleet',
+      desc: 'Every Ride On bus is wheelchair accessible with kneeling ramps and audio-visual stop announcements. Youth 18 and under ride free with a Youth Cruiser card; seniors 65+ and riders with disabilities ride free with a Senior SmarTrip or MetroAccess ID.',
+      image: COUNTY_MEDIA_MAP.transitBus.src,
+      imageAlt: COUNTY_MEDIA_MAP.transitBus.defaultAlt,
+      actionLabel: 'Request Youth/Senior pass or Call-n-Ride info',
+      mc311Topic: 'Ride On Bus & Transit Assistance',
+    },
+    {
+      title: 'Public Parking Garages & EV Charging',
+      meta: 'Bethesda · Silver Spring · Wheaton',
+      desc: 'County-operated garages offer hourly pay-by-plate kiosks, monthly commuter permits, ground-level EV charging stations, bike lockers, and free parking on Sundays and County holidays.',
+      image: COUNTY_MEDIA_MAP.parkingDowntown.src,
+      imageAlt: COUNTY_MEDIA_MAP.parkingDowntown.defaultAlt,
+      actionLabel: 'Parking permit & citation help',
+      mc311Topic: 'Public Parking & Permits',
+    },
+    {
+      title: 'Vision Zero, Bikeways & Safe Crosswalks',
+      meta: 'Protected bike lanes · Traffic calming',
+      desc: 'MCDOT builds separated bikeways, high-visibility pedestrian crossings, Safe Routes to School improvements, and neighborhood speed studies to eliminate severe roadway injuries.',
+      image: COUNTY_MEDIA_MAP.roadsBikeway.src,
+      imageAlt: COUNTY_MEDIA_MAP.roadsBikeway.defaultAlt,
+      actionLabel: 'Request traffic calming or crosswalk study',
+      mc311Topic: 'Pothole or Road Repair',
+    },
+  ];
+
   return (
     <div className="surface-canvas">
-      {/* Header Band */}
-      <section className="surface-card border-b border-hairline">
+      {/* Split Editorial Header Band */}
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && <WixHeroEditButton onClick={onEditHero} label="Edit Transit hero" />}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -118,77 +177,234 @@ export function TransitHubPage({
             </button>
           </div>
 
-          <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl space-y-3">
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
                 <Bus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Department of Transportation (MCDOT)</span>
+                <span>{heroOverride?.kicker?.trim() || 'Department of Transportation (MCDOT)'}</span>
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                Transit, Ride On &amp; Roads
+                {heroOverride?.title?.trim() || 'Transit, Ride On & Roads'}
               </h1>
-              <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
-                Plan accessible bus trips on Ride On and Flash BRT, find public parking garages,
-                and report potholes, streetlights, or winter road issues directly to MCDOT.
+              <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
+                {heroOverride?.subtitle?.trim() ||
+                  'Plan accessible bus trips on Ride On and Flash BRT, check public parking garages, and report potholes, streetlights, or winter road issues directly to MCDOT.'}
               </p>
+
+              {/* Operational Fare & Fleet Ribbon */}
+              <dl className="pt-2 border-t border-hairline grid grid-cols-2 sm:grid-cols-4 gap-4">
+                <div>
+                  <dt className="text-xs text-muted-ink">Standard fare</dt>
+                  <dd className="text-lg font-semibold text-primary-ink tabular-nums">$1.00</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-ink">Youth &amp; Seniors</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">Free</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-ink">Accessible routes</dt>
+                  <dd className="text-lg font-semibold text-primary-ink tabular-nums">80+</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-ink">Rapid corridor</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">US 29 Flash</dd>
+                </div>
+              </dl>
+
+              <div className="pt-2 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenMC311('Pothole or Road Repair')}
+                  className="btn-civic-primary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                >
+                  <Camera className="w-4 h-4" aria-hidden="true" />
+                  <span>Report a road issue (with photo)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenDepartment('dot')}
+                  className="btn-civic-secondary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
+                >
+                  Full MCDOT directory
+                </button>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenDepartment('dot')}
-                className="btn-civic-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
-              >
-                Full MCDOT directory
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenMC311('Pothole or Road Repair')}
-                className="btn-civic-primary min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
-              >
-                Report a road issue
-              </button>
-            </div>
+
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[240px] sm:min-h-[280px] rounded-xl overflow-hidden border border-hairline">
+                <AccessibleImage
+                  src={heroSrc}
+                  alt={heroAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Ride On Transit"
+                />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                {heroCaption}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-14">
-        {/* Core Transit & Parking Programs */}
+        {/* Visual Programs Showcase */}
         <section className="space-y-5">
-          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-            Ride On, Flash BRT &amp; Public Parking
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {TRANSIT_CARDS.map((card) => (
+          <div className="max-w-2xl">
+            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
+              Transit, Parking &amp; Safer Streets
+            </h2>
+            <p className="mt-1.5 text-sm sm:text-base text-secondary-ink">
+              Core MCDOT transportation programs serving commuters, cyclists, pedestrians, and
+              neighborhood drivers.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            {visualPrograms.map((card) => (
               <article
                 key={card.title}
-                className="surface-card border border-hairline rounded-xl p-6 flex flex-col justify-between gap-4"
+                className="surface-card border border-hairline rounded-xl overflow-hidden flex flex-col"
               >
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-muted-ink">{card.meta}</p>
-                  <h3 className="text-lg font-semibold text-primary-ink">{card.title}</h3>
-                  <p className="text-sm text-secondary-ink leading-relaxed">{card.desc}</p>
+                <div className="aspect-[16/10] w-full overflow-hidden border-b border-hairline">
+                  <AccessibleImage
+                    src={card.image}
+                    alt={card.imageAlt}
+                    className="w-full h-full object-cover"
+                    fallbackLabel={card.title}
+                  />
                 </div>
-                <div className="pt-3 border-t border-hairline">
-                  <button
-                    type="button"
-                    onClick={() => onOpenMC311(card.mc311Topic)}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
-                  >
-                    <span>{card.actionLabel}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-muted-ink">{card.meta}</p>
+                    <h3 className="text-lg font-semibold text-primary-ink leading-snug">
+                      {card.title}
+                    </h3>
+                    <p className="text-sm text-secondary-ink leading-relaxed">{card.desc}</p>
+                  </div>
+                  <div className="pt-3 border-t border-hairline">
+                    <button
+                      type="button"
+                      onClick={() => onOpenMC311(card.mc311Topic)}
+                      className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
+                    >
+                      <span>{card.actionLabel}</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        {/* Road Maintenance & Safety Reports */}
+        {/* Visual US 29 Flash BRT Corridor Map */}
+        <section
+          aria-labelledby="flash-brt-heading"
+          className="surface-card border border-hairline rounded-xl p-6 sm:p-8 space-y-6"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
+                <Zap className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Bus Rapid Transit · US 29 / Colesville Road</span>
+              </p>
+              <h2
+                id="flash-brt-heading"
+                className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink"
+              >
+                Flash BRT Corridor at a Glance
+              </h2>
+              <p className="text-sm text-secondary-ink leading-relaxed">
+                Level boarding at every station, real-time arrival displays, free onboard Wi-Fi, USB
+                charging, and dedicated interior bike racks between Silver Spring and Burtonsville.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onOpenMC311('Ride On Bus & Transit Assistance')}
+              className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+            >
+              Ask about Flash schedules
+            </button>
+          </div>
+
+          <ol
+            aria-label="US 29 Flash BRT major corridor stations"
+            className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 pt-2"
+          >
+            {FLASH_BRT_STATIONS.map((station, idx) => (
+              <li
+                key={station.name}
+                className="surface-canvas border border-hairline rounded-lg p-4 flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono-tabular text-xs font-semibold accent-text">
+                    0{idx + 1}
+                  </span>
+                  {idx < FLASH_BRT_STATIONS.length - 1 && (
+                    <ArrowRight
+                      className="w-3.5 h-3.5 text-muted-ink hidden lg:block"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-primary-ink leading-snug">
+                    {station.name}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-ink leading-snug">{station.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <p className="text-xs text-muted-ink pt-1 border-t border-hairline">
+            Orange Line serves Silver Spring ↔ Briggs Chaney daily; Blue Line extends peak service
+            to Burtonsville Park &amp; Ride. Standard $1 fare (free for youth 18 &amp; under and
+            seniors 65+).
+          </p>
+        </section>
+
+        {/* Free Sunday & Holiday Public Parking Zones */}
+        <section className="space-y-5">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink flex items-center gap-2.5">
+                <ParkingCircle className="w-6 h-6 accent-text" aria-hidden="true" />
+                <span>County Public Parking Districts</span>
+              </h2>
+              <p className="mt-1.5 text-sm text-secondary-ink">
+                Pay by license plate at kiosks or mobile apps. County garages are free on Sundays
+                and County holidays.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {PARKING_DISTRICTS.map((zone) => (
+              <article
+                key={zone.district}
+                className="surface-card border border-hairline rounded-xl p-6 space-y-2.5"
+              >
+                <h3 className="font-display text-xl font-semibold text-primary-ink">
+                  {zone.district}
+                </h3>
+                <p className="text-sm text-secondary-ink leading-relaxed">{zone.garages}</p>
+                <p className="text-xs font-semibold text-primary-ink pt-1 border-t border-hairline">
+                  {zone.freeHours}
+                </p>
+                <p className="text-xs text-muted-ink">{zone.evNote}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Road Maintenance & Photo-Assisted Safety Reports */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -197,7 +413,8 @@ export function TransitHubPage({
                 <span>Report Street, Sidewalk &amp; Signal Issues</span>
               </h2>
               <p className="mt-1.5 text-sm text-secondary-ink">
-                Every request routes directly to MCDOT Highway Services with a trackable MC311 ticket.
+                Every request routes directly to MCDOT Highway Services with a trackable MC311
+                ticket. Attach a photo on the next step to help road crews locate the issue faster.
               </p>
             </div>
           </div>
@@ -218,8 +435,9 @@ export function TransitHubPage({
                     {item.detail}
                   </p>
                 </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold accent-text">
-                  <span>Start MC311 report</span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold accent-text">
+                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Report &amp; attach photo</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
               </button>
@@ -268,7 +486,9 @@ export function TransitHubPage({
               <ShieldCheck className="w-4 h-4" aria-hidden="true" />
               <span>Vision Zero</span>
             </p>
-            <h3 className="text-base font-semibold text-primary-ink">Safer Streets &amp; Crosswalks</h3>
+            <h3 className="text-base font-semibold text-primary-ink">
+              Safer Streets &amp; Crosswalks
+            </h3>
             <p className="text-sm text-secondary-ink">
               Request neighborhood traffic calming, speed studies, or Safe Routes to School reviews.
             </p>
@@ -280,7 +500,8 @@ export function TransitHubPage({
             </p>
             <h3 className="text-base font-semibold text-primary-ink">Bikeways &amp; Bikeshare</h3>
             <p className="text-sm text-secondary-ink">
-              Capital Bikeshare stations, protected bike lanes, and employer transit benefit guidance.
+              Capital Bikeshare stations, protected bike lanes, and employer transit benefit
+              guidance.
             </p>
           </div>
           <div className="space-y-1.5">

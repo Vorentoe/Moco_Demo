@@ -10,9 +10,17 @@ import {
   Zap,
 } from 'lucide-react';
 import type { CountyAlert } from '../types/county';
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface AlertsStatusPageProps {
   alerts: CountyAlert[];
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onNavigate: (hash: string) => void;
   onOpenDepartment: (id: string) => void;
@@ -21,6 +29,10 @@ interface AlertsStatusPageProps {
 
 export function AlertsStatusPage({
   alerts,
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onNavigate,
   onOpenDepartment,
@@ -86,8 +98,15 @@ export function AlertsStatusPage({
   return (
     <div className="surface-canvas">
       {/* Header Band */}
-      <section className="surface-card border-b border-hairline">
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} label="Edit Alerts & Status hero" />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -113,22 +132,43 @@ export function AlertsStatusPage({
             </button>
           </div>
 
-          <div className="mt-5 max-w-3xl space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
-              <Bell className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Alert Montgomery · OEMHS</span>
-            </p>
-            <h1
-              ref={headingRef}
-              tabIndex={-1}
-              className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
-            >
-              County Status &amp; Emergency Alerts
-            </h1>
-            <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
-              Check current Montgomery County operating status, active weather and service
-              advisories, emergency hotlines, and Alert Montgomery notification sign-up.
-            </p>
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
+                <Bell className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{heroOverride?.kicker?.trim() || 'Alert Montgomery · OEMHS'}</span>
+              </p>
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
+              >
+                {heroOverride?.title?.trim() || 'County Status & Emergency Alerts'}
+              </h1>
+              <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
+                {heroOverride?.subtitle?.trim() ||
+                  'Check current Montgomery County operating status, active weather and service advisories, emergency hotlines, and Alert Montgomery notification sign-up.'}
+              </p>
+            </div>
+
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[220px] sm:min-h-[250px] rounded-xl overflow-hidden border border-hairline">
+                <AccessibleImage
+                  src={resolveMediaImageSrc({
+                    imageKey: hubMedia?.imageKey,
+                    imageUrl: hubMedia?.imageUrl,
+                    fallbackKey: 'heroCivic',
+                  })}
+                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.heroCivic.defaultAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Civic Building"
+                />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                {hubMedia?.caption ||
+                  'Official operating status for facilities, Ride On transit, courts, and trash pickup.'}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

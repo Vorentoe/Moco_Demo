@@ -255,7 +255,7 @@ service cloud.firestore {
 
     function isValidDepartment(data) {
       return data.keys().hasAll(['id', 'name', 'abbreviation', 'mission', 'phone', 'tty', 'email', 'address', 'hours', 'servicesCount', 'category', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['id', 'name', 'abbreviation', 'mission', 'phone', 'tty', 'email', 'address', 'hours', 'servicesCount', 'category', 'overview', 'accessibilityNote', 'languagesNote', 'responseNote', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'name', 'abbreviation', 'mission', 'phone', 'tty', 'email', 'address', 'hours', 'servicesCount', 'category', 'overview', 'accessibilityNote', 'languagesNote', 'responseNote', 'heroImageKey', 'heroImageUrl', 'heroImageAlt', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
         isValidDeptId(data.id) &&
         isBoundedString(data.name, 1, 160) &&
         isBoundedString(data.abbreviation, 1, 32) &&
@@ -271,6 +271,27 @@ service cloud.firestore {
         isOptionalBoundedString(data, 'accessibilityNote', 400) &&
         isOptionalBoundedString(data, 'languagesNote', 400) &&
         isOptionalBoundedString(data, 'responseNote', 400) &&
+        isOptionalImageKey(data, 'heroImageKey') &&
+        isOptionalHttpsUrl(data, 'heroImageUrl', 500) &&
+        isOptionalBoundedString(data, 'heroImageAlt', 300) &&
+        isWorkflowStatus(data.status) &&
+        isValidId(data.authorId) &&
+        isValidId(data.updatedBy) &&
+        isBoundedString(data.updatedByName, 1, 120) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidHubMedia(data) {
+      return data.keys().hasAll(['id', 'hubLabel', 'departmentId', 'imageAlt', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'hubLabel', 'departmentId', 'imageKey', 'imageUrl', 'imageAlt', 'caption', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
+        isValidDeptId(data.id) &&
+        isBoundedString(data.hubLabel, 1, 140) &&
+        isValidDeptId(data.departmentId) &&
+        isOptionalImageKey(data, 'imageKey') &&
+        isOptionalHttpsUrl(data, 'imageUrl', 500) &&
+        isBoundedString(data.imageAlt, 1, 300) &&
+        isOptionalBoundedString(data, 'caption', 240) &&
         isWorkflowStatus(data.status) &&
         isValidId(data.authorId) &&
         isValidId(data.updatedBy) &&
@@ -304,13 +325,36 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidPageLayout(data) {
+      return data.keys().hasAll(['id', 'pageTitle', 'departmentId', 'blocksJson', 'blockCount', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'pageTitle', 'departmentId', 'heroKicker', 'heroTitle', 'heroSubtitle', 'heroImageKey', 'heroImageUrl', 'heroImageAlt', 'heroCaption', 'blocksJson', 'blockCount', 'status', 'authorId', 'updatedBy', 'updatedByName', 'createdAt', 'updatedAt']) &&
+        isValidDeptId(data.id) &&
+        isBoundedString(data.pageTitle, 1, 140) &&
+        isValidDeptId(data.departmentId) &&
+        isOptionalBoundedString(data, 'heroKicker', 120) &&
+        isOptionalBoundedString(data, 'heroTitle', 200) &&
+        isOptionalBoundedString(data, 'heroSubtitle', 500) &&
+        isOptionalImageKey(data, 'heroImageKey') &&
+        isOptionalHttpsUrl(data, 'heroImageUrl', 500) &&
+        isOptionalBoundedString(data, 'heroImageAlt', 300) &&
+        isOptionalBoundedString(data, 'heroCaption', 240) &&
+        isBoundedString(data.blocksJson, 2, 24000) &&
+        data.blockCount is number && data.blockCount >= 0 && data.blockCount <= 12 &&
+        isWorkflowStatus(data.status) &&
+        isValidId(data.authorId) &&
+        isValidId(data.updatedBy) &&
+        isBoundedString(data.updatedByName, 1, 120) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidRevision(data) {
       return data.keys().hasAll(['id', 'editorUid', 'editorName', 'contentType', 'docId', 'title', 'action', 'createdAt']) &&
         data.keys().hasOnly(['id', 'editorUid', 'editorName', 'contentType', 'docId', 'title', 'action', 'createdAt']) &&
         isValidId(data.id) &&
         isValidId(data.editorUid) &&
         isBoundedString(data.editorName, 1, 120) &&
-        data.contentType in ['alert', 'news', 'event', 'service', 'department', 'staff', 'seed', 'redirect', 'document'] &&
+        data.contentType in ['alert', 'news', 'event', 'service', 'department', 'staff', 'seed', 'redirect', 'document', 'hub_media', 'page_layout'] &&
         isValidId(data.docId) &&
         isBoundedString(data.title, 1, 240) &&
         isBoundedString(data.action, 1, 80) &&
@@ -525,10 +569,76 @@ service cloud.firestore {
           (
             existing().status != 'archived' &&
             isEditorForDept(deptId) &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'abbreviation', 'mission', 'phone', 'tty', 'email', 'address', 'hours', 'servicesCount', 'category', 'overview', 'accessibilityNote', 'languagesNote', 'responseNote', 'status', 'updatedBy', 'updatedByName', 'updatedAt'])
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'abbreviation', 'mission', 'phone', 'tty', 'email', 'address', 'hours', 'servicesCount', 'category', 'overview', 'accessibilityNote', 'languagesNote', 'responseNote', 'heroImageKey', 'heroImageUrl', 'heroImageAlt', 'status', 'updatedBy', 'updatedByName', 'updatedAt'])
           )
         );
       allow delete: if isValidDeptId(deptId) && isAdmin();
+    }
+
+    match /cms_hub_media/{hubId} {
+      allow get: if isValidDeptId(hubId) && (existing().status == 'published' || isStaffOrAdmin());
+      allow list: if existing().status == 'published' || isStaffOrAdmin();
+      allow create: if isVerified() && isValidDeptId(hubId) && isValidHubMedia(incoming()) &&
+        incoming().id == hubId &&
+        incoming().authorId == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isEditorForDept(incoming().departmentId);
+      allow update: if isVerified() && isValidDeptId(hubId) && isValidHubMedia(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().status != 'archived' &&
+            isEditorForDept(existing().departmentId) &&
+            incoming().departmentId == existing().departmentId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['hubLabel', 'imageKey', 'imageUrl', 'imageAlt', 'caption', 'status', 'updatedBy', 'updatedByName', 'updatedAt'])
+          ) ||
+          (
+            existing().status != 'archived' &&
+            isReviewerForDept(existing().departmentId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedBy', 'updatedByName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidDeptId(hubId) && isAdmin();
+    }
+
+    match /cms_page_layouts/{pageId} {
+      allow get: if isValidDeptId(pageId) && (existing().status == 'published' || isStaffOrAdmin());
+      allow list: if existing().status == 'published' || isStaffOrAdmin();
+      allow create: if isVerified() && isValidDeptId(pageId) && isValidPageLayout(incoming()) &&
+        incoming().id == pageId &&
+        incoming().authorId == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isEditorForDept(incoming().departmentId);
+      allow update: if isVerified() && isValidDeptId(pageId) && isValidPageLayout(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().authorId == existing().authorId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().status != 'archived' &&
+            isEditorForDept(existing().departmentId) &&
+            incoming().departmentId == existing().departmentId &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['pageTitle', 'heroKicker', 'heroTitle', 'heroSubtitle', 'heroImageKey', 'heroImageUrl', 'heroImageAlt', 'heroCaption', 'blocksJson', 'blockCount', 'status', 'updatedBy', 'updatedByName', 'updatedAt'])
+          ) ||
+          (
+            existing().status != 'archived' &&
+            isReviewerForDept(existing().departmentId) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedBy', 'updatedByName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidDeptId(pageId) && isAdmin();
     }
 
     match /cms_documents/{docId} {

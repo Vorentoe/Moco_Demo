@@ -11,6 +11,7 @@
 8. **Archive terminal protection**: Content marked `status == 'archived'` cannot be updated by non-admins; only an Admin can reopen or adjust archived records.
 9. **Documents & Media Library**: `/cms_documents/{docId}` enforces published-only public reads (`status == 'published'`), HTTPS-only `fileUrl` (no raw binary blobs), required WCAG `altText`, and department-scoped Editor/Reviewer permissions.
 10. **Active Redirect Lookup (Zero PII)**: `/cms_redirects/{redirectId}` allows public reads strictly when `statusCode in [301, 302] && disposition != 'archive'` so legacy Drupal paths resolve seamlessly; 410/archive triage notes remain staff-only, and writes remain Admin-only.
+11. **Hub & Department Hero Photography**: `/cms_hub_media/{hubId}` and optional `heroImageKey`/`heroImageUrl`/`heroImageAlt` fields on `/cms_departments/{deptId}` store only curated County Photo Library keys or verified `https://` URLs (never base64 binary blobs), enforce mandatory WCAG `imageAlt` descriptions, restrict public reads to `status == 'published'`, and scope edits to Admins or department-assigned Editors.
 
 ## 2. The "Dirty Dozen" Attack Payloads (All Must Return `PERMISSION_DENIED`)
 1. **Unauthenticated Draft Read**: Anonymous client queries `cms_news` without `where('status', '==', 'published')`.

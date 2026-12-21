@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react';
 import {
   AlertCircle,
+  ArrowUpRight,
   Calendar,
   Check,
   Image as ImageIcon,
   Info,
+  Layers,
   Monitor,
   Pencil,
   Plus,
+  Search,
   Smartphone,
   Trash2,
   X,
@@ -28,6 +31,7 @@ import {
   isValidHttpsImageUrl,
   resolveNewsImageSrc,
 } from '../lib/countyMedia';
+import { buildAllEditablePages } from '../lib/portalPages';
 
 export type VisualSelection =
   | { type: 'alert'; id: string }
@@ -42,6 +46,7 @@ interface PersistedIdSets {
   events: Set<string>;
   services: Set<string>;
   departments: Set<string>;
+  pageLayouts?: Set<string>;
 }
 
 interface CMSVisualEditorProps {
@@ -52,6 +57,7 @@ interface CMSVisualEditorProps {
   assignedDeptId: string;
   activeDeptAbbr?: string;
   busy: boolean;
+  onOpenVisualEditorForPage?: (routeHash: string) => void;
   onSaveAlert: (item: CMSAlert, status: WorkflowStatus) => Promise<void>;
   onDeleteAlert: (id: string, title: string) => Promise<void>;
   onSaveNews: (item: CMSNewsItem, deptId: string, status: WorkflowStatus) => Promise<void>;
@@ -77,6 +83,7 @@ export function CMSVisualEditor({
   assignedDeptId,
   activeDeptAbbr,
   busy,
+  onOpenVisualEditorForPage,
   onSaveAlert,
   onDeleteAlert,
   onSaveNews,
@@ -87,6 +94,10 @@ export function CMSVisualEditor({
   onSaveDepartment,
 }: CMSVisualEditorProps) {
   const [device, setDevice] = useState<'desktop' | 'mobile'>('desktop');
+  const [pageGroupFilter, setPageGroupFilter] = useState<
+    'all' | 'Core Pages' | 'County Hubs' | 'Departments'
+  >('all');
+  const [pageSearch, setPageSearch] = useState('');
   const [selection, setSelection] = useState<VisualSelection>(() =>
     store.news[0]
       ? { type: 'news', id: store.news[0].id }
@@ -94,6 +105,28 @@ export function CMSVisualEditor({
         ? { type: 'alert', id: store.alerts[0].id }
         : { type: 'department', id: store.departments[0]?.id || 'dhhs' },
   );
+
+  const allEditablePages = useMemo(
+    () => buildAllEditablePages(store.departments),
+    [store.departments],
+  );
+  const layoutByPageId = useMemo(
+    () => new Map(store.pageLayouts.map((layout) => [layout.id, layout])),
+    [store.pageLayouts],
+  );
+  const filteredEditablePages = useMemo(() => {
+    const q = pageSearch.trim().toLowerCase();
+    return allEditablePages.filter((page) => {
+      if (pageGroupFilter !== 'all' && page.group !== pageGroupFilter) return false;
+      if (!q) return true;
+      return (
+        page.label.toLowerCase().includes(q) ||
+        page.shortLabel.toLowerCase().includes(q) ||
+        page.departmentId.toLowerCase().includes(q) ||
+        page.routeHash.toLowerCase().includes(q)
+      );
+    });
+  }, [allEditablePages, pageGroupFilter, pageSearch]);
 
   // Live working draft (updates the canvas immediately as you type!)
   const [draftAlert, setDraftAlert] = useState<CMSAlert | null>(null);
@@ -291,13 +324,136 @@ export function CMSVisualEditor({
       : 'hover:ring-2 hover:ring-[var(--border-strong)] relative transition-shadow';
 
   return (
-    <div className="space-y-4">
-      {/* Compact Visual Editor Bar */}
+    <div className="space-y-6">
+      {/* Universal Live Page Builder Launcher across all 39 portal pages */}
+      {onOpenVisualEditorForPage && (
+        <section
+          aria-labelledby="wix-launcher-heading"
+          className="surface-card border border-hairline rounded-xl p-5 sm:p-6 space-y-4"
+        >
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div className="space-y-1">
+              <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Live On-Page Visual Builder · All {allEditablePages.length} Pages</span>
+              </p>
+              <h2
+                id="wix-launcher-heading"
+                className="font-display text-xl sm:text-2xl font-semibold text-primary-ink"
+              >
+                Edit any county page directly on the live site
+              </h2>
+              <p className="text-sm text-secondary-ink max-w-[68ch]">
+                Pick any hub, core page, or department microsite to edit its hero headline, swap
+                photographs, and add, reorder, or publish modular sections in real time.
+              </p>
+            </div>
+            <div className="relative w-full lg:w-72">
+              <label htmlFor="wix-page-launcher-search" className="sr-only">
+                Filter portal pages
+              </label>
+              <Search
+                className="w-4 h-4 text-muted-ink absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                aria-hidden="true"
+              />
+              <input
+                id="wix-page-launcher-search"
+                type="search"
+                value={pageSearch}
+                onChange={(e) => setPageSearch(e.target.value)}
+                placeholder="Find a page or department..."
+                className="w-full min-h-[42px] pl-9 pr-3 py-1.5 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {(
+              [
+                { id: 'all', label: `All (${allEditablePages.length})` },
+                { id: 'Core Pages', label: 'Core Pages (3)' },
+                { id: 'County Hubs', label: 'County Hubs (8)' },
+                {
+                  id: 'Departments',
+                  label: `Department Microsites (${store.departments.length})`,
+                },
+              ] as const
+            ).map((grp) => (
+              <button
+                key={grp.id}
+                type="button"
+                aria-pressed={pageGroupFilter === grp.id}
+                onClick={() => setPageGroupFilter(grp.id)}
+                className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold border cursor-pointer tabular-nums ${
+                  pageGroupFilter === grp.id
+                    ? 'btn-civic-primary border-transparent'
+                    : 'surface-canvas border-hairline text-secondary-ink hover:text-primary-ink'
+                }`}
+              >
+                {grp.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[340px] overflow-y-auto pr-1">
+            {filteredEditablePages.map((page) => {
+              const savedLayout = layoutByPageId.get(page.id);
+              const isCustom = Boolean(
+                persistedIds.pageLayouts?.has(page.id) ||
+                  (savedLayout &&
+                    (savedLayout.blocks.length > 0 ||
+                      savedLayout.heroTitle ||
+                      savedLayout.heroSubtitle ||
+                      savedLayout.heroImageKey ||
+                      savedLayout.heroImageUrl)),
+              );
+              const canEditThisPage =
+                isAdmin ||
+                (canEditContent &&
+                  (assignedDeptId === 'ALL' || assignedDeptId === page.departmentId));
+              return (
+                <div
+                  key={page.id}
+                  className="surface-canvas border border-hairline rounded-lg p-3.5 flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-medium text-muted-ink truncate">
+                      {page.group}
+                      {isCustom
+                        ? ` · ${savedLayout?.blocks.length || 0} custom section${
+                            (savedLayout?.blocks.length || 0) === 1 ? '' : 's'
+                          }`
+                        : ' · County default'}
+                    </p>
+                    <p className="text-sm font-semibold text-primary-ink truncate mt-0.5">
+                      {page.shortLabel}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onOpenVisualEditorForPage(page.routeHash)}
+                    className={`min-h-[36px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1 shrink-0 cursor-pointer ${
+                      canEditThisPage
+                        ? 'btn-civic-primary'
+                        : 'btn-civic-secondary'
+                    }`}
+                  >
+                    <span>{canEditThisPage ? 'Edit live' : 'Preview'}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Compact Shared Content Canvas Bar */}
       <div className="surface-card border border-hairline rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-ink">
-          <span className="font-semibold text-primary-ink">Visual Page Canvas</span>
+          <span className="font-semibold text-primary-ink">Shared Content Canvas</span>
           <span aria-hidden="true">·</span>
-          <span>Click any card or banner below to edit it live</span>
+          <span>Click any alert, news card, event, service, or department below to edit live</span>
           {hasUnsavedChanges && (
             <>
               <span aria-hidden="true">·</span>

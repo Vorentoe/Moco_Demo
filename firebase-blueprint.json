@@ -180,6 +180,9 @@
         "accessibilityNote": { "type": "string", "maxLength": 400 },
         "languagesNote": { "type": "string", "maxLength": 400 },
         "responseNote": { "type": "string", "maxLength": 400 },
+        "heroImageKey": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "heroImageUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "heroImageAlt": { "type": "string", "maxLength": 300 },
         "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
         "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
@@ -197,7 +200,7 @@
         "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "editorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "editorName": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "contentType": { "type": "string", "enum": ["alert", "news", "event", "service", "department", "staff", "seed", "redirect", "document"] },
+        "contentType": { "type": "string", "enum": ["alert", "news", "event", "service", "department", "staff", "seed", "redirect", "document", "hub_media", "page_layout"] },
         "docId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "title": { "type": "string", "minLength": 1, "maxLength": 240 },
         "action": { "type": "string", "minLength": 1, "maxLength": 80 },
@@ -251,6 +254,53 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "title", "docType", "departmentId", "departmentName", "summary", "altText", "wcagVerified", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSHubMedia": {
+      "title": "CMSHubMedia",
+      "description": "Editable hero photography and mandatory WCAG alt text for top-level Montgomery County hub pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "hubLabel": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageKey": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "imageUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "imageAlt": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "caption": { "type": "string", "maxLength": 240 },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "hubLabel", "departmentId", "imageAlt", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
+    },
+    "CMSPageLayout": {
+      "title": "CMSPageLayout",
+      "description": "Visual page builder overrides (hero text/photo and modular content sections) for any Montgomery County portal page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pageTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "departmentId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "heroKicker": { "type": "string", "maxLength": 120 },
+        "heroTitle": { "type": "string", "maxLength": 200 },
+        "heroSubtitle": { "type": "string", "maxLength": 500 },
+        "heroImageKey": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]*$" },
+        "heroImageUrl": { "type": "string", "format": "uri", "maxLength": 500 },
+        "heroImageAlt": { "type": "string", "maxLength": 300 },
+        "heroCaption": { "type": "string", "maxLength": 240 },
+        "blocksJson": { "type": "string", "minLength": 2, "maxLength": 24000 },
+        "blockCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["draft", "review", "published", "archived"] },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "pageTitle", "departmentId", "blocksJson", "blockCount", "status", "authorId", "updatedBy", "updatedByName", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -297,6 +347,14 @@
     "/cms_documents/{docId}": {
       "schema": { "$ref": "#/entities/CMSDocument" },
       "description": "County PDFs, forms, policies, and accessible media indexed in Search and Ask Guide RAG."
+    },
+    "/cms_hub_media/{hubId}": {
+      "schema": { "$ref": "#/entities/CMSHubMedia" },
+      "description": "Editable hero photography and WCAG alt text overrides for Montgomery County portal hub pages."
+    },
+    "/cms_page_layouts/{pageId}": {
+      "schema": { "$ref": "#/entities/CMSPageLayout" },
+      "description": "Visual page builder hero overrides and modular section blocks for Home, Hubs, MC311, News, and all 28 Department pages."
     }
   }
 }

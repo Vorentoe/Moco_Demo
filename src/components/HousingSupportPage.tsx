@@ -13,7 +13,16 @@ import {
   Search,
 } from 'lucide-react';
 
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
+
 interface HousingSupportPageProps {
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onOpenMC311: (topic?: string) => void;
   onOpenDepartment: (id: string) => void;
@@ -172,6 +181,10 @@ function getComplaintSteps(
 }
 
 export function HousingSupportPage({
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onOpenMC311,
   onOpenDepartment,
@@ -223,13 +236,18 @@ export function HousingSupportPage({
     <div className="surface-canvas">
       {/* Hero Band */}
       <section
-        className="border-b border-hairline"
+        className={`border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-white/80' : ''
+        }`}
         style={{
           backgroundColor: 'var(--accent-primary)',
           color: 'var(--accent-primary-fg)',
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} inverted label="Edit Housing hero" />
+          )}
           <nav
             aria-label="Breadcrumb"
             className="flex flex-wrap items-center gap-2 text-xs sm:text-sm opacity-90"
@@ -254,52 +272,77 @@ export function HousingSupportPage({
             <span>Back to home</span>
           </button>
 
-          <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-7">
-              <h1
-                ref={headingRef}
-                tabIndex={-1}
-                className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.12] tracking-tight focus:outline-none"
+          <div className="mt-4 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-5">
+              <div>
+                {heroOverride?.kicker?.trim() && (
+                  <p className="text-xs font-semibold uppercase tracking-wide opacity-85 mb-2">
+                    {heroOverride.kicker.trim()}
+                  </p>
+                )}
+                <h1
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.12] tracking-tight focus:outline-none"
+                >
+                  {heroOverride?.title?.trim() || 'Housing help'}
+                </h1>
+                <p className="mt-3 text-base sm:text-lg opacity-90 leading-relaxed max-w-[56ch]">
+                  {heroOverride?.subtitle?.trim() ||
+                    'Two County departments share this work: Housing and Community Affairs (DHCA) and Health and Human Services (HHS). Pick what is happening and we point you to the right office so you never apply twice.'}
+                </p>
+              </div>
+
+              {/* Urgent Eviction / Shutoff Callout */}
+              <aside
+                id="cant-pay"
+                className="rounded-xl border border-white/30 bg-black/25 p-5 space-y-2 scroll-mt-24"
               >
-                Housing help
-              </h1>
-              <p className="mt-3 text-base sm:text-lg opacity-90 leading-relaxed max-w-[56ch]">
-                Two County departments share this work: Housing and Community Affairs (DHCA) and
-                Health and Human Services (HHS). Pick what is happening and we point you to the
-                right office so you never apply twice.
-              </p>
+                <h2 className="flex items-center gap-2 text-base font-semibold">
+                  <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  <span>Eviction notice or shutoff?</span>
+                </h2>
+                <p className="text-sm opacity-95 leading-relaxed">
+                  Call <strong>311</strong> or <strong>240-777-0311</strong> now and say{' '}
+                  &ldquo;housing emergency.&rdquo; Weekdays 7 a.m. to 7 p.m.
+                </p>
+                <div className="pt-1 flex flex-wrap gap-3 text-sm font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => onOpenMC311('Health & Energy Assistance Referral')}
+                    className="underline underline-offset-4 cursor-pointer"
+                  >
+                    Request emergency help
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onOpenDepartment('dhhs')}
+                    className="underline underline-offset-4 cursor-pointer opacity-90 hover:opacity-100"
+                  >
+                    HHS benefits page
+                  </button>
+                </div>
+              </aside>
             </div>
 
-            {/* Urgent Eviction / Shutoff Callout */}
-            <aside
-              id="cant-pay"
-              className="lg:col-span-5 rounded-xl border border-white/30 bg-black/25 p-5 space-y-2 scroll-mt-24"
-            >
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <AlertTriangle className="w-5 h-5 shrink-0" aria-hidden="true" />
-                <span>Eviction notice or shutoff?</span>
-              </h2>
-              <p className="text-sm opacity-95 leading-relaxed">
-                Call <strong>311</strong> or <strong>240-777-0311</strong> now and say{' '}
-                &ldquo;housing emergency.&rdquo; Weekdays 7 a.m. to 7 p.m.
-              </p>
-              <div className="pt-1 flex flex-wrap gap-3 text-sm font-semibold">
-                <button
-                  type="button"
-                  onClick={() => onOpenMC311('Health & Energy Assistance Referral')}
-                  className="underline underline-offset-4 cursor-pointer"
-                >
-                  Request emergency help
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenDepartment('dhhs')}
-                  className="underline underline-offset-4 cursor-pointer opacity-90 hover:opacity-100"
-                >
-                  HHS benefits page
-                </button>
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[240px] sm:min-h-[280px] rounded-xl overflow-hidden border border-white/25">
+                <AccessibleImage
+                  src={resolveMediaImageSrc({
+                    imageKey: hubMedia?.imageKey,
+                    imageUrl: hubMedia?.imageUrl,
+                    fallbackKey: 'housingNeighborhood',
+                  })}
+                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.housingNeighborhood.defaultAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Residential Neighborhood"
+                />
               </div>
-            </aside>
+              <figcaption className="mt-2 text-xs opacity-85 leading-snug">
+                {hubMedia?.caption ||
+                  'Tenant protections, MPDU affordable housing, and residential permitting.'}
+              </figcaption>
+            </figure>
           </div>
 
           {/* 4 Quick-Triage Cards */}

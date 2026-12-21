@@ -10,7 +10,16 @@ import {
   Vote,
 } from 'lucide-react';
 
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
+
 interface VotingHubPageProps {
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onOpenDepartment: (id: string) => void;
   onOpenMC311: (topic?: string) => void;
@@ -48,6 +57,10 @@ const VOTER_STEPS = [
 ];
 
 export function VotingHubPage({
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onOpenDepartment,
   onOpenMC311,
@@ -59,11 +72,28 @@ export function VotingHubPage({
     headingRef.current?.focus();
   }, []);
 
+  const heroSrc = resolveMediaImageSrc({
+    imageKey: hubMedia?.imageKey,
+    imageUrl: hubMedia?.imageUrl,
+    fallbackKey: 'votingCivicCenter',
+  });
+  const heroAlt = hubMedia?.imageAlt || COUNTY_MEDIA_MAP.votingCivicCenter.defaultAlt;
+  const heroCaption =
+    hubMedia?.caption ||
+    'Voter registration, mail-in ballots, drop boxes, and accessible early voting.';
+
   return (
     <div className="surface-canvas">
       {/* Header Band */}
-      <section className="surface-card border-b border-hairline">
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} label="Edit Elections hero" />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -89,31 +119,54 @@ export function VotingHubPage({
             </button>
           </div>
 
-          <div className="mt-5 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="max-w-3xl space-y-3">
+          <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
                 <Vote className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Montgomery County Board of Elections</span>
+                <span>{heroOverride?.kicker?.trim() || 'Montgomery County Board of Elections'}</span>
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                Elections &amp; Voting Hub
+                {heroOverride?.title?.trim() || 'Elections & Voting Hub'}
               </h1>
-              <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
-                Register to vote, request a mail-in ballot, find ballot drop boxes and early voting
-                centers, or apply to serve as a paid Montgomery County Election Judge.
+              <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
+                {heroOverride?.subtitle?.trim() ||
+                  'Register to vote, request a mail-in ballot, find ballot drop boxes and early voting centers, or apply to serve as a paid Montgomery County Election Judge.'}
               </p>
+              <div className="pt-1 flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={() => onOpenDepartment('elections')}
+                  className="btn-civic-secondary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                >
+                  Board of Elections office info
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenMC311('Election Judge Application & Voter Questions')}
+                  className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                >
+                  Ask a voting question
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenDepartment('elections')}
-              className="btn-civic-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer self-start lg:self-end"
-            >
-              Board of Elections office info
-            </button>
+
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[240px] sm:min-h-[270px] rounded-xl overflow-hidden border border-hairline">
+                <AccessibleImage
+                  src={heroSrc}
+                  alt={heroAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Early Voting Center"
+                />
+              </div>
+              <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                {heroCaption}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

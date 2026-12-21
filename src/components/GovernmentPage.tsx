@@ -7,10 +7,17 @@ import {
   Phone,
   ShieldAlert,
 } from 'lucide-react';
-import { COUNTY_IMAGES, LEADERSHIP_OFFICES } from '../data/countyData';
+import { LEADERSHIP_OFFICES } from '../data/countyData';
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface GovernmentPageProps {
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onOpenDepartment: (id: string) => void;
   onOpenMC311: (topic?: string) => void;
@@ -115,6 +122,10 @@ const PARTNER_AGENCIES = [
 ];
 
 export function GovernmentPage({
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onOpenDepartment,
   onOpenMC311,
@@ -135,8 +146,15 @@ export function GovernmentPage({
   return (
     <div className="surface-canvas">
       {/* Header Band */}
-      <section className="surface-card border-b border-hairline">
+      <section
+        className={`surface-card border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
+        }`}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} label="Edit Government hero" />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -165,18 +183,19 @@ export function GovernmentPage({
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
               <p className="text-xs font-medium text-muted-ink">
-                Executive · County Council · Concejo del Condado · Open Data
+                {heroOverride?.kicker?.trim() ||
+                  'Executive · County Council · Concejo del Condado · Open Data'}
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                Government, Council &amp; Transparency
+                {heroOverride?.title?.trim() || 'Government, Council & Transparency'}
               </h1>
               <p className="mt-3.5 text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
-                Look up your Councilmember, track legislation and Open Budget data, report fraud or
-                waste, visit a Regional Services Center, or participate in accessible public hearings.
+                {heroOverride?.subtitle?.trim() ||
+                  'Look up your Councilmember, track legislation and Open Budget data, report fraud or waste, visit a Regional Services Center, or participate in accessible public hearings.'}
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {[
@@ -197,16 +216,24 @@ export function GovernmentPage({
               </div>
             </div>
 
-            <div className="lg:col-span-5 flex flex-col">
+            <figure className="lg:col-span-5 flex flex-col">
               <div className="flex-1 min-h-[220px] rounded-xl overflow-hidden border border-hairline">
                 <AccessibleImage
-                  src={COUNTY_IMAGES.councilTownhall}
-                  alt="Accessible timber-lined Montgomery County public meeting hall with wheelchair seating during a civic hearing."
+                  src={resolveMediaImageSrc({
+                    imageKey: hubMedia?.imageKey,
+                    imageUrl: hubMedia?.imageUrl,
+                    fallbackKey: 'councilTownhall',
+                  })}
+                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.councilTownhall.defaultAlt}
                   className="w-full h-full object-cover"
                   fallbackLabel="Montgomery County Public Hearing Hall"
                 />
               </div>
-            </div>
+              <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
+                {hubMedia?.caption ||
+                  'County Executive, County Council hearings, open budgets, and 28 departments.'}
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>

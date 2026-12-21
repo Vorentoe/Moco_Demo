@@ -9,8 +9,16 @@ import {
   Search,
 } from 'lucide-react';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
+import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { AccessibleImage } from './AccessibleImage';
+import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface HHSPageProps {
+  hubMedia?: CMSHubMedia;
+  heroOverride?: CMSPageHeroOverride;
+  visualEditMode?: boolean;
+  onEditHero?: () => void;
   onGoHome: () => void;
   onOpenMC311: (topic?: string) => void;
   onOpenDepartment: (id: string) => void;
@@ -96,6 +104,10 @@ function getMedicaidLimit(size: number): number {
 }
 
 export function HHSPage({
+  hubMedia,
+  heroOverride,
+  visualEditMode = false,
+  onEditHero,
   onGoHome,
   onOpenMC311,
   onOpenDepartment,
@@ -214,13 +226,18 @@ export function HHSPage({
     <div className="surface-canvas">
       {/* Hero Band */}
       <section
-        className="border-b border-hairline"
+        className={`border-b border-hairline ${
+          visualEditMode ? 'ring-2 ring-inset ring-white/80' : ''
+        }`}
         style={{
           backgroundColor: 'var(--accent-primary)',
           color: 'var(--accent-primary-fg)',
         }}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14 space-y-5">
+          {visualEditMode && (
+            <WixHeroEditButton onClick={onEditHero} inverted label="Edit HHS hero" />
+          )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -246,48 +263,79 @@ export function HHSPage({
             </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => jumpTo('check')}
-            className="text-left inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-black/20 hover:bg-black/30 rounded-lg px-3.5 py-2 transition-colors cursor-pointer"
-          >
-            <strong className="font-semibold">Jan 1, 2027 update:</strong>
-            <span>
-              New Medicaid work rules. No one loses Medicaid for them before July 1, 2027. Check if
-              they apply to you
-            </span>
-            <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-          </button>
-
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.12] tracking-tight max-w-2xl focus:outline-none"
-          >
-            Food, health coverage and help with bills
-          </h1>
-          <p className="text-base sm:text-lg opacity-90 leading-relaxed max-w-[58ch]">
-            Find answers from Montgomery County and Maryland benefit guides—no sign-in required,
-            nothing you enter is saved, and you can talk to a person anytime.
-          </p>
-
-          <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold">
-            {[
-              { label: 'Stay Covered check', id: 'check' },
-              { label: 'What can I get?', id: 'finder' },
-              { label: 'Apply or renew', id: 'benefits' },
-              { label: 'Talk to a person', id: 'help' },
-            ].map((link) => (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
+              {heroOverride?.kicker?.trim() && (
+                <p className="text-xs font-semibold uppercase tracking-wide opacity-85">
+                  {heroOverride.kicker.trim()}
+                </p>
+              )}
               <button
-                key={link.id}
                 type="button"
-                onClick={() => jumpTo(link.id)}
-                className="underline underline-offset-4 hover:opacity-80 cursor-pointer py-1"
+                onClick={() => jumpTo('check')}
+                className="text-left inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-black/20 hover:bg-black/30 rounded-lg px-3.5 py-2 transition-colors cursor-pointer self-start"
               >
-                {link.label}
+                <strong className="font-semibold">Jan 1, 2027 update:</strong>
+                <span>
+                  New Medicaid work rules. No one loses Medicaid for them before July 1, 2027. Check
+                  if they apply to you
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
-            ))}
-          </nav>
+
+              <h1
+                ref={headingRef}
+                tabIndex={-1}
+                className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.12] tracking-tight max-w-2xl focus:outline-none"
+              >
+                {heroOverride?.title?.trim() || 'Food, health coverage and help with bills'}
+              </h1>
+              <p className="text-base sm:text-lg opacity-90 leading-relaxed max-w-[58ch]">
+                {heroOverride?.subtitle?.trim() ||
+                  'Find answers from Montgomery County and Maryland benefit guides—no sign-in required, nothing you enter is saved, and you can talk to a person anytime.'}
+              </p>
+
+              <nav
+                aria-label="On this page"
+                className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"
+              >
+                {[
+                  { label: 'Stay Covered check', id: 'check' },
+                  { label: 'What can I get?', id: 'finder' },
+                  { label: 'Apply or renew', id: 'benefits' },
+                  { label: 'Talk to a person', id: 'help' },
+                ].map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    onClick={() => jumpTo(link.id)}
+                    className="underline underline-offset-4 hover:opacity-80 cursor-pointer py-1"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            <figure className="lg:col-span-5 flex flex-col">
+              <div className="relative flex-1 min-h-[240px] sm:min-h-[280px] rounded-xl overflow-hidden border border-white/25">
+                <AccessibleImage
+                  src={resolveMediaImageSrc({
+                    imageKey: hubMedia?.imageKey,
+                    imageUrl: hubMedia?.imageUrl,
+                    fallbackKey: 'hhsCommunityCare',
+                  })}
+                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.hhsCommunityCare.defaultAlt}
+                  className="w-full h-full object-cover"
+                  fallbackLabel="Montgomery County Community Health and Family Resource Center"
+                />
+              </div>
+              <figcaption className="mt-2 text-xs opacity-85 leading-snug">
+                {hubMedia?.caption ||
+                  'SNAP, Medicaid, family care, senior services, and 24/7 crisis support.'}
+              </figcaption>
+            </figure>
+          </div>
 
           {/* Instant Benefits Answer Bar (grounded in site content) */}
           <form

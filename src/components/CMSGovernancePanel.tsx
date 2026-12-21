@@ -33,6 +33,8 @@ interface CMSGovernancePanelProps {
     services: Set<string>;
     departments: Set<string>;
     documents: Set<string>;
+    hubMedia: Set<string>;
+    pageLayouts: Set<string>;
   };
   activeRedirects: CMSRedirectRecord[];
   actor: EditorActor;
@@ -40,7 +42,9 @@ interface CMSGovernancePanelProps {
   onRefresh: () => Promise<void>;
   onFlash: (msg: string) => void;
   onError: (msg: string) => void;
-  onOpenTab: (tab: 'import' | 'documents' | 'staff' | 'news') => void;
+  onOpenTab: (
+    tab: 'visual' | 'import' | 'documents' | 'staff' | 'news' | 'media' | 'departments',
+  ) => void;
   onTestLegacyPath: (legacyPath: string) => void;
 }
 
@@ -103,7 +107,51 @@ export function CMSGovernancePanel({
   }, [store]);
 
   const wcagIssues = useMemo(() => {
-    const issues: { label: string; detail: string; tab: 'news' | 'documents' }[] = [];
+    const issues: {
+      label: string;
+      detail: string;
+      tab: 'visual' | 'news' | 'documents' | 'media' | 'departments';
+    }[] = [];
+    for (const h of store.hubMedia) {
+      if (!h.imageAlt?.trim()) {
+        issues.push({
+          label: `Hub Banner: ${h.hubLabel}`,
+          detail: 'Hub hero photograph is missing descriptive alt text.',
+          tab: 'media',
+        });
+      }
+    }
+    for (const layout of store.pageLayouts) {
+      if ((layout.heroImageKey || layout.heroImageUrl) && !layout.heroImageAlt?.trim()) {
+        issues.push({
+          label: `Page Hero: ${layout.pageTitle}`,
+          detail: 'Custom page hero photograph is missing descriptive alt text.',
+          tab: 'visual',
+        });
+      }
+      for (const blk of layout.blocks) {
+        if (
+          blk.type === 'photo-story' &&
+          (blk.imageKey || blk.imageUrl) &&
+          !blk.imageAlt?.trim()
+        ) {
+          issues.push({
+            label: `Page Section (${layout.pageTitle}): ${blk.title}`,
+            detail: 'Photo & Story section is missing descriptive alt text.',
+            tab: 'visual',
+          });
+        }
+      }
+    }
+    for (const dept of store.departments) {
+      if ((dept.heroImageUrl || dept.heroImageKey || dept.heroImage) && !dept.heroImageAlt?.trim()) {
+        issues.push({
+          label: `${dept.name} (${dept.abbreviation})`,
+          detail: 'Department hero photo is missing descriptive alt text.',
+          tab: 'departments',
+        });
+      }
+    }
     for (const n of store.news) {
       if ((n.imageUrl || n.imageKey || n.image) && !n.imageAlt?.trim()) {
         issues.push({
@@ -125,7 +173,7 @@ export function CMSGovernancePanel({
       }
     }
     return issues;
-  }, [store.news, store.documents]);
+  }, [store.hubMedia, store.pageLayouts, store.departments, store.news, store.documents]);
 
   const livePublishedCount =
     store.alerts.filter(isPublished).length +
@@ -251,7 +299,10 @@ export function CMSGovernancePanel({
           {wcagIssues.length === 0 ? (
             <div className="surface-subtle border border-hairline rounded-lg p-4 flex items-center gap-2.5 text-sm text-primary-ink">
               <CheckCircle2 className="w-4 h-4 accent-text shrink-0" aria-hidden="true" />
-              <span>All news photos and county documents pass alt-text and WCAG checks.</span>
+              <span>
+                All hub banners, department photos, news photos, and county documents pass alt-text
+                and WCAG checks.
+              </span>
             </div>
           ) : (
             <ul className="space-y-2.5">

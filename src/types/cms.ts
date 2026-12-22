@@ -297,9 +297,10 @@ export const DEFAULT_COUNTY_DOCUMENTS: CMSDocument[] = [
     departmentId: 'dhca',
     departmentName: 'Housing & Community Affairs (DHCA)',
     summary:
-      'Official explanation of the 5.2% standard rent increase allowance, 3.3% qualifying landlord tier, 90-day written notice rule, and municipal exemptions.',
+      'Official explanation of the 5.2% cap for rent-stabilized units, the 3.3% voluntary guideline for exempt units, the 90-day written notice rule, and municipal exemptions.',
+    // Checked Dec 22, 2026: https://www.montgomerycountymd.gov/department-housing-community-affairs/rent-stabilization
     extractedText:
-      'Montgomery County Rent Stabilization Law (Bill 15-23) sets the annual allowable rent increase at 5.2% for most regulated rental properties for FY26-FY27 (3.3% for qualifying landlords). Landlords must provide at least 90 days advance written notice of any rent increase. Properties in Rockville, Gaithersburg, Takoma Park, and newer buildings under 23 years old may have separate municipal rules or exemptions. File rent complaints with DHCA Landlord-Tenant Affairs via MC311 or 240-777-0311.',
+      'Montgomery County Rent Stabilization Law (Bill 15-23) caps rent increases for rent-stabilized units at 5.2% from July 1, 2026 to June 30, 2027. Licensed rentals at least 23 years old are rent-stabilized unless exempt. Exempt units are not under this cap; the county strongly encourages their landlords to stay within the Voluntary Rent Guideline, 3.3% since March 1, 2026. That guideline is required for MPDUs and units under other regulatory agreements. Landlords must provide at least 90 days advance written notice of any rent increase. Rockville, Gaithersburg, and Takoma Park are not covered by the county law, so renters there should contact their city. File rent complaints with DHCA Landlord-Tenant Affairs via MC311 or 240-777-0311.',
     fileUrl: 'https://www.montgomerycountymd.gov/DHCA/housing/landlordtenant/index.html',
     fileName: 'moco-rent-stabilization-guide-fy26-27.pdf',
     fileSizeLabel: '420 KB · PDF',
@@ -342,8 +343,9 @@ export const DEFAULT_COUNTY_DOCUMENTS: CMSDocument[] = [
     departmentName: 'Public Information Office & ADA Title II',
     summary:
       'How residents request ASL interpreters, CART captioning, Braille/large print documents, or multilingual translation for any county meeting or service.',
+    // Notice period, checked Dec 22, 2026: https://www.montgomerycountymd.gov/government/departments-agencies/department-general-services/dgs-divisions-offices/americans-disabilities-compliance-program/ada-division-i-want
     extractedText:
-      'Under ADA Title II and Montgomery County Language Access Policy, residents can request free ASL interpreters, live CART captioning, large-print or Braille materials, and translation in 150+ languages for county public hearings, council meetings, recreation programs, and agency appointments. Submit requests at least 3 business days in advance through MC311 (311 / 240-777-0311 / TTY 301-251-4850) or online at #mc311.',
+      'Under ADA Title II and Montgomery County Language Access Policy, residents can request free ASL interpreters, live CART captioning, large-print or Braille materials, and translation in 150+ languages for county public hearings, council meetings, recreation programs, and agency appointments. Give as much notice as you can; at least 3 business days helps. Some boards ask for 5, so check the meeting notice. Submit requests through MC311 (311 / 240-777-0311 / TTY 301-251-4850) or online at #mc311.',
     fileUrl: 'https://www.montgomerycountymd.gov/government/policies/accessibility',
     fileName: 'moco-ada-language-access-policy.pdf',
     fileSizeLabel: '190 KB · Policy PDF',

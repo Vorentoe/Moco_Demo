@@ -168,15 +168,30 @@ function buildIndex(): IndexedEntry[] {
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
     },
+    // Medicaid and SNAP have separate work rules. Checked Dec 22, 2026:
+    // https://www.marylandhealthconnection.gov/checkin/
+    // https://dhs.maryland.gov/important-changes-snap-benefits/
+    {
+      id: 'hhs-medicaid-hours',
+      title: 'What counts toward 80 monthly hours for Medicaid?',
+      answer:
+        'Any mix of paid work, school, job training and volunteering counts. Earning at least $580 a month from a job or attending school at least half-time also meets the rule. The rules start January 1, 2027 for some adults ages 19 to 64. You may be exempt if you are pregnant, care for a child under 14 or a person with a disability, or have a health condition that limits work.',
+      sourceLabel: 'HHS · Medicaid Work Rules',
+      actionLabel: 'Open Stay Covered check',
+      searchText:
+        '80 hours medicaid health insurance volunteer volunteering work training school job benefits count',
+      target: { kind: 'route', hash: '#hhs' },
+      boost: 6,
+    },
     {
       id: 'hhs-snap-hours',
-      title: 'What counts toward 80 monthly hours for SNAP or Medicaid?',
+      title: 'What counts toward 80 monthly hours for SNAP?',
       answer:
-        'Paid work, job training, approved education programs, and volunteering with a nonprofit or community center (including through Montgomery County Volunteer Center) can count toward 80 monthly hours. Parents, caregivers, older adults, and people with disabilities may be exempt.',
-      sourceLabel: 'HHS · SNAP & Medicaid Rules',
+        'Paid work, volunteering, and job search or job training programs count. You need 20 hours a week (80 a month), or earnings of at least $217.50 a week. These rules have applied since November 1, 2025 to some adults ages 18 to 64. If they apply to you and you do not meet them, you can get SNAP for only three months. You may be exempt if you are pregnant, live with a child under 14, care for someone who cannot care for themselves, have a disability, or are in school at least half-time.',
+      sourceLabel: 'HHS · SNAP Work Rules',
       actionLabel: 'Open HHS Benefits page',
       searchText:
-        '80 hours snap food stamps volunteer volunteering lost snap get it back work training school benefits',
+        '80 hours snap food stamps volunteer volunteering lost snap get it back work training school benefits count',
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
     },

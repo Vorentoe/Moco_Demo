@@ -3,6 +3,7 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
+  ExternalLink,
   MapPin,
   Phone,
   RotateCcw,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { findPrograms } from '../data/benefitLimits';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
@@ -29,7 +31,7 @@ const BENEFIT_ROWS = [
   {
     name: 'Food (SNAP)',
     note: 'Apply online',
-    desc: 'Monthly funds on an EBT card to buy groceries. About 68,800 Montgomery County residents receive SNAP each month.',
+    desc: 'Monthly funds on an EBT card to buy groceries.',
     actionLabel: 'Ask DHHS about SNAP',
     topic: 'Health & Energy Assistance Referral',
   },
@@ -92,15 +94,33 @@ const CONTACTS = [
   },
 ];
 
-// Approximate monthly gross income thresholds (illustrative guidance for prototype)
-function getSnapLimit(size: number): number {
-  const table: Record<number, number> = { 1: 2510, 2: 3408, 3: 4304, 4: 5200, 5: 6098, 6: 6994 };
-  return table[size] || 6994 + (size - 6) * 896;
-}
+/**
+ * Medicaid work rules, checked Dec 22, 2026.
+ * Who is exempt and what counts: https://www.marylandhealthconnection.gov/checkin/
+ * No loss of coverage through June 30, 2027 (Maryland Department of Health, Nov 20, 2026):
+ * MEDICAID_DELAY_URL below.
+ * SNAP has separate work rules, already in effect since Nov 1, 2025: SNAP_WORK_RULES_URL below.
+ */
+const MEDICAID_CHECKIN_URL = 'https://www.marylandhealthconnection.gov/checkin/';
+const MEDICAID_DELAY_URL =
+  'https://health.maryland.gov/newsroom/Pages/Maryland%20to%20delay%20enforcement%20of%20new%20Medicaid%20work%20requirements%20through%20June%2030,%202027,%20helping%20Marylanders%20maintain%20coverage.aspx';
+const SNAP_WORK_RULES_URL = 'https://dhs.maryland.gov/important-changes-snap-benefits/';
 
-function getMedicaidLimit(size: number): number {
-  const table: Record<number, number> = { 1: 1800, 2: 2433, 3: 3065, 4: 3698, 5: 4331, 6: 4963 };
-  return table[size] || 4963 + (size - 6) * 632;
+function OfficialLink({ href, children }: { href: string; children: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4"
+    >
+      <span>
+        {children}
+        <span className="sr-only"> (opens in a new tab)</span>
+      </span>
+      <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+    </a>
+  );
 }
 
 export function HHSPage({
@@ -124,14 +144,16 @@ export function HHSPage({
   const [checkDone, setCheckDone] = useState(false);
   const [ageGroup, setAgeGroup] = useState<'under19' | '19to64' | '65plus'>('19to64');
   const [hasExemption, setHasExemption] = useState<string>('none');
-  const [monthlyHours, setMonthlyHours] = useState<'80plus' | 'under80' | 'unsure'>('unsure');
+  const [activity, setActivity] = useState<'meets' | 'below' | 'unsure'>('unsure');
 
   // Tool 2: Benefits Finder
   const [finderOpen, setFinderOpen] = useState(false);
   const [finderDone, setFinderDone] = useState(false);
   const [householdSize, setHouseholdSize] = useState(2);
-  const [monthlyIncome, setMonthlyIncome] = useState('2400');
-  const [hasChildrenOrPregnant, setHasChildrenOrPregnant] = useState(false);
+  const [monthlyIncome, setMonthlyIncome] = useState('');
+  const [hasChildUnder19, setHasChildUnder19] = useState(false);
+  const [hasChildUnder5, setHasChildUnder5] = useState(false);
+  const [isPregnant, setIsPregnant] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -146,76 +168,43 @@ export function HHSPage({
   const stayCoveredResult = useMemo(() => {
     if (ageGroup === 'under19' || ageGroup === '65plus') {
       return {
-        headline: 'You are likely exempt based on age.',
+        headline: 'The Medicaid work rules do not apply at your age.',
         detail:
-          'New adult work-reporting rules generally do not apply to children, teens under 19, or older adults 65+. Keep your address and renewal mail updated with Maryland DHS or Maryland Health Connection.',
+          'They cover some adults ages 19 to 64. Keep your contact information up to date with Maryland Health Connection and complete your renewal on time.',
       };
     }
     if (hasExemption !== 'none') {
       return {
-        headline: 'You may qualify for an exemption.',
+        headline: 'You may not have to meet the work rules.',
         detail:
-          'Residents who are pregnant, caring for a young child or family member with a disability, medically unable to work, or experiencing homelessness are often exempt. Ask a DHHS navigator to document your exemption before July 1, 2027.',
+          'Maryland Health Connection makes the decision and may ask you for proof. Read any letter or email from them, and reply by the date it gives.',
       };
     }
-    if (monthlyHours === '80plus') {
+    if (activity === 'meets') {
       return {
-        headline: 'You appear to meet the 80-hour monthly threshold.',
+        headline: 'You may already meet the work rules.',
         detail:
-          'Keep pay stubs, school enrollment letters, job-training confirmations, or volunteer hour logs handy in case you are asked to verify them during renewal.',
+          'Maryland Health Connection first checks data it already has. Keep pay stubs, school enrollment letters, and training or volunteer records in case it asks for more proof.',
       };
     }
     return {
-      headline: 'You may need to prepare documentation—but no one loses Medicaid before July 1, 2027.',
+      headline: 'The work rules may apply to you.',
       detail:
-        'Maryland confirmed adults will not lose or be denied Medicaid through June 30, 2027 for not meeting work-reporting rules. Combining paid work, job training, school, or volunteering (e.g., through Montgomery County Volunteer Center) can count toward 80 monthly hours.',
+        'You can meet them in a month by earning at least $580 from a job, attending school at least half-time, or completing 80 hours of any mix of paid work, school, job training and volunteering. Maryland will still ask you to verify this from January 2027, but you will not lose or be denied Medicaid through June 30, 2027 for not meeting the work rules.',
     };
-  }, [ageGroup, hasExemption, monthlyHours]);
+  }, [ageGroup, hasExemption, activity]);
 
-  const finderResults = useMemo(() => {
-    const inc = parseFloat(monthlyIncome.replace(/[^0-9.]/g, '')) || 0;
-    const snapMax = getSnapLimit(householdSize);
-    const medMax = getMedicaidLimit(householdSize);
-    const meapMax = snapMax * 0.9;
-
-    const programs: { name: string; status: string; note: string }[] = [];
-    if (inc <= snapMax) {
-      programs.push({
-        name: 'Food (SNAP)',
-        status: 'May qualify',
-        note: `Estimated monthly gross limit for ${householdSize}: about $${snapMax.toLocaleString('en-US')}.`,
-      });
-    }
-    if (inc <= medMax || (hasChildrenOrPregnant && inc <= medMax * 1.45)) {
-      programs.push({
-        name: 'Health coverage (Medicaid / MCHP)',
-        status: 'May qualify',
-        note: hasChildrenOrPregnant
-          ? 'Higher income limits apply for children and pregnant residents.'
-          : `Estimated monthly limit for ${householdSize}: about $${medMax.toLocaleString('en-US')}.`,
-      });
-    }
-    if (inc <= meapMax) {
-      programs.push({
-        name: 'Energy & Utility Relief (MEAP)',
-        status: 'May qualify',
-        note: 'Helps lower winter heating and electric bills and prevent shutoffs.',
-      });
-    }
-    if (hasChildrenOrPregnant && inc <= snapMax) {
-      programs.push({
-        name: 'WIC Nutrition Program',
-        status: 'May qualify',
-        note: 'Healthy foods and nutrition support for pregnant people and children under age 5.',
-      });
-    }
-    programs.push({
-      name: 'Local Food Hubs & Free Assistance',
-      status: 'Open to all',
-      note: 'No income paperwork required at many neighborhood food distribution sites. Call 311 for locations near your ZIP code.',
-    });
-    return programs;
-  }, [householdSize, monthlyIncome, hasChildrenOrPregnant]);
+  const finderResults = useMemo(
+    () =>
+      findPrograms({
+        size: householdSize,
+        monthlyIncome: Number(monthlyIncome),
+        hasChildUnder19,
+        hasChildUnder5,
+        isPregnant,
+      }),
+    [householdSize, monthlyIncome, hasChildUnder19, hasChildUnder5, isPregnant],
+  );
 
   const jumpTo = (id: string) => {
     const el = document.getElementById(id);
@@ -429,11 +418,19 @@ export function HHSPage({
           <div className="lg:col-span-5 space-y-3.5">
             <p className="text-xs font-medium text-muted-ink">3 minutes · no sign-in · nothing saved</p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Have or want Medicaid or SNAP? See if the new rules apply to you
+              Have or want Medicaid? See if the new work rules apply to you
             </h2>
             <p className="text-base text-secondary-ink leading-relaxed">
-              Answer three quick questions to see whether new work-reporting rules likely apply,
+              Answer three quick questions to see whether the new Medicaid work rules may apply,
               whether you may be exempt, and what to keep ready.
+            </p>
+            <p className="text-sm text-secondary-ink leading-relaxed">
+              <strong className="font-semibold text-primary-ink">Get SNAP?</strong> SNAP has its own
+              work rules, in effect since November 1, 2025. They cover some adults up to age 64. If
+              they apply to you and you do not meet them, you can get SNAP for only three months.
+            </p>
+            <p>
+              <OfficialLink href={SNAP_WORK_RULES_URL}>Read the SNAP work rules</OfficialLink>
             </p>
             <button
               type="button"
@@ -447,14 +444,14 @@ export function HHSPage({
           <div className="lg:col-span-7 surface-card border border-hairline rounded-xl p-6 sm:p-8">
             <p className="text-xs font-medium text-muted-ink">Stay Covered check</p>
             <h3 className="mt-1 text-xl sm:text-2xl font-semibold text-primary-ink">
-              See whether the new work rules apply to you
+              See whether the Medicaid work rules may apply to you
             </h3>
 
             {!checkOpen && !checkDone && (
               <div className="mt-4 space-y-4">
                 <p className="text-sm text-secondary-ink leading-relaxed">
-                  Covers new SNAP and Medicaid work-reporting rules. Nothing you enter is saved or
-                  sent anywhere.
+                  Covers the Medicaid work rules that start January 1, 2027. Nothing you enter is
+                  saved or sent anywhere.
                 </p>
                 <button
                   type="button"
@@ -465,8 +462,11 @@ export function HHSPage({
                 </button>
                 <p className="text-xs text-muted-ink leading-relaxed">
                   Maryland announced on November 20, 2026 that adults will not lose or be denied
-                  Medicaid through June 30, 2027 for not meeting the new work-reporting rules.
+                  Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Other
+                  Medicaid changes still start January 1, 2027, including renewals every six months
+                  for some adults.
                 </p>
+                <OfficialLink href={MEDICAID_DELAY_URL}>Read the state announcement</OfficialLink>
               </div>
             )}
 
@@ -521,32 +521,49 @@ export function HHSPage({
                     className="w-full min-h-[46px] px-3.5 py-2 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
                   >
                     <option value="none">None of these apply right now</option>
-                    <option value="pregnant">Pregnant or recently gave birth</option>
-                    <option value="caregiver">Caring for a young child or disabled family member</option>
-                    <option value="disability">Receiving disability or medically unable to work</option>
-                    <option value="housing">Experiencing homelessness or unstable housing</option>
+                    <option value="pregnant">Pregnant, or gave birth in the past 12 months</option>
+                    <option value="caregiver">
+                      Caring for a child under 14 or a person with a disability
+                    </option>
+                    <option value="health">
+                      Disability, health condition or substance use treatment that limits work
+                    </option>
+                    <option value="medicare">Have Medicare Part A or Part B</option>
+                    <option value="benefits">Must follow SNAP or TANF work rules</option>
+                    <option value="veteran">Veteran with a disability</option>
+                    <option value="foster">Under 26 and was in foster care</option>
+                    <option value="native">American Indian or Alaska Native</option>
+                    <option value="jail">In jail or prison now or in the past 90 days</option>
+                    <option value="hospital">
+                      Stayed overnight in a hospital or traveled for medical care since last renewal
+                    </option>
                   </select>
                 </div>
 
                 <div>
-                  <span className="block text-sm font-semibold text-primary-ink mb-2">
-                    3. Combined work, school, training, or volunteer hours each month
+                  <span className="block text-sm font-semibold text-primary-ink mb-1">
+                    3. Do you do any of these in a month?
                   </span>
+                  <ul className="mb-2.5 list-disc pl-5 text-sm text-secondary-ink">
+                    <li>Earn at least $580 from a job</li>
+                    <li>Go to school at least half-time</li>
+                    <li>Complete 80 hours of work, school, job training or volunteering combined</li>
+                  </ul>
                   <div className="flex flex-wrap gap-2">
                     {(
                       [
-                        { id: '80plus', label: '80+ hours/month' },
-                        { id: 'under80', label: 'Under 80 hours' },
+                        { id: 'meets', label: 'Yes, at least one' },
+                        { id: 'below', label: 'No' },
                         { id: 'unsure', label: 'Not sure' },
                       ] as const
                     ).map((opt) => (
                       <button
                         key={opt.id}
                         type="button"
-                        aria-pressed={monthlyHours === opt.id}
-                        onClick={() => setMonthlyHours(opt.id)}
+                        aria-pressed={activity === opt.id}
+                        onClick={() => setActivity(opt.id)}
                         className={`min-h-[42px] px-4 py-2 rounded-lg text-sm font-medium border cursor-pointer ${
-                          monthlyHours === opt.id
+                          activity === opt.id
                             ? 'btn-civic-primary border-transparent'
                             : 'surface-canvas border-hairline text-secondary-ink'
                         }`}
@@ -584,6 +601,9 @@ export function HHSPage({
                 <p className="text-sm text-secondary-ink leading-relaxed">
                   {stayCoveredResult.detail}
                 </p>
+                <OfficialLink href={MEDICAID_CHECKIN_URL}>
+                  Check with Maryland Health Connection
+                </OfficialLink>
                 <div className="pt-2 flex flex-wrap gap-3">
                   <button
                     type="button"
@@ -623,8 +643,8 @@ export function HHSPage({
             {!finderOpen && !finderDone && (
               <div className="mt-4 space-y-4">
                 <p className="text-sm text-secondary-ink leading-relaxed">
-                  Compares your household size and approximate monthly income with typical limits
-                  for food, health coverage, energy relief, and nutrition support. Nothing is saved.
+                  Compares your household size and monthly income with the current official
+                  limits for food, health coverage, energy relief, and nutrition support. Nothing is saved.
                 </p>
                 <button
                   type="button"
@@ -676,6 +696,8 @@ export function HHSPage({
                       id="hhs-income"
                       type="number"
                       min="0"
+                      step="any"
+                      required
                       value={monthlyIncome}
                       onChange={(e) => setMonthlyIncome(e.target.value)}
                       className="w-full min-h-[46px] px-3.5 py-2 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink tabular-nums"
@@ -683,17 +705,38 @@ export function HHSPage({
                   </div>
                 </div>
 
-                <label className="flex items-start gap-2.5 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={hasChildrenOrPregnant}
-                    onChange={(e) => setHasChildrenOrPregnant(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 accent-[var(--accent-primary)]"
-                  />
-                  <span className="text-sm text-secondary-ink">
-                    My household includes children under 19 or someone who is pregnant.
-                  </span>
-                </label>
+                <fieldset className="space-y-2.5">
+                  <legend className="text-sm font-semibold text-primary-ink mb-1.5">
+                    My household includes (check all that apply)
+                  </legend>
+                  {[
+                    {
+                      label: 'A child under 5',
+                      checked: hasChildUnder5,
+                      onChange: setHasChildUnder5,
+                    },
+                    {
+                      label: 'A child or teen age 5 to 18',
+                      checked: hasChildUnder19,
+                      onChange: setHasChildUnder19,
+                    },
+                    {
+                      label: 'Someone who is pregnant (do not count the baby in household size)',
+                      checked: isPregnant,
+                      onChange: setIsPregnant,
+                    },
+                  ].map((option) => (
+                    <label key={option.label} className="flex items-start gap-2.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={option.checked}
+                        onChange={(e) => option.onChange(e.target.checked)}
+                        className="mt-0.5 w-4 h-4 shrink-0 accent-[var(--accent-primary)]"
+                      />
+                      <span className="text-sm text-secondary-ink">{option.label}</span>
+                    </label>
+                  ))}
+                </fieldset>
 
                 <div className="flex flex-wrap gap-3 pt-1">
                   <button
@@ -717,7 +760,8 @@ export function HHSPage({
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-base font-semibold text-primary-ink">
-                    Programs you may qualify for ({householdSize} people)
+                    Programs you may qualify for ({householdSize}{' '}
+                    {householdSize === 1 ? 'person' : 'people'})
                   </h4>
                   <button
                     type="button"
@@ -730,25 +774,59 @@ export function HHSPage({
                     Edit answers
                   </button>
                 </div>
-                <ul className="divide-y divide-[var(--border-hairline)] surface-canvas border border-hairline rounded-xl px-4">
-                  {finderResults.map((prog) => (
-                    <li key={prog.name} className="py-3.5 space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-primary-ink">{prog.name}</span>
-                        <span
-                          className="text-xs font-semibold"
-                          style={{ color: 'var(--accent-green)' }}
-                        >
-                          {prog.status}
-                        </span>
-                      </div>
-                      <p className="text-xs sm:text-sm text-secondary-ink">{prog.note}</p>
-                    </li>
-                  ))}
-                </ul>
+                {finderResults.length === 0 ? (
+                  <p className="text-sm text-secondary-ink leading-relaxed surface-canvas border border-hairline rounded-xl p-4">
+                    Your income is above the limits we checked for your household size.
+                  </p>
+                ) : (
+                  <ul className="divide-y divide-[var(--border-hairline)] surface-canvas border border-hairline rounded-xl px-4">
+                    {finderResults.map((prog) => (
+                      <li key={prog.name} className="py-4 space-y-2">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-primary-ink">{prog.name}</span>
+                          <span
+                            className="text-xs font-semibold"
+                            style={{ color: 'var(--accent-green)' }}
+                          >
+                            May qualify
+                          </span>
+                        </div>
+                        <ul className="text-sm text-primary-ink tabular-nums">
+                          {prog.limits.map((limit) => (
+                            <li key={limit.label}>
+                              {limit.label}: ${limit.amount.toLocaleString('en-US')} a month
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="text-xs sm:text-sm text-secondary-ink">{prog.note}</p>
+                        <OfficialLink href={prog.applyUrl}>{prog.applyLabel}</OfficialLink>
+                        <p className="text-xs text-muted-ink">
+                          Limits: {prog.period}.{' '}
+                          <a
+                            href={prog.sourceUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="underline underline-offset-4"
+                          >
+                            Official limits
+                            <span className="sr-only">
+                              {' '}
+                              for {prog.name} (opens in a new tab)
+                            </span>
+                          </a>
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                <p className="text-sm text-secondary-ink leading-relaxed">
+                  Program not listed? You can still apply. Different limits can apply if someone is
+                  60 or older or has a disability, and people who get SNAP or Medicaid may be able to
+                  get WIC. For food near you, call <strong>311</strong>.
+                </p>
                 <p className="text-xs text-muted-ink">
-                  Estimates only—official eligibility is determined by Maryland DHS and Montgomery
-                  County DHHS.
+                  This compares income only. Other rules apply, including immigration status, and the
+                  state or your local office makes the decision.
                 </p>
               </div>
             )}

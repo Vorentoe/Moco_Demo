@@ -1304,7 +1304,7 @@ export default function App() {
       return { key: `search:${searchInitialType}`, label, title: `${label} | Montgomery County, MD` };
     }
     if (alertsPageActive) {
-      return { key: 'alerts', label: 'County Status & Emergency Alerts', title: 'County Status & Emergency Alerts | Montgomery County, MD' };
+      return { key: 'alerts', label: 'County Status & Emergency Alerts', title: `${t.alertsTitle} | Montgomery County, MD` };
     }
     if (transitPageActive) {
       return { key: 'transit', label: 'Transit, Ride On & Roads', title: 'Transit, Ride On & Roads | Montgomery County, MD' };
@@ -1376,6 +1376,7 @@ export default function App() {
     activeDepartmentId,
     visibleNews,
     visibleDepartments,
+    t,
   ]);
 
   useEffect(() => {
@@ -1416,16 +1417,16 @@ export default function App() {
       {/* Unofficial Concept Prototype Notice (non-sticky, always visible at top) */}
       <div
         role="region"
-        aria-label="Concept prototype notice"
+        aria-label={t.conceptRegion}
         className="no-print border-b border-hairline bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs leading-snug">
           <p className="font-medium">
             <strong className="font-semibold uppercase tracking-wide mr-1.5">
-              Concept Prototype:
+              {t.conceptLabel}
             </strong>
             <span>
-              Unofficial redesign demo — not the official Montgomery County website.
+              {t.conceptNotice}
             </span>
           </p>
           <a
@@ -1434,7 +1435,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="font-semibold underline underline-offset-4 hover:opacity-85 whitespace-nowrap text-current"
           >
-            Visit official montgomerycountymd.gov ↗
+            {t.conceptVisitOfficial} ↗
           </a>
         </div>
       </div>
@@ -1474,7 +1475,7 @@ export default function App() {
         <div
           key={alert.id}
           role="region"
-          aria-label="County service notice"
+          aria-label={t.alertsNoticeRegion}
           className="border-b border-hairline"
           style={{
             backgroundColor: 'var(--accent-gold-bg)',
@@ -1485,10 +1486,14 @@ export default function App() {
             <div className="flex items-start sm:items-center gap-2.5 text-sm min-w-0">
               <Info className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
               <p className="leading-snug text-primary-ink">
-                <strong className="font-semibold">{alert.level}:</strong> {alert.title}
-                <span className="hidden md:inline text-secondary-ink"> — {alert.detail}</span>{' '}
+                <strong className="font-semibold">
+                  {alert.level === 'Advisory' ? t.alertsLevelAdvisory : t.alertsLevelNotice}:
+                </strong>{' '}
+                <span lang="en">{alert.title}</span>
+                <span lang="en" className="hidden md:inline text-secondary-ink"> — {alert.detail}</span>{' '}
                 <button
                   type="button"
+                  lang="en"
                   onClick={() => handleNavigate(alert.targetSection)}
                   className="underline font-semibold cursor-pointer whitespace-nowrap"
                 >
@@ -1498,7 +1503,7 @@ export default function App() {
             </div>
             <button
               type="button"
-              aria-label="Dismiss county notice"
+              aria-label={t.alertsNoticeDismiss}
               onClick={() => setDismissedAlertIds((prev) => [...prev, alert.id])}
               className="min-w-[36px] min-h-[36px] -mr-2 rounded-md flex items-center justify-center text-primary-ink hover:bg-black/10 cursor-pointer shrink-0"
             >
@@ -1634,6 +1639,9 @@ export default function App() {
           !mc311PageActive &&
           !activeDepartmentId;
 
+        // Only the home and alerts pages are translated so far.
+        const isEnglishOnlyPage = !isHomePage && !alertsPageActive;
+
         const stageWidthClass = isLiveWixStage
           ? wixViewport === 'mobile'
             ? 'max-w-[390px] mx-auto my-5 rounded-2xl border border-hairline shadow-md overflow-hidden surface-canvas'
@@ -1643,7 +1651,20 @@ export default function App() {
           : '';
 
         const mainEl = (
-          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            lang={isEnglishOnlyPage ? 'en' : undefined}
+            className="flex-1 focus:outline-none"
+          >
+            {isEnglishOnlyPage && !staffCmsActive && prefs.language !== 'en' && (
+              <p
+                lang={prefs.language}
+                className="surface-subtle border-b border-hairline px-4 py-3 text-center text-base font-semibold text-primary-ink"
+              >
+                {t.pageInEnglish}
+              </p>
+            )}
             <div className={stageWidthClass}>
               {!isHomePage && renderBlocksSlot('top')}
               {staffCmsActive ? (
@@ -1732,6 +1753,8 @@ export default function App() {
                 />
               ) : alertsPageActive ? (
                 <AlertsStatusPage
+                  t={t}
+                  language={prefs.language}
                   alerts={visibleAlerts}
                   weather={weather}
                   hubMedia={getMergedHubMedia('alerts')}
@@ -1932,7 +1955,6 @@ export default function App() {
                   <ScheduleLookup
                     t={t}
                     language={prefs.language}
-                    onOpenMC311={handleOpenMC311}
                   />
 
                   <DepartmentsSection
@@ -2004,12 +2026,14 @@ export default function App() {
         onOpenPolicy={setActivePolicy}
       />
 
-      <CivicPolicyModal
-        policy={activePolicy}
-        onClose={() => setActivePolicy(null)}
-        onOpenMC311={handleOpenMC311}
-        onNavigate={handleNavigate}
-      />
+      <div lang="en">
+        <CivicPolicyModal
+          policy={activePolicy}
+          onClose={() => setActivePolicy(null)}
+          onOpenMC311={handleOpenMC311}
+          onNavigate={handleNavigate}
+        />
+      </div>
 
       {!wixEditMode && (
         <MobileBottomNav
@@ -2038,14 +2062,16 @@ export default function App() {
         onUpdatePrefs={handleUpdatePrefs}
       />
 
-      <ServiceDetailSheet
-        service={selectedService}
-        isSaved={selectedService ? savedServiceIds.includes(selectedService.id) : false}
-        onClose={() => handleSelectService(null)}
-        onToggleSave={handleToggleSaveService}
-        onStartMC311={(topic) => handleOpenMC311(topic)}
-        onOpenDepartment={handleSelectDepartment}
-      />
+      <div lang="en">
+        <ServiceDetailSheet
+          service={selectedService}
+          isSaved={selectedService ? savedServiceIds.includes(selectedService.id) : false}
+          onClose={() => handleSelectService(null)}
+          onToggleSave={handleToggleSaveService}
+          onStartMC311={(topic) => handleOpenMC311(topic)}
+          onOpenDepartment={handleSelectDepartment}
+        />
+      </div>
 
       {!staffCmsActive && (
         <CountyAssistant

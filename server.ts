@@ -8,6 +8,7 @@ import { createCollectionDayRouter } from './server/collectionDay.ts';
 import { createDataRouter } from './server/dataApi.ts';
 import { createPool } from './server/db.ts';
 import { createWeatherAlertsRouter } from './server/weatherAlerts.ts';
+import { safeHref, todayLine, verifiedPhone } from './src/utils/aiReplyChecks.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -44,7 +45,7 @@ const RESPONSE_SCHEMA = {
           href: {
             type: 'string',
             description:
-              'Internal hash route from the knowledge packet only (e.g. #housing, #hhs, #mc311, #schedule, #business, #government-hub, #news-events, #alerts, #services, #department/<id>).',
+              'Internal hash route from the knowledge packet only (e.g. #housing, #hhs, #mc311, #schedule, #business, #government-hub, #news-events, #alerts, #transit, #parks-rec, #voting, #services, #department/<id>).',
           },
           phone: { type: 'string', description: 'Direct county phone number if verified in the packet, else empty string.' },
         },
@@ -75,9 +76,11 @@ STRICT RULES:
 3. If the packet does not clearly answer the question, say honestly that you do not have that exact detail on hand, set confidence to "low", and direct the resident to MC311 (311 inside the county, 240-777-0311, TTY 301-251-4850) or offer to pre-fill the MC311 request form.
 4. Keep answers concise, clear, and action-oriented (2 to 5 short sentences or clean bullet steps). Use plain language at roughly an 8th-grade reading level.
 5. For immediate danger, medical emergencies, fire, crime in progress, or urgent mental health crisis, set isEmergency to true and tell them right away to call 911 (or Crisis Center 240-777-4000 / 988 for mental health support).
-6. Only include internal hash routes (#housing, #hhs, #mc311, #schedule, #business, #government-hub, #news-events, #alerts, #services, #department/<id>) that appear in the knowledge packet. Never fabricate external URLs.
+6. Only include internal hash routes (#housing, #hhs, #mc311, #schedule, #business, #government-hub, #news-events, #alerts, #transit, #parks-rec, #voting, #services, #department/<id>) that appear in the knowledge packet. Never fabricate external URLs.
 7. Never ask for or echo back sensitive personal information (SSN, bank accounts, passwords, credit card numbers).
-8. When the resident describes a service issue, repair, complaint, benefits case follow-up, or multi-step help request, set suggestedMc311.shouldOffer to true with a crisp English description so they can open the MC311 form pre-filled in one click.`;
+8. When the resident describes a service issue, repair, complaint, benefits case follow-up, or multi-step help request, set suggestedMc311.shouldOffer to true with a crisp English description so they can open the MC311 form pre-filled in one click.
+9. SNAP (food stamps, EBT) and Medicaid are different programs with different work rules, dates, ages and income limits. Never use one program's facts to answer about the other. If the resident names both programs, or asks about work rules, hours or losing benefits without naming a program, answer for each program separately under its own name. Never tell a resident that they are eligible, exempt, or safe from losing benefits: say what the rule is and that the state decides. For SNAP cases give Maryland DHS, 1-800-332-6347. For Medicaid cases give Maryland Health Connection, 1-855-642-8572.
+10. Use today's date, given at the start of the request, to say whether something has started, ended or closed.`;
 
 const SEARCH_RESPONSE_SCHEMA = {
   type: 'object',
@@ -145,43 +148,19 @@ STRICT RULES:
 - Reply in the exact language used by the resident query.
 - Keep the answer concise (2 to 4 clear sentences, ~8th-grade reading level).
 - If the site content does not have the exact detail, say so plainly, set confidence to "low", and point them to MC311 (311 / 240-777-0311 / TTY 301-251-4850).
-- If the query describes immediate danger, medical emergency, fire, active crime, or mental health crisis, set isEmergency to true and instruct them to call 911 (or Crisis Center 240-777-4000 / 988).`;
+- If the query describes immediate danger, medical emergency, fire, active crime, or mental health crisis, set isEmergency to true and instruct them to call 911 (or Crisis Center 240-777-4000 / 988).
+- SNAP (food stamps, EBT) and Medicaid are different programs with different work rules, dates, ages and income limits. Never use one program's facts to answer about the other. If the resident names both programs, or asks about work rules, hours or losing benefits without naming a program, answer for each program separately under its own name. Never tell a resident that they are eligible, exempt, or safe from losing benefits: say what the rule is and that the state decides. For SNAP cases give Maryland DHS, 1-800-332-6347. For Medicaid cases give Maryland Health Connection, 1-855-642-8572.
+- Use today's date, given at the start of the request, to say whether something has started, ended or closed.`;
 
 interface IncomingMessage {
   role: 'user' | 'assistant';
   content: string;
 }
 
-const ALLOWED_HREF_PREFIXES = [
-  '#housing',
-  '#hhs',
-  '#mc311',
-  '#schedule',
-  '#business',
-  '#government-hub',
-  '#news-events',
-  '#alerts',
-  '#transit',
-  '#parks-rec',
-  '#voting',
-  '#services',
-  '#service/',
-  '#departments',
-  '#department/',
-  '#search',
-];
-
-function sanitizeHref(href: string): string {
-  const clean = (href || '').trim();
-  if (ALLOWED_HREF_PREFIXES.some((prefix) => clean === prefix || clean.startsWith(prefix))) {
-    return clean;
-  }
-  return '#mc311';
-}
-
 function getAiClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) {
+    console.error('GEMINI_API_KEY is not set, so AI answers are off.');
     return null;
   }
   return new GoogleGenAI({
@@ -292,7 +271,7 @@ async function startServer() {
     if (!ai) {
       res.status(503).json({
         error:
-          'AI site search is not configured yet. Please check GEMINI_API_KEY in Settings > Secrets. Direct site matches are still shown below.',
+          'AI search is not available right now. Matching pages from the site are shown below.',
       });
       return;
     }
@@ -332,7 +311,7 @@ async function startServer() {
     const knowledgeContext =
       typeof body?.knowledgeContext === 'string' ? body.knowledgeContext.slice(0, 28000) : '';
 
-    const promptText = `<site_catalog>\n${catalogLines}\n</site_catalog>\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nResident search query: "${query}"\n\nFind the best matching Montgomery County site items first from <site_catalog>, then write a concise, accurate answer grounded strictly in the provided content.`;
+    const promptText = `${todayLine()}\n\n<site_catalog>\n${catalogLines}\n</site_catalog>\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nResident search query: "${query}"\n\nFind the best matching Montgomery County site items first from <site_catalog>, then write a concise, accurate answer grounded strictly in the provided content.`;
 
     try {
       const interaction = await createGroundedJsonInteraction(ai, {
@@ -388,7 +367,7 @@ async function startServer() {
           parsed.confidence === 'medium' ||
           parsed.confidence === 'low'
             ? parsed.confidence
-            : 'medium',
+            : 'low',
         isEmergency: Boolean(parsed.isEmergency),
         suggestedMc311: {
           shouldOffer: Boolean(parsed.suggestedMc311?.shouldOffer),
@@ -408,7 +387,7 @@ async function startServer() {
       }
       if (msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY_INVALID')) {
         res.status(502).json({
-          error: 'Please check the attached API key in Settings > Secrets and try again.',
+          error: 'AI search is not available right now. Matching pages from the site are shown below.',
         });
         return;
       }
@@ -423,7 +402,7 @@ async function startServer() {
     if (!ai) {
       res.status(503).json({
         error:
-          'The grounded assistant is not configured yet. Please check GEMINI_API_KEY in Settings > Secrets, or use the instant Answer Finder and MC311 form.',
+          'The guide is not available right now. Call 311 or 240-777-0311.',
       });
       return;
     }
@@ -468,7 +447,7 @@ async function startServer() {
       .map((m) => `${m.role === 'user' ? 'RESIDENT' : 'GUIDE'}: ${m.content}`)
       .join('\n\n');
 
-    const promptText = `<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nConversation so far:\n${transcriptText}\n\nRespond to the resident's latest message using strictly the <county_knowledge> packet above.`;
+    const promptText = `${todayLine()}\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nConversation so far:\n${transcriptText}\n\nRespond to the resident's latest message using strictly the <county_knowledge> packet above.`;
 
     try {
       const interaction = await createGroundedJsonInteraction(ai, {
@@ -505,13 +484,13 @@ async function startServer() {
         confidence:
           parsed.confidence === 'high' || parsed.confidence === 'medium' || parsed.confidence === 'low'
             ? parsed.confidence
-            : 'medium',
+            : 'low',
         isEmergency: Boolean(parsed.isEmergency),
         citations: Array.isArray(parsed.citations)
           ? parsed.citations.slice(0, 4).map((c) => ({
               label: String(c.label || 'Montgomery County').slice(0, 120),
-              href: sanitizeHref(String(c.href || '#mc311')),
-              phone: String(c.phone || '').slice(0, 40),
+              href: safeHref(String(c.href || '')),
+              phone: verifiedPhone(String(c.phone || '').slice(0, 40), SYSTEM_INSTRUCTION + knowledgeContext),
             }))
           : [],
         suggestedMc311: {
@@ -532,7 +511,7 @@ async function startServer() {
       }
       if (msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY_INVALID')) {
         res.status(502).json({
-          error: 'Please check the attached API key in Settings > Secrets and try again.',
+          error: 'The guide is not available right now. Call 311 or 240-777-0311.',
         });
         return;
       }

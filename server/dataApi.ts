@@ -239,7 +239,16 @@ export function createDataRouter(options: { pool: pg.Pool | null; verifyToken: T
         `SELECT * FROM "${req.params.collection}" ${all ? '' : `WHERE ${spec.publicWhere}`} ORDER BY ${spec.orderBy} LIMIT $1`,
         [limit],
       );
-      res.json({ records: found.rows.map((row) => fromRow(spec, row)) });
+      // Ids only, so the site can hide its built-in copy of an archived item.
+      // Drafts stay private, and staff get the archived rows themselves.
+      const archived =
+        !all && spec.fields.status
+          ? await db.query(`SELECT "id" FROM "${req.params.collection}" WHERE "status" = 'archived' ORDER BY "id"`)
+          : null;
+      res.json({
+        records: found.rows.map((row) => fromRow(spec, row)),
+        ...(archived ? { archivedIds: archived.rows.map((row) => row.id) } : {}),
+      });
     } catch (err) {
       next(err);
     }

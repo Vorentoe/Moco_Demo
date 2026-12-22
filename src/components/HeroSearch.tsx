@@ -12,7 +12,9 @@ import {
   X,
 } from 'lucide-react';
 import { COUNTY_IMAGES } from '../data/countyData';
-import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
+import { OfficialSourceLink } from './OfficialSourceLink';
+import type { SiteAnswer } from '../utils/answerFinder';
+import { findQuickAnswers, isBenefitAnswer } from '../utils/quickAnswers';
 import {
   buildUnifiedSearchIndex,
   scoreSearchDocument,
@@ -162,12 +164,12 @@ export function HeroSearch({
     return combined.slice(0, 8).map(({ doc, aiMatched }) => ({ doc, aiMatched }));
   }, [query, submittedQuery, aiResult, directMatches, docById]);
 
-  const quickAnswer = useMemo<SiteAnswer | null>(() => {
+  const quickAnswers = useMemo(() => {
     const q = query.trim();
-    if (q.length < 4) return null;
-    const matches = findSiteAnswers(q, 1);
-    return matches.length > 0 && matches[0].score >= 8 ? matches[0] : null;
+    return q.length < 4 ? [] : findQuickAnswers(q, 8);
   }, [query]);
+  const benefitAnswers = quickAnswers.filter(isBenefitAnswer);
+  const otherAnswers = quickAnswers.filter((a) => !isBenefitAnswer(a));
 
   const openDocument = (doc: UnifiedSearchDocument) => {
     setOpen(false);
@@ -192,6 +194,23 @@ export function HeroSearch({
       onNavigate(ans.target.hash);
     }
   };
+
+  const renderQuickAnswer = (ans: SiteAnswer) => (
+    <div key={ans.id} className="p-4 surface-subtle border-b border-hairline space-y-1.5">
+      <p className="text-xs font-medium text-muted-ink">Quick site match · {ans.sourceLabel}</p>
+      <h2 className="text-sm font-semibold text-primary-ink">{ans.question}</h2>
+      <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
+      <OfficialSourceLink href={ans.officialLink?.url} label={ans.officialLink?.label ?? ''} />
+      <button
+        type="button"
+        onClick={() => openAnswerTarget(ans)}
+        className="inline-flex items-center gap-1.5 min-h-[44px] text-left text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer"
+      >
+        <span>{ans.actionLabel}</span>
+        <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+      </button>
+    </div>
+  );
 
   const executeAiSearch = async (rawQuery: string) => {
     const clean = rawQuery.trim();
@@ -446,6 +465,9 @@ export function HeroSearch({
                     </button>
                   </div>
 
+                  {/* Checked benefit answers stay above any AI answer */}
+                  {benefitAnswers.map(renderQuickAnswer)}
+
                   {/* AI Search Loading State */}
                   {isCurrentAiMatch && aiLoading && (
                     <div className="p-4 border-b border-hairline surface-subtle flex items-center gap-2.5 text-sm text-secondary-ink">
@@ -545,28 +567,9 @@ export function HeroSearch({
                     </div>
                   )}
 
-                  {/* Instant Site Fact Card (while typing before AI runs, or if AI errored) */}
-                  {(!isCurrentAiMatch || (!aiResult && !aiLoading)) && quickAnswer && (
-                    <div className="p-4 surface-subtle border-b border-hairline space-y-1.5">
-                      <p className="text-xs font-medium text-muted-ink">
-                        Quick site match · {quickAnswer.sourceLabel}
-                      </p>
-                      <p className="text-sm font-semibold text-primary-ink">
-                        {quickAnswer.question}
-                      </p>
-                      <p className="text-sm text-secondary-ink leading-relaxed">
-                        {quickAnswer.answer}
-                      </p>
-                      <button
-                        type="button"
-                        onClick={() => openAnswerTarget(quickAnswer)}
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 pt-0.5 cursor-pointer"
-                      >
-                        <span>{quickAnswer.actionLabel}</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
+                  {/* Other site answers (while typing before AI runs, or if AI errored) */}
+                  {(!isCurrentAiMatch || (!aiResult && !aiLoading)) &&
+                    otherAnswers.map(renderQuickAnswer)}
 
                   {/* Direct Matching Site Content List */}
                   <div className="max-h-[46vh] overflow-y-auto">

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { CountyService, MC311Request } from '../types/county';
 import type { CMSPageHeroOverride } from '../types/cms';
+import { OfficialSourceLink } from './OfficialSourceLink';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
@@ -896,6 +897,14 @@ export function MC311Page({
                             <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
                               {ans.answer}
                             </p>
+                            {ans.officialLink && (
+                              <div>
+                                <OfficialSourceLink
+                                  href={ans.officialLink.url}
+                                  label={ans.officialLink.label}
+                                />
+                              </div>
+                            )}
                             <button
                               type="button"
                               onClick={() => handleOpenSuggestedAnswer(ans)}

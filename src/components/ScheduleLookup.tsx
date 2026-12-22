@@ -1,6 +1,10 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { ExternalLink, MapPin, Truck, Users } from 'lucide-react';
-import { COLLECTION_DAY_LOOKUP_URL } from '../data/officialLinks';
+import { ExternalLink, MapPin, Phone, Truck, Users } from 'lucide-react';
+import {
+  BULK_PICKUP_REQUEST_URL,
+  COLLECTION_DAY_LOOKUP_URL,
+  MISSED_PICKUP_PHONE,
+} from '../data/officialLinks';
 import type { TranslationPack } from '../data/translations';
 import type { CollectionLookupResult, LanguageCode, Weekday } from '../types/county';
 import { nextPickup } from '../utils/collectionSlide';
@@ -8,14 +12,13 @@ import { nextPickup } from '../utils/collectionSlide';
 interface ScheduleLookupProps {
   t: TranslationPack;
   language: LanguageCode;
-  onOpenMC311: (topic?: string) => void;
 }
 
 type LookupState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | CollectionLookupResult;
 
 const INPUT_ID = 'collection-address';
 
-export function ScheduleLookup({ t, language, onOpenMC311 }: ScheduleLookupProps) {
+export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
   const [address, setAddress] = useState('');
   const [lookup, setLookup] = useState<LookupState>({ status: 'idle' });
   const latestRequest = useRef(0);
@@ -93,7 +96,7 @@ export function ScheduleLookup({ t, language, onOpenMC311 }: ScheduleLookupProps
     >
       <span>{t.scheduleOfficialBtn}</span>
       <ExternalLink className="w-4 h-4" aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">{t.alertsNewTab}</span>
     </a>
   );
 
@@ -170,7 +173,7 @@ export function ScheduleLookup({ t, language, onOpenMC311 }: ScheduleLookupProps
                   >
                     <span>{t.scheduleTownLink.replace('{town}', lookup.town)}</span>
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
+                    <span className="sr-only">{t.alertsNewTab}</span>
                   </a>
                 </div>
               )}
@@ -225,22 +228,32 @@ export function ScheduleLookup({ t, language, onOpenMC311 }: ScheduleLookupProps
                   </li>
                 ))}
               </ul>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenMC311('Missed Trash or Recycling Pickup')}
-                  className="btn-civic-secondary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
-                >
-                  {t.scheduleReportMissed}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => onOpenMC311('Bulk Trash or Scrap Metal Pickup')}
-                  className="btn-civic-secondary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
-                >
-                  {t.scheduleBulk}
-                </button>
+              <div className="mt-6 pt-5 border-t border-hairline">
+                <h4 className="text-base font-semibold text-primary-ink">{t.scheduleReportMissed}</h4>
+                <div className="mt-2 flex flex-wrap gap-3">
+                  {['311', MISSED_PICKUP_PHONE].map((phone) => (
+                    <a
+                      key={phone}
+                      href={`tel:${phone.replace(/-/g, '')}`}
+                      className="btn-civic-secondary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 tabular-nums"
+                    >
+                      <Phone className="w-4 h-4" aria-hidden="true" />
+                      <span>{phone}</span>
+                    </a>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm text-secondary-ink leading-relaxed">{t.scheduleMissedNote}</p>
               </div>
+              <a
+                href={BULK_PICKUP_REQUEST_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-civic-secondary mt-5 min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <span>{t.scheduleBulk}</span>
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                <span className="sr-only">{t.alertsNewTab}</span>
+              </a>
             </div>
           </div>
         </div>

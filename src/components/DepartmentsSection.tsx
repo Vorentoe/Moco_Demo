@@ -72,7 +72,7 @@ export function DepartmentsSection({
               {t.departmentsHeading}
             </h2>
             <p className="mt-2 text-sm sm:text-base text-secondary-ink leading-relaxed">
-              {t.departmentsSubheading} Select any office for divisions, locations, and FAQs.
+              {t.departmentsSubheading} {t.departmentsSelectHint}
             </p>
           </div>
           <div className="relative w-full md:w-80">

@@ -141,7 +141,7 @@ export function buildAllEditablePages(departments: CMSDepartment[]): EditablePor
 export const QUICK_PORTAL_TARGETS: { label: string; value: string }[] = [
   { label: 'MC311 Service Center', value: '#mc311' },
   { label: 'MC311: Pothole / Road Repair', value: 'mc311:Pothole or Sidewalk Repair' },
-  { label: 'MC311: Missed Trash / Recycling', value: 'mc311:Missed Trash or Recycling Pickup' },
+  { label: 'Trash & Recycling: Pickup Day, Missed or Bulk Pickup', value: '#schedule' },
   { label: 'MC311: Tenant Rights / Code', value: 'mc311:Tenant Rights or Code Inspection' },
   { label: 'Services Directory', value: '#services' },
   { label: 'Transit, Ride On & Roads', value: '#transit' },

@@ -168,7 +168,7 @@ export const DEFAULT_HUB_MEDIA_CONFIGS: DefaultHubMediaConfig[] = [
     departmentId: 'oemhs',
     imageKey: 'heroCivic',
     imageAlt: COUNTY_MEDIA_MAP.heroCivic.defaultAlt,
-    caption: 'Official operating status for facilities, Ride On transit, courts, and trash pickup.',
+    caption: 'Planned schedules for county offices, Ride On, libraries, and trash pickup.',
   },
   {
     id: 'government-hub',

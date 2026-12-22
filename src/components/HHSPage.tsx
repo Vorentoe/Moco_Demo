@@ -9,6 +9,7 @@ import {
   RotateCcw,
   Search,
 } from 'lucide-react';
+import { OfficialSourceLink } from './OfficialSourceLink';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { findPrograms } from '../data/benefitLimits';
@@ -400,6 +401,10 @@ export function HHSPage({
                       <p className="text-xs font-medium text-muted-ink">{ans.sourceLabel}</p>
                       <p className="text-sm font-semibold text-primary-ink">{ans.question}</p>
                       <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
+                      <OfficialSourceLink
+                        href={ans.officialLink?.url}
+                        label={ans.officialLink?.label ?? ''}
+                      />
                     </div>
                   ))
                 )}

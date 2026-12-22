@@ -58,7 +58,8 @@ export function useWeatherAlerts(): WeatherAlertsState {
 export function formatAlertTime(iso: string, language = 'en'): string {
   const day = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d);
   const date = new Date(iso);
-  return new Intl.DateTimeFormat(language, {
+  // US Spanish writes 7:00 p. m., like the rest of the site; plain "es" gives 19:00.
+  return new Intl.DateTimeFormat(language === 'es' ? 'es-US' : language, {
     ...(day(date) === day(new Date()) ? {} : { weekday: 'long' }),
     hour: 'numeric',
     minute: '2-digit',

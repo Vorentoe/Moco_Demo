@@ -1,15 +1,27 @@
 import { ExternalLink } from 'lucide-react';
 import { WEATHER_ALERTS_URL } from '../data/officialLinks';
+import { alertTerm, type TranslationPack } from '../data/translations';
 import { formatAlertTime, type WeatherAlertsState } from '../services/useWeatherAlerts';
+import type { LanguageCode } from '../types/county';
 
-export function WeatherAlertsSection({ weather }: { weather: WeatherAlertsState }) {
+interface WeatherAlertsSectionProps {
+  t: TranslationPack;
+  language: LanguageCode;
+  weather: WeatherAlertsState;
+}
+
+export function WeatherAlertsSection({ t, language, weather }: WeatherAlertsSectionProps) {
   const { status, checkedAt, alerts } = weather;
 
   return (
     <section className="space-y-5" aria-labelledby="weather-alerts-heading">
       <h2 id="weather-alerts-heading" className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-        Weather alerts
+        {t.alertsWeatherHeading}
       </h2>
+
+      {language !== 'en' && alerts.length > 0 && (
+        <p className="text-base text-secondary-ink leading-relaxed max-w-[70ch]">{t.alertsWeatherEnglishNote}</p>
+      )}
 
       {alerts.map((alert) => (
         <article
@@ -18,20 +30,22 @@ export function WeatherAlertsSection({ weather }: { weather: WeatherAlertsState 
           style={{ backgroundColor: alert.urgent ? 'var(--accent-alert-bg)' : 'var(--accent-gold-bg)' }}
         >
           <div>
-            <h3 className="text-xl font-semibold text-primary-ink">{alert.event}</h3>
+            <h3 className="text-xl font-semibold text-primary-ink" lang="en">
+              {alert.event}
+            </h3>
             <p className="mt-1 text-base text-primary-ink">
-              {alert.area}
+              {alertTerm(t, alert.area)}
               {' · '}
-              {alert.startsAt
-                ? `From ${formatAlertTime(alert.startsAt)} until ${formatAlertTime(alert.endsAt)}`
-                : `Until ${formatAlertTime(alert.endsAt)}`}
+              {(alert.startsAt ? t.alertsWeatherFromUntil : t.alertsWeatherUntil)
+                .replace('{start}', alert.startsAt ? formatAlertTime(alert.startsAt, language) : '')
+                .replace('{end}', formatAlertTime(alert.endsAt, language))}
             </p>
           </div>
           {alert.whatToDo.length > 0 && (
             <div className="space-y-2">
-              <h4 className="text-base font-semibold text-primary-ink">What to do</h4>
+              <h4 className="text-base font-semibold text-primary-ink">{t.alertsWeatherWhatToDo}</h4>
               {alert.whatToDo.map((p) => (
-                <p key={p} className="text-base text-primary-ink leading-relaxed max-w-[70ch]">
+                <p key={p} lang="en" className="text-base text-primary-ink leading-relaxed max-w-[70ch]">
                   {p}
                 </p>
               ))}
@@ -40,9 +54,9 @@ export function WeatherAlertsSection({ weather }: { weather: WeatherAlertsState 
           {alert.details.length > 0 && (
             <details open={alert.whatToDo.length === 0}>
               <summary className="min-h-[44px] py-2.5 text-base font-semibold text-primary-ink cursor-pointer">
-                Full alert details
+                {t.alertsWeatherFullDetails}
               </summary>
-              <div className="space-y-2">
+              <div className="space-y-2" lang="en">
                 {alert.details.map((p) => (
                   <p key={p} className="text-base text-primary-ink leading-relaxed max-w-[70ch]">
                     {p}
@@ -55,15 +69,13 @@ export function WeatherAlertsSection({ weather }: { weather: WeatherAlertsState 
       ))}
 
       <div aria-live="polite" className="text-base text-secondary-ink leading-relaxed">
-        {status === 'loading' && <p>Checking for weather alerts…</p>}
+        {status === 'loading' && <p>{t.alertsWeatherLoading}</p>}
         {status === 'error' && (
-          <p className="text-primary-ink">
-            We can’t load current weather alerts right now. Check the National Weather Service. In an emergency, call 911.
-          </p>
+          <p className="text-primary-ink">{t.alertsWeatherError}</p>
         )}
-        {status === 'ok' && alerts.length === 0 && <p>No active weather alerts for Montgomery County.</p>}
+        {status === 'ok' && alerts.length === 0 && <p>{t.alertsWeatherNone}</p>}
         {status === 'ok' && checkedAt && (
-          <p>From the National Weather Service. Last checked at {formatAlertTime(checkedAt)}.</p>
+          <p>{t.alertsWeatherChecked.replace('{time}', formatAlertTime(checkedAt, language))}</p>
         )}
       </div>
       <a
@@ -72,9 +84,9 @@ export function WeatherAlertsSection({ weather }: { weather: WeatherAlertsState 
         rel="noopener noreferrer"
         className="min-h-[44px] text-sm font-semibold accent-text underline underline-offset-4 inline-flex items-center gap-2"
       >
-        <span>See National Weather Service alerts and forecast</span>
+        <span>{t.alertsWeatherLink}</span>
         <ExternalLink className="w-4 h-4" aria-hidden="true" />
-        <span className="sr-only">(opens in a new tab)</span>
+        <span className="sr-only">{t.alertsNewTab}</span>
       </a>
     </section>
   );

@@ -131,7 +131,7 @@ export function TopNav({
               onClick={onToggleMobileMenu}
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-sheet"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-label={mobileMenuOpen ? t.menuClose : t.menuOpen}
               className={`md:hidden min-w-[44px] min-h-[44px] rounded-lg inline-flex items-center justify-center border transition-colors cursor-pointer ${
                 mobileMenuOpen
                   ? 'btn-civic-primary border-transparent'

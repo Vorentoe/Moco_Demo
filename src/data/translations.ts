@@ -31,6 +31,14 @@ export interface TranslationPack {
   hubHousingMeta: string;
   hubBusinessTitle: string;
   hubBusinessMeta: string;
+  hubTransitTitle: string;
+  hubTransitMeta: string;
+  hubParksTitle: string;
+  hubParksMeta: string;
+  hubAlertsTitle: string;
+  hubAlertsMeta: string;
+  hubVotingTitle: string;
+  hubVotingMeta: string;
   hubGovTitle: string;
   hubGovMeta: string;
   ribbonMc311Title: string;
@@ -139,6 +147,27 @@ export interface TranslationPack {
   mobileServices: string;
   mobileSchedule: string;
   mobileMenu: string;
+  menuSubtitle: string;
+  menuOpen: string;
+  menuClose: string;
+  menuSearchLabel: string;
+  menuSearchPlaceholder: string;
+  menuSearchGo: string;
+  menuRequestMc311: string;
+  menuCall311: string;
+  menuExplore: string;
+  menuSections: string;
+  textSizeDefault: string;
+  textSizeLarge: string;
+  textSizeXlarge: string;
+  menuHhsMeta: string;
+  menuHousingMeta: string;
+  menuTransitMeta: string;
+  menuParksMeta: string;
+  menuBusinessMeta: string;
+  menuAlertsMeta: string;
+  menuVotingMeta: string;
+  menuGovMeta: string;
 }
 
 export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
@@ -174,6 +203,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubHousingMeta: '5.2% cap calculator · Eviction help',
     hubBusinessTitle: 'Businesses, Jobs & Bids',
     hubBusinessMeta: 'MOVE grants · Procurement · Careers',
+    hubTransitTitle: 'Transit, Ride On & Roads',
+    hubTransitMeta: 'Free buses · Parking · Potholes',
+    hubParksTitle: 'Libraries, Parks & Rec',
+    hubParksMeta: '21 branches · Pools · Permits',
+    hubAlertsTitle: 'County Status & Alerts',
+    hubAlertsMeta: 'Operating status · Alert Montgomery',
+    hubVotingTitle: 'Elections & Voting',
+    hubVotingMeta: 'Register · Mail-in · Drop boxes',
     hubGovTitle: 'Government & Council',
     hubGovMeta: 'Find Councilmember · Open Budget · OIG',
     ribbonMc311Title: 'MC311 Support',
@@ -287,6 +324,27 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     mobileHome: 'Home',
     mobileServices: 'Services',
     mobileSchedule: 'Schedule',
+    menuSubtitle: 'Resident Portal Navigation',
+    menuOpen: 'Open navigation menu',
+    menuClose: 'Close navigation menu',
+    menuSearchLabel: 'Search Montgomery County services, departments, and documents',
+    menuSearchPlaceholder: 'Search services, permits, forms...',
+    menuSearchGo: 'Go',
+    menuRequestMc311: 'Request via MC311',
+    menuCall311: 'Call 311',
+    menuExplore: 'Explore Portal',
+    menuSections: 'Portal sections',
+    textSizeDefault: 'Default text size',
+    textSizeLarge: 'Large text size',
+    textSizeXlarge: 'Extra large text size',
+    menuHhsMeta: 'Food, Medicaid, bills',
+    menuHousingMeta: 'Rent cap, repairs, aid',
+    menuTransitMeta: 'Ride On, parking, potholes',
+    menuParksMeta: '21 branches, pools, rec',
+    menuBusinessMeta: 'Licenses, bids, careers',
+    menuAlertsMeta: 'Operating status, weather',
+    menuVotingMeta: 'Register, ballots, boxes',
+    menuGovMeta: 'Council, budget, open data',
     mobileMenu: 'More',
   },
   es: {
@@ -321,6 +379,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubHousingMeta: 'Límite 5.2% · Ayuda contra desalojo',
     hubBusinessTitle: 'Negocios, Empleos y Licitaciones',
     hubBusinessMeta: 'Subvenciones MOVE · Compras · Carreras',
+    hubTransitTitle: 'Transporte, Ride On y Calles',
+    hubTransitMeta: 'Autobuses gratis · Estacionamiento · Baches',
+    hubParksTitle: 'Bibliotecas, Parques y Recreación',
+    hubParksMeta: '21 sucursales · Piscinas · Permisos',
+    hubAlertsTitle: 'Estado del Condado y Alertas',
+    hubAlertsMeta: 'Estado de operaciones · Alert Montgomery',
+    hubVotingTitle: 'Elecciones y Votación',
+    hubVotingMeta: 'Inscripción · Voto por correo · Buzones electorales',
     hubGovTitle: 'Gobierno y Concejo',
     hubGovMeta: 'Mi Concejal · Presupuesto · OIG',
     ribbonMc311Title: 'Centro MC311',
@@ -434,6 +500,27 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     mobileHome: 'Inicio',
     mobileServices: 'Servicios',
     mobileSchedule: 'Horario',
+    menuSubtitle: 'Navegación del portal para residentes',
+    menuOpen: 'Abrir el menú de navegación',
+    menuClose: 'Cerrar el menú de navegación',
+    menuSearchLabel: 'Buscar servicios, departamentos y documentos del Condado de Montgomery',
+    menuSearchPlaceholder: 'Buscar servicios, permisos...',
+    menuSearchGo: 'Ir',
+    menuRequestMc311: 'Solicitar por MC311',
+    menuCall311: 'Llamar al 311',
+    menuExplore: 'Explorar el portal',
+    menuSections: 'Secciones del portal',
+    textSizeDefault: 'Tamaño de texto predeterminado',
+    textSizeLarge: 'Texto grande',
+    textSizeXlarge: 'Texto extragrande',
+    menuHhsMeta: 'Alimentos, Medicaid, facturas',
+    menuHousingMeta: 'Límite de alquiler, reparaciones, ayuda',
+    menuTransitMeta: 'Ride On, estacionamiento, baches',
+    menuParksMeta: '21 sucursales, piscinas, recreación',
+    menuBusinessMeta: 'Licencias, licitaciones, empleos',
+    menuAlertsMeta: 'Estado de operaciones, clima',
+    menuVotingMeta: 'Inscripción, boletas, buzones',
+    menuGovMeta: 'Concejo, presupuesto, datos abiertos',
     mobileMenu: 'Más',
   },
   fr: {
@@ -468,6 +555,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubHousingMeta: 'Plafond 5,2 % · Aide expulsion',
     hubBusinessTitle: 'Entreprises, Emplois et Appels d’offres',
     hubBusinessMeta: 'Subventions MOVE · Marchés · Carrières',
+    hubTransitTitle: 'Transports, Ride On et Routes',
+    hubTransitMeta: 'Bus gratuits · Stationnement · Nids-de-poule',
+    hubParksTitle: 'Bibliothèques, Parcs et Loisirs',
+    hubParksMeta: '21 succursales · Piscines · Permis',
+    hubAlertsTitle: 'État des Services et Alertes',
+    hubAlertsMeta: 'Services ouverts ou fermés · Alert Montgomery',
+    hubVotingTitle: 'Élections et Vote',
+    hubVotingMeta: 'Inscription · Vote par correspondance · Boîtes de dépôt',
     hubGovTitle: 'Gouvernement et Conseil',
     hubGovMeta: 'Élus · Budget ouvert · OIG',
     ribbonMc311Title: 'Support MC311',
@@ -581,6 +676,27 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     mobileHome: 'Accueil',
     mobileServices: 'Services',
     mobileSchedule: 'Collecte',
+    menuSubtitle: 'Navigation du portail des résidents',
+    menuOpen: 'Ouvrir le menu de navigation',
+    menuClose: 'Fermer le menu de navigation',
+    menuSearchLabel: 'Rechercher des services, départements et documents du comté de Montgomery',
+    menuSearchPlaceholder: 'Services, permis, formulaires...',
+    menuSearchGo: 'OK',
+    menuRequestMc311: 'Demande via MC311',
+    menuCall311: 'Appeler le 311',
+    menuExplore: 'Explorer le portail',
+    menuSections: 'Sections du portail',
+    textSizeDefault: 'Taille de texte par défaut',
+    textSizeLarge: 'Grande taille de texte',
+    textSizeXlarge: 'Très grande taille de texte',
+    menuHhsMeta: 'Alimentation, Medicaid, factures',
+    menuHousingMeta: 'Plafond des loyers, réparations, aides',
+    menuTransitMeta: 'Ride On, stationnement, nids-de-poule',
+    menuParksMeta: '21 succursales, piscines, loisirs',
+    menuBusinessMeta: 'Licences, appels d’offres, emplois',
+    menuAlertsMeta: 'Services ouverts ou fermés, météo',
+    menuVotingMeta: 'Inscription, bulletins, boîtes de dépôt',
+    menuGovMeta: 'Conseil, budget, données ouvertes',
     mobileMenu: 'Plus',
   },
   zh: {
@@ -615,6 +731,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubHousingMeta: '5.2% 涨幅计算器 · 防驱逐协助',
     hubBusinessTitle: '商业、就业与招标',
     hubBusinessMeta: 'MOVE 补助 · 政府采购 · 县府招聘',
+    hubTransitTitle: '公交、Ride On 与道路',
+    hubTransitMeta: '免费公交 · 停车 · 路面坑洞',
+    hubParksTitle: '图书馆、公园与康乐',
+    hubParksMeta: '21 家分馆 · 游泳池 · 许可',
+    hubAlertsTitle: '县政府运营状态与警报',
+    hubAlertsMeta: '运营状态 · Alert Montgomery',
+    hubVotingTitle: '选举与投票',
+    hubVotingMeta: '选民登记 · 邮寄投票 · 投票箱',
     hubGovTitle: '县政府与县议会',
     hubGovMeta: '查找议员 · 公开预算 · 监察长',
     ribbonMc311Title: 'MC311 客服',
@@ -723,6 +847,27 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     mobileHome: '首页',
     mobileServices: '服务',
     mobileSchedule: '回收日',
+    menuSubtitle: '居民门户导航',
+    menuOpen: '打开导航菜单',
+    menuClose: '关闭导航菜单',
+    menuSearchLabel: '搜索蒙哥马利县的服务、部门和文件',
+    menuSearchPlaceholder: '搜索服务、许可、表格...',
+    menuSearchGo: '搜索',
+    menuRequestMc311: '通过 MC311 提交请求',
+    menuCall311: '拨打 311',
+    menuExplore: '浏览门户',
+    menuSections: '门户栏目',
+    textSizeDefault: '默认字号',
+    textSizeLarge: '大字号',
+    textSizeXlarge: '特大字号',
+    menuHhsMeta: '食品、医疗补助、账单',
+    menuHousingMeta: '租金上限、维修、补助',
+    menuTransitMeta: 'Ride On、停车、路面坑洞',
+    menuParksMeta: '21 家分馆、游泳池、康乐',
+    menuBusinessMeta: '执照、招标、招聘',
+    menuAlertsMeta: '运营状态、天气',
+    menuVotingMeta: '选民登记、选票、投票箱',
+    menuGovMeta: '县议会、预算、开放数据',
     mobileMenu: '更多',
   },
 };

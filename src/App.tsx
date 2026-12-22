@@ -1872,13 +1872,13 @@ export default function App() {
                             onClick: handleOpenHousing,
                           },
                           {
-                            label: 'Transit, Ride On & Roads',
-                            meta: 'Free buses · Parking · Potholes',
+                            label: t.hubTransitTitle,
+                            meta: t.hubTransitMeta,
                             onClick: handleOpenTransit,
                           },
                           {
-                            label: 'Libraries, Parks & Rec',
-                            meta: '21 branches · Pools · Permits',
+                            label: t.hubParksTitle,
+                            meta: t.hubParksMeta,
                             onClick: handleOpenParksRec,
                           },
                           {
@@ -1887,13 +1887,13 @@ export default function App() {
                             onClick: handleOpenBusiness,
                           },
                           {
-                            label: 'County Status & Alerts',
-                            meta: 'Operating status · Alert Montgomery',
+                            label: t.hubAlertsTitle,
+                            meta: t.hubAlertsMeta,
                             onClick: handleOpenAlerts,
                           },
                           {
-                            label: 'Elections & Voting',
-                            meta: 'Register · Mail-in · Drop boxes',
+                            label: t.hubVotingTitle,
+                            meta: t.hubVotingMeta,
                             onClick: handleOpenVoting,
                           },
                           {

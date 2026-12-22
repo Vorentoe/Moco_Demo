@@ -125,3 +125,11 @@ export const OFFICIAL_EVENT_LINKS: Record<string, string> = {
   'evt-workshop-silver-spring':
     'https://www.montgomerycountymd.gov/public-budget-lab-montgomery-county-md',
 };
+
+/** Full official list of locations and hours, keyed by department id. */
+export const OFFICIAL_LOCATION_LINKS: Record<string, { label: string; url: string }> = {
+  mcpl: {
+    label: 'See hours for every library branch',
+    url: 'https://www.montgomerycountymd.gov/montgomery-county-public-libraries/library-locations',
+  },
+};

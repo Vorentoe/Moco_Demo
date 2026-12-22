@@ -18,10 +18,6 @@ type LookupState = { status: 'idle' } | { status: 'loading' } | { status: 'error
 
 const INPUT_ID = 'collection-address';
 
-// English only until it has a translation key. Source: see MISSED_PICKUP_PHONE.
-const MISSED_PICKUP_NOTE =
-  'Call Monday to Friday, 7 AM to 7 PM, no later than two business days after your collection day. Leave your items at the curb.';
-
 export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
   const [address, setAddress] = useState('');
   const [lookup, setLookup] = useState<LookupState>({ status: 'idle' });
@@ -100,7 +96,7 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
     >
       <span>{t.scheduleOfficialBtn}</span>
       <ExternalLink className="w-4 h-4" aria-hidden="true" />
-      <span className="sr-only">(opens in a new tab)</span>
+      <span className="sr-only">{t.alertsNewTab}</span>
     </a>
   );
 
@@ -177,7 +173,7 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
                   >
                     <span>{t.scheduleTownLink.replace('{town}', lookup.town)}</span>
                     <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                    <span className="sr-only">(opens in a new tab)</span>
+                    <span className="sr-only">{t.alertsNewTab}</span>
                   </a>
                 </div>
               )}
@@ -246,9 +242,7 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
                     </a>
                   ))}
                 </div>
-                <p lang="en" className="mt-2 text-sm text-secondary-ink leading-relaxed">
-                  {MISSED_PICKUP_NOTE}
-                </p>
+                <p className="mt-2 text-sm text-secondary-ink leading-relaxed">{t.scheduleMissedNote}</p>
               </div>
               <a
                 href={BULK_PICKUP_REQUEST_URL}
@@ -258,7 +252,7 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
               >
                 <span>{t.scheduleBulk}</span>
                 <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                <span className="sr-only">(opens in a new tab)</span>
+                <span className="sr-only">{t.alertsNewTab}</span>
               </a>
             </div>
           </div>

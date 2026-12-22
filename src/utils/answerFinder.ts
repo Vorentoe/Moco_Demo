@@ -1,4 +1,5 @@
 import { COUNTY_EVENTS, COUNTY_SERVICES, NEWS_ITEMS } from '../data/countyData';
+import { isUpcomingEvent } from './upcomingEvents';
 import { ALL_DEPARTMENTS } from '../data/departmentDetails';
 import type { CountyService } from '../types/county';
 
@@ -300,7 +301,7 @@ function buildIndex(): IndexedEntry[] {
     });
   }
 
-  for (const evt of COUNTY_EVENTS) {
+  for (const evt of COUNTY_EVENTS.filter((e) => isUpcomingEvent(e))) {
     entries.push({
       id: `evt-${evt.id}`,
       title: evt.title,

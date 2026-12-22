@@ -6,6 +6,7 @@ import {
   COUNTY_SERVICES,
   NEWS_ITEMS,
 } from './data/countyData';
+import { isUpcomingEvent } from './utils/upcomingEvents';
 import { ALL_DEPARTMENTS } from './data/departmentDetails';
 import { TRANSLATIONS } from './data/translations';
 import type { AccessibilityPrefs, CountyService, MC311Request } from './types/county';
@@ -837,7 +838,9 @@ export default function App() {
 
   const visibleAlerts = cmsStore.alerts.filter((a) => previewDrafts || isPublished(a));
   const visibleNews = cmsStore.news.filter((n) => previewDrafts || isPublished(n));
-  const visibleEvents = cmsStore.events.filter((e) => previewDrafts || isPublished(e));
+  const visibleEvents = cmsStore.events.filter(
+    (e) => previewDrafts || (isPublished(e) && isUpcomingEvent(e)),
+  );
   const visibleServices = cmsStore.services.filter((s) => previewDrafts || isPublished(s));
   const visibleDocuments = cmsStore.documents.filter((d) => previewDrafts || isPublished(d));
   const visibleDepartments = cmsStore.departments;
@@ -1391,7 +1394,7 @@ export default function App() {
         services: cmsStore.services.filter((s) => isPublished(s)),
         departments: cmsStore.departments,
         news: cmsStore.news.filter((n) => isPublished(n)),
-        events: cmsStore.events.filter((e) => isPublished(e)),
+        events: cmsStore.events.filter((e) => isPublished(e) && isUpcomingEvent(e)),
         documents: cmsStore.documents.filter((d) => isPublished(d)),
         pageLayouts: cmsStore.pageLayouts.filter((l) => isPublished(l)),
       }),

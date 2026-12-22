@@ -1,4 +1,4 @@
-import { LIBRARY_HOLIDAYS_URL, RIDE_ON_HOLIDAYS_URL } from './countyHolidays';
+import { LIBRARY_HOLIDAYS_URL, RIDE_ON_HOLIDAYS_URL } from './countyHolidays.ts';
 
 export interface OfficialLink {
   label: string;
@@ -86,4 +86,42 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
     label: 'Reserve on ActiveMONTGOMERY',
     url: 'https://mdmontgomeryctyweb.myvscloud.com/webtrac/web/splash.html',
   },
+};
+
+export const COUNTY_CALENDAR_URL = 'https://www.montgomerycountymd.gov/calendar';
+
+/** County announcement behind each built-in news item, keyed by news id. */
+export const OFFICIAL_NEWS_LINKS: Record<string, string> = {
+  'news-ride-on-changes-jan-2027':
+    'https://www.montgomerycountymd.gov/news/ride-bus-service-changes-begin-sunday-jan-10',
+  'news-mcgee-library-closing':
+    'https://www.montgomerycountymd.gov/news/montgomery-county-public-libraries-temporarily-close-brigadier-general-charles-e-mcgee-library-renovations-beginning-friday-jan-8-1',
+  'news-council-hearings-jan-2027':
+    'https://www.montgomerycountymd.gov/news/montgomery-county-council-hold-public-hearings-jan-12-19-20-2027',
+  'news-care-access-navigation':
+    'https://www.montgomerycountymd.gov/news/montgomery-county-announces-10-year-care-access-navigation-partnership',
+  'news-winter-reading-2027':
+    'https://www.montgomerycountymd.gov/news/montgomery-county-public-libraries-launches-2027-winter-reading-marathon',
+};
+
+/** County page for each built-in event, keyed by event id. */
+export const OFFICIAL_EVENT_LINKS: Record<string, string> = {
+  'evt-tai-chi-white-oak':
+    'https://www.montgomerycountymd.gov/calendar?event=194808463',
+  'evt-summer-camps-fair':
+    'https://www.montgomerycountymd.gov/calendar?event=215644064',
+  'evt-benefits-appointments':
+    'https://www.montgomerycountymd.gov/calendar?event=179784794',
+  'evt-english-conversation':
+    'https://www.montgomerycountymd.gov/calendar?event=182867016',
+  'evt-mlk-celebration':
+    'https://www.montgomerycountymd.gov/office-human-rights/education-community-outreach/2027-dr-martin-luther-king-jr-holiday-observance-birthday-celebration',
+  'evt-workshop-east-county':
+    'https://www.montgomerycountymd.gov/public-budget-lab-montgomery-county-md',
+  'evt-friendship-heights-hearing':
+    'https://www.montgomerycountymd.gov/news/montgomery-county-council-hold-public-hearings-jan-12-19-20-2027',
+  'evt-workshop-gaithersburg':
+    'https://www.montgomerycountymd.gov/public-budget-lab-montgomery-county-md',
+  'evt-workshop-silver-spring':
+    'https://www.montgomerycountymd.gov/public-budget-lab-montgomery-county-md',
 };

@@ -3,6 +3,8 @@ import { ArrowUpRight, CalendarPlus, MapPin, X } from 'lucide-react';
 import type { CountyEvent, NewsItem } from '../types/county';
 import type { TranslationPack } from '../data/translations';
 import { AccessibleImage } from './AccessibleImage';
+import { OfficialSourceLink } from './OfficialSourceLink';
+import { COUNTY_CALENDAR_URL, OFFICIAL_EVENT_LINKS, OFFICIAL_NEWS_LINKS } from '../data/officialLinks';
 import { NewsShareBar } from './NewsShareBar';
 
 interface NewsAndEventsProps {
@@ -178,7 +180,7 @@ export function NewsAndEvents({
                 {t.eventsHeading}
               </h3>
               <p className="mt-1 text-sm text-secondary-ink">
-                Every public hearing lists accessibility accommodations upfront.
+                Details can change. Check the county page before you go.
               </p>
             </div>
             {onViewAll && (
@@ -202,7 +204,11 @@ export function NewsAndEvents({
             </p>
           )}
 
-          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="mt-4">
+            <OfficialSourceLink href={COUNTY_CALENDAR_URL} label="See the full county calendar" />
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
             {highlightedEvents.map((evt) => (
               <article
                 key={evt.id}
@@ -223,7 +229,7 @@ export function NewsAndEvents({
                   </p>
                   <p className="mt-1 text-xs text-secondary-ink">{evt.accessibility}</p>
                 </div>
-                <div className="pt-3 border-t border-hairline">
+                <div className="pt-3 border-t border-hairline flex flex-wrap items-center gap-x-5">
                   <button
                     type="button"
                     onClick={() => {
@@ -235,6 +241,11 @@ export function NewsAndEvents({
                     <CalendarPlus className="w-4 h-4" aria-hidden="true" />
                     <span>Add to calendar (.ics)</span>
                   </button>
+                  <OfficialSourceLink
+                    href={OFFICIAL_EVENT_LINKS[evt.id]}
+                    label="County page"
+                    context={evt.title}
+                  />
                 </div>
               </article>
             ))}
@@ -318,6 +329,10 @@ export function NewsAndEvents({
                 {selectedArticle.body.map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}
+                <OfficialSourceLink
+                  href={OFFICIAL_NEWS_LINKS[selectedArticle.id]}
+                  label="Read the county announcement"
+                />
               </div>
 
               {onOpenArticle && (

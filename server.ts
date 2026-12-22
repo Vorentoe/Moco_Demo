@@ -74,6 +74,74 @@ STRICT RULES:
 7. Never ask for or echo back sensitive personal information (SSN, bank accounts, passwords, credit card numbers).
 8. When the resident describes a service issue, repair, complaint, benefits case follow-up, or multi-step help request, set suggestedMc311.shouldOffer to true with a crisp English description so they can open the MC311 form pre-filled in one click.`;
 
+const SEARCH_RESPONSE_SCHEMA = {
+  type: 'object',
+  properties: {
+    answer: {
+      type: 'string',
+      description:
+        'Concise plain-language answer (2-4 short sentences) grounded strictly in the provided Montgomery County site content and catalog, written in the same language as the resident query.',
+    },
+    matchedIds: {
+      type: 'array',
+      description:
+        'Ordered list of up to 8 exact IDs from <site_catalog> that best answer or match the resident query, ranked from most relevant to least relevant. Only include IDs present in <site_catalog>.',
+      items: { type: 'string' },
+    },
+    followUpSuggestions: {
+      type: 'array',
+      description: 'Up to 3 short related search queries a resident might want to explore next.',
+      items: { type: 'string' },
+    },
+    confidence: {
+      type: 'string',
+      enum: ['high', 'medium', 'low'],
+      description: 'How completely the site content answers the resident search query.',
+    },
+    isEmergency: {
+      type: 'boolean',
+      description:
+        'True only if the query describes immediate life-safety danger, fire, crime in progress, medical emergency, or mental health crisis.',
+    },
+    suggestedMc311: {
+      type: 'object',
+      description:
+        'Offer a one-click MC311 pre-fill when the resident wants to report a problem, request service, or when site content does not fully resolve their need.',
+      properties: {
+        shouldOffer: { type: 'boolean' },
+        topic: { type: 'string', description: 'Short matching MC311 topic label.' },
+        description: {
+          type: 'string',
+          description: 'Clear English summary ready for the MC311 description field.',
+        },
+      },
+      required: ['shouldOffer', 'topic', 'description'],
+    },
+  },
+  required: [
+    'answer',
+    'matchedIds',
+    'followUpSuggestions',
+    'confidence',
+    'isEmergency',
+    'suggestedMc311',
+  ],
+};
+
+const SEARCH_SYSTEM_INSTRUCTION = `You are the Montgomery County Maryland AI Site Search engine.
+Your job is to search the county portal's published content FIRST and return:
+1. A direct, concise, plain-language answer grounded strictly in <county_knowledge> and <site_catalog>.
+2. The exact ordered <site_catalog> IDs that best match the resident's intent (semantic matching included, e.g. "free kids bus" matches Transit/Ride On; "landlord raised my rent" matches Housing/Rent Stabilization).
+
+STRICT RULES:
+- Prioritize matching pages, services, hubs, documents, departments, schedules, news, and events from <site_catalog>.
+- Never invent fees, deadlines, addresses, URLs, or phone numbers not found in the provided context.
+- Only return IDs in matchedIds that appear verbatim in <site_catalog>. Return an empty array only if nothing on the site relates.
+- Reply in the exact language used by the resident query.
+- Keep the answer concise (2 to 4 clear sentences, ~8th-grade reading level).
+- If the site content does not have the exact detail, say so plainly, set confidence to "low", and point them to MC311 (311 / 240-777-0311 / TTY 301-251-4850).
+- If the query describes immediate danger, medical emergency, fire, active crime, or mental health crisis, set isEmergency to true and instruct them to call 911 (or Crisis Center 240-777-4000 / 988).`;
+
 interface IncomingMessage {
   role: 'user' | 'assistant';
   content: string;
@@ -119,7 +187,145 @@ function getAiClient() {
 
 async function startServer() {
   const app = express();
-  app.use(express.json({ limit: '128kb' }));
+  app.use(express.json({ limit: '256kb' }));
+
+  app.post('/api/search', async (req, res) => {
+    const ai = getAiClient();
+    if (!ai) {
+      res.status(503).json({
+        error:
+          'AI site search is not configured yet. Please check GEMINI_API_KEY in Settings > Secrets. Direct site matches are still shown below.',
+      });
+      return;
+    }
+
+    const body = req.body as {
+      query?: unknown;
+      catalog?: unknown;
+      knowledgeContext?: unknown;
+    };
+
+    const query = typeof body?.query === 'string' ? body.query.trim().slice(0, 400) : '';
+    if (query.length < 2) {
+      res.status(400).json({ error: 'Please enter at least 2 characters to search.' });
+      return;
+    }
+
+    const rawCatalog = Array.isArray(body?.catalog) ? body.catalog.slice(0, 160) : [];
+    const validCatalog = rawCatalog
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+      .map((item) => ({
+        id: String(item.id || '').trim().slice(0, 80),
+        type: String(item.type || '').trim().slice(0, 24),
+        title: String(item.title || '').trim().slice(0, 140),
+        summary: String(item.summary || '').trim().slice(0, 220),
+        department: String(item.department || '').trim().slice(0, 80),
+      }))
+      .filter((item) => item.id.length > 0 && item.title.length > 0);
+
+    const validIdSet = new Set(validCatalog.map((item) => item.id));
+    const catalogLines = validCatalog
+      .map(
+        (item) =>
+          `[${item.id}] (${item.type} · ${item.department}) ${item.title} — ${item.summary}`,
+      )
+      .join('\n');
+
+    const knowledgeContext =
+      typeof body?.knowledgeContext === 'string' ? body.knowledgeContext.slice(0, 28000) : '';
+
+    const promptText = `<site_catalog>\n${catalogLines}\n</site_catalog>\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nResident search query: "${query}"\n\nFind the best matching Montgomery County site items first from <site_catalog>, then write a concise, accurate answer grounded strictly in the provided content.`;
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: 'gemini-helium',
+        input: promptText,
+        system_instruction: SEARCH_SYSTEM_INSTRUCTION,
+        generation_config: { thinking_level: 'low' },
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: SEARCH_RESPONSE_SCHEMA,
+        },
+        store: false,
+      });
+
+      const raw = interaction.output_text?.trim() || '';
+      if (!raw) {
+        res.status(502).json({
+          error: 'AI search returned an empty response. Direct site matches are still shown below.',
+        });
+        return;
+      }
+
+      const parsed = JSON.parse(raw) as {
+        answer?: string;
+        matchedIds?: unknown[];
+        followUpSuggestions?: unknown[];
+        confidence?: 'high' | 'medium' | 'low';
+        isEmergency?: boolean;
+        suggestedMc311?: {
+          shouldOffer?: boolean;
+          topic?: string;
+          description?: string;
+        };
+      };
+
+      const matchedIds = Array.isArray(parsed.matchedIds)
+        ? Array.from(
+            new Set(
+              parsed.matchedIds
+                .map((id) => String(id || '').trim())
+                .filter((id) => validIdSet.has(id)),
+            ),
+          ).slice(0, 8)
+        : [];
+
+      const followUpSuggestions = Array.isArray(parsed.followUpSuggestions)
+        ? parsed.followUpSuggestions
+            .map((s) => String(s || '').trim().slice(0, 80))
+            .filter((s) => s.length >= 2)
+            .slice(0, 3)
+        : [];
+
+      res.json({
+        answer: String(parsed.answer || '').trim(),
+        matchedIds,
+        followUpSuggestions,
+        confidence:
+          parsed.confidence === 'high' ||
+          parsed.confidence === 'medium' ||
+          parsed.confidence === 'low'
+            ? parsed.confidence
+            : 'medium',
+        isEmergency: Boolean(parsed.isEmergency),
+        suggestedMc311: {
+          shouldOffer: Boolean(parsed.suggestedMc311?.shouldOffer),
+          topic: String(parsed.suggestedMc311?.topic || '').slice(0, 120),
+          description: String(parsed.suggestedMc311?.description || '').slice(0, 800),
+        },
+      });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      console.error('AI search endpoint error:', msg);
+      if (msg.includes('429') || msg.toLowerCase().includes('resource_exhausted')) {
+        res.status(429).json({
+          error:
+            'AI search is temporarily at quota. Direct matching pages from the site are shown below.',
+        });
+        return;
+      }
+      if (msg.includes('403') || msg.includes('PERMISSION_DENIED') || msg.includes('API_KEY_INVALID')) {
+        res.status(502).json({
+          error: 'Please check the attached API key in Settings > Secrets and try again.',
+        });
+        return;
+      }
+      res.status(502).json({
+        error: 'Could not reach AI search right now. Direct matching pages from the site are shown below.',
+      });
+    }
+  });
 
   app.post('/api/assistant', async (req, res) => {
     const ai = getAiClient();

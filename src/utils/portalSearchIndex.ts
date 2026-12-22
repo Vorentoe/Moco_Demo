@@ -1,4 +1,4 @@
-import type { CMSDocument } from '../types/cms';
+import type { CMSDocument, CMSPageLayout } from '../types/cms';
 import type {
   CountyAlert,
   CountyDepartment,
@@ -198,6 +198,12 @@ function parseNumericDate(label: string): number {
   return 20260101;
 }
 
+function resolvePageLayoutHash(pageId: string): string {
+  if (pageId === 'home') return '#top';
+  if (pageId.startsWith('dept-')) return `#department/${pageId.slice(5)}`;
+  return `#${pageId}`;
+}
+
 export function buildUnifiedSearchIndex(input: {
   services: CountyService[];
   departments: CountyDepartment[];
@@ -205,6 +211,7 @@ export function buildUnifiedSearchIndex(input: {
   events: CountyEvent[];
   alerts: CountyAlert[];
   documents?: CMSDocument[];
+  pageLayouts?: CMSPageLayout[];
 }): UnifiedSearchDocument[] {
   const docs: UnifiedSearchDocument[] = [];
 
@@ -388,46 +395,230 @@ export function buildUnifiedSearchIndex(input: {
     });
   }
 
+  for (const layout of input.pageLayouts || []) {
+    const visibleBlocks = (layout.blocks || []).filter((b) => b.visible);
+    const routeHash = resolvePageLayoutHash(layout.id);
+    for (const block of visibleBlocks) {
+      const faqText = (block.faqs || [])
+        .map((fq) => `${fq.question} ${fq.answer}`)
+        .join(' ');
+      const linkText = (block.links || [])
+        .map((lk) => `${lk.title} ${lk.description}`)
+        .join(' ');
+      const statText = (block.stats || [])
+        .map((st) => `${st.value} ${st.label} ${st.note || ''}`)
+        .join(' ');
+      const bulletText = (block.bullets || []).join(' ');
+      const combinedSummary =
+        block.body?.trim() ||
+        block.faqs?.[0]?.answer ||
+        block.links?.[0]?.description ||
+        block.bullets?.[0] ||
+        `Published section on ${layout.pageTitle}`;
+      docs.push({
+        id: `cms-${layout.id}-${block.id}`,
+        type: 'hub',
+        typeLabel: 'Page Section',
+        title: block.title || layout.pageTitle,
+        summary: combinedSummary,
+        departmentId: layout.departmentId || 'pio',
+        departmentName: layout.pageTitle,
+        metaLine: `${layout.pageTitle} · ${block.eyebrow || 'Published guide'}`,
+        dateLabel: layout.meta?.updatedAt,
+        sortDate: parseNumericDate(layout.meta?.updatedAt || '20261201'),
+        onlineAvailable: true,
+        audiences: ['residents', 'business'],
+        searchText: [
+          layout.pageTitle,
+          block.eyebrow || '',
+          block.title,
+          block.body || '',
+          bulletText,
+          faqText,
+          linkText,
+          statText,
+        ]
+          .join(' ')
+          .toLowerCase(),
+        target: layout.id.startsWith('dept-')
+          ? { kind: 'department', departmentId: layout.id.slice(5) }
+          : { kind: 'route', hash: routeHash },
+      });
+    }
+  }
+
   return docs;
+}
+
+const SEARCH_STOP_WORDS = new Set([
+  'a',
+  'an',
+  'the',
+  'and',
+  'or',
+  'for',
+  'with',
+  'that',
+  'this',
+  'from',
+  'have',
+  'has',
+  'had',
+  'what',
+  'when',
+  'where',
+  'who',
+  'why',
+  'how',
+  'can',
+  'could',
+  'does',
+  'do',
+  'did',
+  'is',
+  'are',
+  'was',
+  'were',
+  'be',
+  'been',
+  'you',
+  'your',
+  'my',
+  'me',
+  'i',
+  'we',
+  'our',
+  'us',
+  'in',
+  'on',
+  'at',
+  'to',
+  'of',
+  'by',
+  'about',
+  'into',
+  'need',
+  'want',
+  'get',
+  'find',
+  'tell',
+  'know',
+  'any',
+  'not',
+  'but',
+  'all',
+  'may',
+  'will',
+  'would',
+  'should',
+  'there',
+  'here',
+  'please',
+  'montgomery',
+  'county',
+]);
+
+const SEARCH_SYNONYM_BRIDGES: [RegExp, string[]][] = [
+  [/\b(kids|children|child|student|students|teen|youth)\b/i, ['youth', 'student', 'child', 'family']],
+  [/\b(bus|buses|metro|commute|transit|rideon)\b/i, ['ride', 'transit', 'bus', 'mcdot', 'smartrip']],
+  [/\b(trash|garbage|rubbish|waste|bin|bins|pickup)\b/i, ['trash', 'recycling', 'schedule', 'collection']],
+  [/\b(rent|rental|lease|apartment|landlord|tenant|evict|eviction)\b/i, ['rent', 'housing', 'dhca', 'stabilization']],
+  [/\b(food|hungry|groceries|stamps|ebt|snap|wic)\b/i, ['snap', 'food', 'hhs', 'benefits']],
+  [/\b(doctor|clinic|insurance|medicaid|health|hospital|bills)\b/i, ['medicaid', 'health', 'hhs', 'dhhs']],
+  [/\b(pothole|potholes|road|roads|street|streetlight|snow|sidewalk)\b/i, ['pothole', 'road', 'transit', 'dot', 'mc311']],
+  [/\b(vote|voting|ballot|election|elections|polling)\b/i, ['voting', 'ballot', 'elections', 'voter']],
+  [/\b(book|books|library|libraries|pool|pools|swim|park|parks|camp)\b/i, ['library', 'mcpl', 'parks', 'recreation']],
+  [/renta|alquiler|desalojo|casero|inquilino|loyer|임대|房租/i, ['rent', 'housing', 'stabilization', 'dhca']],
+  [/basura|reciclaje|쓰레기|재활용|垃圾|回收/i, ['trash', 'recycling', 'schedule']],
+  [/comida|beneficios|salud|건강|의료|福利|食物/i, ['hhs', 'snap', 'medicaid', 'food']],
+  [/autobús|transporte|bache|버스|교통|公交/i, ['transit', 'ride', 'bus', 'road']],
+];
+
+function extractMeaningfulTokens(query: string): {
+  coreTokens: string[];
+  expandedTokens: string[];
+} {
+  const cleaned = query
+    .toLowerCase()
+    .replace(/['’]/g, '')
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/\s+/)
+    .filter((tok) => tok.length >= 2);
+
+  const nonStop = cleaned.filter((tok) => !SEARCH_STOP_WORDS.has(tok));
+  const coreTokens = Array.from(new Set(nonStop.length > 0 ? nonStop : cleaned));
+
+  const expanded = new Set<string>(coreTokens);
+  for (const [pattern, extras] of SEARCH_SYNONYM_BRIDGES) {
+    if (pattern.test(query)) {
+      for (const extra of extras) expanded.add(extra);
+    }
+  }
+  return { coreTokens, expandedTokens: Array.from(expanded) };
 }
 
 export function scoreSearchDocument(doc: UnifiedSearchDocument, query: string): number {
   const q = query.trim().toLowerCase();
   if (!q) return doc.type === 'hub' ? 12 : doc.type === 'service' ? 10 : doc.type === 'department' ? 8 : 5;
 
-  const tokens = q.split(/\s+/).filter(Boolean);
+  const { coreTokens, expandedTokens } = extractMeaningfulTokens(q);
   const titleLower = doc.title.toLowerCase();
   const summaryLower = doc.summary.toLowerCase();
   const deptLower = doc.departmentName.toLowerCase();
 
   let score = 0;
-  if (titleLower === q) score += 100;
-  else if (titleLower.startsWith(q)) score += 60;
-  else if (titleLower.includes(q)) score += 40;
+  if (titleLower === q) score += 120;
+  else if (titleLower.startsWith(q)) score += 75;
+  else if (titleLower.includes(q)) score += 50;
 
-  if (summaryLower.includes(q)) score += 20;
-  if (deptLower.includes(q)) score += 15;
+  if (summaryLower.includes(q)) score += 24;
+  if (deptLower.includes(q)) score += 18;
 
-  let matchedTokens = 0;
-  for (const token of tokens) {
+  // Match core query terms with strong weighting
+  let matchedCore = 0;
+  for (const token of coreTokens) {
     if (titleLower.includes(token)) {
-      score += 18;
-      matchedTokens++;
+      score += 22;
+      matchedCore++;
     } else if (deptLower.includes(token)) {
-      score += 10;
-      matchedTokens++;
+      score += 14;
+      matchedCore++;
     } else if (summaryLower.includes(token)) {
-      score += 8;
-      matchedTokens++;
+      score += 10;
+      matchedCore++;
     } else if (doc.searchText.includes(token)) {
-      score += 4;
-      matchedTokens++;
+      score += 6;
+      matchedCore++;
     }
   }
 
-  // Require all multi-word tokens to appear somewhere for precision at scale
-  if (tokens.length > 1 && matchedTokens < tokens.length) {
+  // Add light semantic/synonym bridge score for natural-language & multilingual queries
+  let matchedExpanded = 0;
+  for (const token of expandedTokens) {
+    if (coreTokens.includes(token)) continue;
+    if (titleLower.includes(token)) {
+      score += 10;
+      matchedExpanded++;
+    } else if (summaryLower.includes(token) || doc.searchText.includes(token)) {
+      score += 5;
+      matchedExpanded++;
+    }
+  }
+
+  // If the query has multiple core tokens, reward higher coverage rather than dropping partial hits
+  if (coreTokens.length >= 2) {
+    const coverage = matchedCore / coreTokens.length;
+    if (matchedCore === 0 && matchedExpanded === 0) return 0;
+    if (coverage >= 0.99) score += 24;
+    else if (coverage >= 0.6) score += 12;
+    else if (matchedCore === 1 && score < 12 && matchedExpanded === 0) return 0;
+  } else if (matchedCore === 0 && matchedExpanded === 0 && score === 0) {
     return 0;
+  }
+
+  // ZIP code searches strongly promote Schedule Hub
+  if (/\b20\d{3}\b/.test(q) && doc.id === 'hub-schedule') {
+    score += 45;
   }
 
   if (score > 0) {

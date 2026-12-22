@@ -1,5 +1,5 @@
 import { COLLECTION_SCHEDULES } from '../data/countyData';
-import type { CMSDocument } from '../types/cms';
+import type { CMSDocument, CMSPageLayout } from '../types/cms';
 import type {
   CountyAlert,
   CountyDepartment,
@@ -49,6 +49,7 @@ export function buildCountyRagChunks(data: {
   news: NewsItem[];
   events: CountyEvent[];
   documents?: CMSDocument[];
+  pageLayouts?: CMSPageLayout[];
 }): RagKnowledgeChunk[] {
   const chunks: RagKnowledgeChunk[] = [];
 
@@ -213,6 +214,36 @@ export function buildCountyRagChunks(data: {
       text,
       searchTokens: `${text} ${e.categoryLabel}`.toLowerCase(),
     });
+  }
+
+  for (const layout of data.pageLayouts || []) {
+    const route =
+      layout.id === 'home'
+        ? '#top'
+        : layout.id.startsWith('dept-')
+          ? `#department/${layout.id.slice(5)}`
+          : `#${layout.id}`;
+    for (const block of (layout.blocks || []).filter((b) => b.visible)) {
+      const details = [
+        block.body || '',
+        ...(block.bullets || []),
+        ...(block.faqs || []).map((fq) => `Q: ${fq.question} A: ${fq.answer}`),
+        ...(block.stats || []).map((st) => `${st.value} ${st.label} (${st.note || ''})`),
+        ...(block.links || []).map((lk) => `${lk.title}: ${lk.description}`),
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .slice(0, 900);
+      const text = `PAGE SECTION (${layout.pageTitle}, Route: ${route}): ${block.title} — ${details}`;
+      chunks.push({
+        id: `cms-${layout.id}-${block.id}`,
+        kind: 'hub',
+        title: `${block.title} (${layout.pageTitle})`,
+        route,
+        text,
+        searchTokens: text.toLowerCase(),
+      });
+    }
   }
 
   return chunks;

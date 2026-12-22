@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Bookmark,
   ExternalLink,
   FileText,
+  Loader2,
   Search,
   SlidersHorizontal,
+  Sparkles,
   X,
 } from 'lucide-react';
-import type { CMSDocument } from '../types/cms';
+import type { CMSDocument, CMSPageLayout } from '../types/cms';
 import type {
   CountyAlert,
   CountyDepartment,
@@ -17,6 +20,8 @@ import type {
   CountyService,
   NewsItem,
 } from '../types/county';
+import type { RagKnowledgeChunk } from '../utils/countyKnowledgeBuilder';
+import { runAiSiteSearch, type AiSiteSearchResponse } from '../utils/aiSearchClient';
 import { findSiteAnswers } from '../utils/answerFinder';
 import {
   buildUnifiedSearchIndex,
@@ -25,6 +30,7 @@ import {
   type SearchResultType,
   type UnifiedSearchDocument,
 } from '../utils/portalSearchIndex';
+import type { MC311PrefillDraft } from './CountyAssistant';
 
 interface SearchPageProps {
   initialQuery?: string;
@@ -35,12 +41,15 @@ interface SearchPageProps {
   events: CountyEvent[];
   alerts: CountyAlert[];
   documents: CMSDocument[];
+  pageLayouts?: CMSPageLayout[];
+  ragChunks: RagKnowledgeChunk[];
   savedServiceIds: string[];
   onToggleSaveService: (id: string) => void;
   onSelectService: (service: CountyService) => void;
   onOpenDepartment: (id: string) => void;
   onNavigate: (hash: string) => void;
   onOpenMC311: (topic?: string) => void;
+  onPrefillMC311: (draft: MC311PrefillDraft) => void;
   onGoHome: () => void;
 }
 
@@ -68,12 +77,15 @@ export function SearchPage({
   events,
   alerts,
   documents,
+  pageLayouts,
+  ragChunks,
   savedServiceIds,
   onToggleSaveService,
   onSelectService,
   onOpenDepartment,
   onNavigate,
   onOpenMC311,
+  onPrefillMC311,
   onGoHome,
 }: SearchPageProps) {
   const [query, setQuery] = useState(initialQuery);
@@ -84,12 +96,12 @@ export function SearchPage({
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
   const [activeDoc, setActiveDoc] = useState<CMSDocument | null>(null);
 
-  useEffect(() => {
-    setQuery(initialQuery);
-    setTypeFilter(initialType);
-    setVisibleLimit(PAGE_SIZE);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [initialQuery, initialType]);
+  // Grounded AI site search state
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiResult, setAiResult] = useState<AiSiteSearchResponse | null>(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   const index = useMemo(
     () =>
@@ -100,25 +112,105 @@ export function SearchPage({
         events,
         alerts,
         documents,
+        pageLayouts,
       }),
-    [services, departments, news, events, alerts, documents],
+    [services, departments, news, events, alerts, documents, pageLayouts],
   );
+
+  const triggerAiSearch = useCallback(
+    async (rawQuery: string) => {
+      const clean = rawQuery.trim();
+      abortRef.current?.abort();
+
+      if (clean.length < 2) {
+        setAiQuery('');
+        setAiResult(null);
+        setAiError(null);
+        setAiLoading(false);
+        return;
+      }
+
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setAiQuery(clean);
+      setAiLoading(true);
+      setAiError(null);
+      setAiResult(null);
+
+      try {
+        const res = await runAiSiteSearch({
+          query: clean,
+          index,
+          ragChunks,
+          signal: controller.signal,
+        });
+        if (!controller.signal.aborted) {
+          setAiResult(res);
+        }
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setAiError(
+          err instanceof Error
+            ? err.message
+            : 'Could not reach AI search right now. Direct site matches are shown below.',
+        );
+      } finally {
+        if (!controller.signal.aborted) {
+          setAiLoading(false);
+        }
+      }
+    },
+    [index, ragChunks],
+  );
+
+  useEffect(() => {
+    setQuery(initialQuery);
+    setTypeFilter(initialType);
+    setVisibleLimit(PAGE_SIZE);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (initialQuery.trim().length >= 2) {
+      void triggerAiSearch(initialQuery);
+    } else {
+      abortRef.current?.abort();
+      setAiQuery('');
+      setAiResult(null);
+      setAiError(null);
+      setAiLoading(false);
+    }
+    return () => {
+      abortRef.current?.abort();
+    };
+  }, [initialQuery, initialType, triggerAiSearch]);
+
+  const isFreshAi = Boolean(aiQuery && aiQuery.toLowerCase() === query.trim().toLowerCase());
+
+  const aiRankMap = useMemo(() => {
+    const map = new Map<string, number>();
+    if (isFreshAi && aiResult) {
+      aiResult.matchedIds.forEach((id, idx) => map.set(id, idx));
+    }
+    return map;
+  }, [isFreshAi, aiResult]);
 
   const quickAnswer = useMemo(
     () => (query.trim().length >= 2 ? findSiteAnswers(query, 1)[0] || null : null),
     [query],
   );
 
+  // Site matches FIRST, augmented with AI-discovered semantic matches from the site catalog
   const scoredPool = useMemo(() => {
     const q = query.trim();
-    const out: { doc: UnifiedSearchDocument; score: number }[] = [];
+    const out: { doc: UnifiedSearchDocument; score: number; aiMatched: boolean }[] = [];
     for (const doc of index) {
-      const score = scoreSearchDocument(doc, q);
-      if (q && score <= 0) continue;
-      out.push({ doc, score });
+      const directScore = scoreSearchDocument(doc, q);
+      const aiIdx = aiRankMap.get(doc.id);
+      const aiBoost = aiIdx !== undefined ? 180 - aiIdx * 18 : 0;
+      const totalScore = directScore + aiBoost;
+      if (q && totalScore <= 0) continue;
+      out.push({ doc, score: totalScore, aiMatched: aiIdx !== undefined });
     }
     return out;
-  }, [index, query]);
+  }, [index, query, aiRankMap]);
 
   const typeCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0 };
@@ -192,7 +284,12 @@ export function SearchPage({
   };
 
   const resetFilters = () => {
+    abortRef.current?.abort();
     setQuery('');
+    setAiQuery('');
+    setAiResult(null);
+    setAiError(null);
+    setAiLoading(false);
     setTypeFilter('all');
     setDepartmentFilter('all');
     setAudienceFilter('all');
@@ -222,7 +319,7 @@ export function SearchPage({
               Search Montgomery County
             </h1>
             <p className="mt-2 text-sm sm:text-base text-secondary-ink leading-relaxed">
-              Filter services, departments, hubs, news, events, and public notices in one place—designed to keep large county catalogs fast and easy to scan.
+              Ask a question or enter keywords to search county services, hubs, departments, documents, news, and events first—with AI summaries grounded in published site content.
             </p>
           </div>
 
@@ -231,6 +328,7 @@ export function SearchPage({
             onSubmit={(e) => {
               e.preventDefault();
               setVisibleLimit(PAGE_SIZE);
+              void triggerAiSearch(query);
             }}
             className="max-w-3xl flex flex-col sm:flex-row gap-2.5"
           >
@@ -247,10 +345,18 @@ export function SearchPage({
                 type="search"
                 value={query}
                 onChange={(e) => {
-                  setQuery(e.target.value);
+                  const val = e.target.value;
+                  setQuery(val);
                   setVisibleLimit(PAGE_SIZE);
+                  if (!val.trim()) {
+                    abortRef.current?.abort();
+                    setAiQuery('');
+                    setAiResult(null);
+                    setAiError(null);
+                    setAiLoading(false);
+                  }
                 }}
-                placeholder="Search permits, trash schedule, SNAP, libraries, tax credits..."
+                placeholder="Ask a question or search permits, Ride On, rent cap, SNAP, 20910..."
                 className="w-full min-h-[48px] pl-11 pr-10 py-2.5 rounded-lg surface-canvas border border-hairline text-base text-primary-ink placeholder:text-muted-ink"
               />
               {query && (
@@ -258,7 +364,12 @@ export function SearchPage({
                   type="button"
                   aria-label="Clear search query"
                   onClick={() => {
+                    abortRef.current?.abort();
                     setQuery('');
+                    setAiQuery('');
+                    setAiResult(null);
+                    setAiError(null);
+                    setAiLoading(false);
                     setVisibleLimit(PAGE_SIZE);
                   }}
                   className="absolute right-2 top-1/2 -translate-y-1/2 min-w-[36px] min-h-[36px] flex items-center justify-center rounded-md text-muted-ink hover:text-primary-ink cursor-pointer"
@@ -269,9 +380,19 @@ export function SearchPage({
             </div>
             <button
               type="submit"
-              className="btn-civic-primary min-h-[48px] px-6 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-civic-primary min-h-[48px] px-6 py-2.5 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-2"
             >
-              Search
+              {aiLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />
+                  <span>Searching…</span>
+                </>
+              ) : (
+                <>
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <span>AI Search</span>
+                </>
+              )}
             </button>
           </form>
 
@@ -401,8 +522,8 @@ export function SearchPage({
 
             <div className="pt-3 border-t border-hairline space-y-2 text-xs text-muted-ink leading-relaxed">
               <p>
-                Indexing <strong className="text-primary-ink tabular-nums">{index.length}</strong>{' '}
-                active portal entries in real time.
+                Searching <strong className="text-primary-ink tabular-nums">{index.length}</strong>{' '}
+                published county entries first, then summarizing with AI.
               </p>
               <button
                 type="button"
@@ -416,11 +537,119 @@ export function SearchPage({
 
           {/* Results Column */}
           <div className="lg:col-span-9 space-y-4">
-            {/* Instant Answer Card */}
-            {quickAnswer && (
+            {/* AI Site Search Card */}
+            {isFreshAi && aiLoading && (
+              <div className="surface-card border border-hairline rounded-xl p-5 flex items-center gap-3 text-sm text-secondary-ink">
+                <Loader2 className="w-4 h-4 animate-spin accent-text shrink-0" aria-hidden="true" />
+                <span>
+                  Searching Montgomery County content and drafting a grounded AI answer for “{aiQuery}”…
+                </span>
+              </div>
+            )}
+
+            {isFreshAi && aiResult && !aiLoading && (
+              <div className="surface-subtle border border-hairline rounded-xl p-5 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-semibold accent-text inline-flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4" aria-hidden="true" />
+                    <span>AI Answer from Montgomery County Site</span>
+                  </p>
+                  {aiResult.confidence === 'low' && (
+                    <span className="text-xs text-muted-ink">
+                      Site content did not cover every detail — confirm with MC311
+                    </span>
+                  )}
+                </div>
+
+                {aiResult.isEmergency && (
+                  <div
+                    role="alert"
+                    className="rounded-lg border border-hairline px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-primary-ink flex items-start gap-2"
+                    style={{ backgroundColor: 'var(--accent-gold-bg)' }}
+                  >
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      For immediate danger call <strong>911</strong>. Mental health crisis support:{' '}
+                      <strong>240-777-4000</strong> or <strong>988</strong>.
+                    </span>
+                  </div>
+                )}
+
+                <p className="text-sm sm:text-base text-primary-ink leading-relaxed whitespace-pre-line">
+                  {aiResult.answer}
+                </p>
+
+                {aiResult.suggestedMc311.shouldOffer && (
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onPrefillMC311({
+                          topic: aiResult.suggestedMc311.topic,
+                          description: aiResult.suggestedMc311.description,
+                        })
+                      }
+                      className="btn-civic-secondary min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <span>Pre-fill MC311 request</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                )}
+
+                {aiResult.followUpSuggestions.length > 0 && (
+                  <div className="pt-2 border-t border-hairline flex flex-wrap items-center gap-2">
+                    <span className="text-xs font-medium text-muted-ink">Related searches:</span>
+                    {aiResult.followUpSuggestions.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        type="button"
+                        onClick={() => {
+                          setQuery(suggestion);
+                          setVisibleLimit(PAGE_SIZE);
+                          void triggerAiSearch(suggestion);
+                        }}
+                        className="surface-card hover:border-[var(--border-strong)] border border-hairline rounded-md px-3 py-1 text-xs font-medium text-primary-ink cursor-pointer"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {isFreshAi && aiError && !aiLoading && (
+              <div
+                role="alert"
+                className="surface-subtle border border-hairline rounded-xl px-4 py-3 text-xs sm:text-sm text-secondary-ink"
+              >
+                {aiError}
+              </div>
+            )}
+
+            {/* Prompt to run AI summary if user typed a new query without submitting yet */}
+            {query.trim().length >= 2 && !isFreshAi && (
+              <div className="surface-subtle border border-hairline rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs sm:text-sm text-secondary-ink">
+                  Showing direct matches on this site for <strong className="text-primary-ink">“{query.trim()}”</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void triggerAiSearch(query)}
+                  className="text-xs sm:text-sm font-semibold accent-text hover:underline inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Generate AI summary &amp; semantic matches</span>
+                </button>
+              </div>
+            )}
+
+            {/* Instant Site Fact Card (when AI hasn't answered this query yet) */}
+            {(!isFreshAi || (!aiResult && !aiLoading)) && quickAnswer && (
               <div className="surface-subtle border border-hairline rounded-xl p-5 space-y-2">
                 <p className="text-xs font-medium text-muted-ink">
-                  Instant answer · {quickAnswer.sourceLabel}
+                  Quick site answer · {quickAnswer.sourceLabel}
                 </p>
                 <h2 className="text-base sm:text-lg font-semibold text-primary-ink">
                   {quickAnswer.question}
@@ -453,8 +682,8 @@ export function SearchPage({
                 <strong className="text-primary-ink">
                   {Math.min(visibleResults.length, filteredResults.length)}
                 </strong>{' '}
-                of <strong className="text-primary-ink">{filteredResults.length}</strong> result
-                {filteredResults.length === 1 ? '' : 's'}
+                of <strong className="text-primary-ink">{filteredResults.length}</strong> matching
+                site result{filteredResults.length === 1 ? '' : 's'}
                 {query.trim() ? ` for “${query.trim()}”` : ''}
               </p>
             </div>
@@ -463,9 +692,21 @@ export function SearchPage({
               <div className="surface-card border border-hairline rounded-xl p-10 text-center space-y-3">
                 <h2 className="text-lg font-semibold text-primary-ink">No matching county pages</h2>
                 <p className="text-sm text-secondary-ink max-w-md mx-auto">
-                  Try clearing one of your filters, searching by a shorter keyword, or contacting MC311 for help locating a legacy county form or document.
+                  {isFreshAi
+                    ? 'Try clearing a filter, trying a related search above, or contacting MC311 for help locating a county form or service.'
+                    : 'Click AI Search to match your question semantically across the whole site, or clear one of your filters.'}
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+                  {!isFreshAi && query.trim().length >= 2 && (
+                    <button
+                      type="button"
+                      onClick={() => void triggerAiSearch(query)}
+                      className="btn-civic-primary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
+                    >
+                      <Sparkles className="w-4 h-4" aria-hidden="true" />
+                      <span>Run AI site search</span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={resetFilters}
@@ -476,7 +717,7 @@ export function SearchPage({
                   <button
                     type="button"
                     onClick={() => onOpenMC311(query.trim() || undefined)}
-                    className="btn-civic-primary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+                    className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
                     Ask MC311 to locate this
                   </button>
@@ -485,7 +726,7 @@ export function SearchPage({
             ) : (
               <>
                 <div className="divide-y divide-[var(--border-hairline)] surface-card border border-hairline rounded-xl overflow-hidden">
-                  {visibleResults.map(({ doc }) => {
+                  {visibleResults.map(({ doc, aiMatched }) => {
                     const isSaved =
                       doc.target.kind === 'service' && savedServiceIds.includes(doc.target.service.id);
                     return (
@@ -505,6 +746,12 @@ export function SearchPage({
                               <span>{doc.departmentName}</span>
                               <span aria-hidden="true"> · </span>
                               <span>{doc.metaLine}</span>
+                              {aiMatched && (
+                                <>
+                                  <span aria-hidden="true"> · </span>
+                                  <span className="accent-text font-semibold">Best AI match</span>
+                                </>
+                              )}
                             </p>
                             <h3 className="text-base font-semibold text-primary-ink leading-snug group-hover:underline underline-offset-4">
                               {doc.title}

@@ -57,6 +57,7 @@ import { ParksLibrariesPage } from './components/ParksLibrariesPage';
 import { VotingHubPage } from './components/VotingHubPage';
 import { StaffCMSPage } from './components/StaffCMSPage';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileNavSheet } from './components/MobileNavSheet';
 import { Footer } from './components/Footer';
 import { CountyAssistant, type MC311PrefillDraft } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
@@ -799,7 +800,34 @@ export default function App() {
                 ? 'housing'
                 : hhsPageActive
                   ? 'hhs'
-                  : 'home';
+                  : transitPageActive
+                    ? 'transit'
+                    : parksRecPageActive
+                      ? 'parks-rec'
+                      : votingPageActive
+                        ? 'voting'
+                        : alertsPageActive
+                          ? 'alerts'
+                          : 'home';
+
+  const effectiveMobileTab =
+    mc311PageActive
+      ? 'mc311'
+      : searchPageActive
+        ? 'services'
+        : businessPageActive ||
+            governmentPageActive ||
+            newsEventsPageActive ||
+            activeDepartmentId ||
+            housingPageActive ||
+            hhsPageActive ||
+            transitPageActive ||
+            parksRecPageActive ||
+            votingPageActive ||
+            alertsPageActive ||
+            staffCmsActive
+          ? 'more'
+          : activeMobileTab;
 
   const handleToggleSaveService = useCallback((id: string) => {
     setSavedServiceIds((prev) =>
@@ -1363,6 +1391,11 @@ export default function App() {
     document.title = currentPageMeta.title;
   }, [currentPageMeta.title]);
 
+  const visiblePageLayouts = useMemo(
+    () => cmsStore.pageLayouts.filter((l) => previewDrafts || isPublished(l)),
+    [cmsStore.pageLayouts, previewDrafts],
+  );
+
   const ragChunks = useMemo(
     () =>
       buildCountyRagChunks({
@@ -1372,6 +1405,7 @@ export default function App() {
         news: cmsStore.news.filter((n) => isPublished(n)),
         events: cmsStore.events.filter((e) => isPublished(e)),
         documents: cmsStore.documents.filter((d) => isPublished(d)),
+        pageLayouts: cmsStore.pageLayouts.filter((l) => isPublished(l)),
       }),
     [cmsStore],
   );
@@ -1391,6 +1425,8 @@ export default function App() {
       <TopNav
         t={t}
         activeRoute={activeRoute}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
         onOpenMC311={handleOpenMC311}
         onNavigate={handleNavigate}
       />
@@ -1610,12 +1646,15 @@ export default function App() {
                   events={visibleEvents}
                   alerts={visibleAlerts}
                   documents={visibleDocuments}
+                  pageLayouts={visiblePageLayouts}
+                  ragChunks={ragChunks}
                   savedServiceIds={savedServiceIds}
                   onToggleSaveService={handleToggleSaveService}
                   onSelectService={handleSelectService}
                   onOpenDepartment={handleSelectDepartment}
                   onNavigate={handleNavigate}
                   onOpenMC311={handleOpenMC311}
+                  onPrefillMC311={handlePrefillMC311}
                   onGoHome={() => handleNavigate('#top')}
                 />
               ) : businessPageActive ? (
@@ -1767,6 +1806,10 @@ export default function App() {
                     departments={visibleDepartments}
                     news={visibleNews}
                     events={visibleEvents}
+                    alerts={visibleAlerts}
+                    documents={visibleDocuments}
+                    pageLayouts={visiblePageLayouts}
+                    ragChunks={ragChunks}
                     heroOverride={activeHeroOverride}
                     visualEditMode={isLiveWixStage}
                     onEditHero={handleFocusHeroInspector}
@@ -1774,6 +1817,7 @@ export default function App() {
                     onSelectDepartment={handleSelectDepartment}
                     onNavigate={handleNavigate}
                     onOpenMC311={handleOpenMC311}
+                    onPrefillMC311={handlePrefillMC311}
                   />
 
                   {renderBlocksSlot('top')}
@@ -1932,91 +1976,32 @@ export default function App() {
         onNavigate={handleNavigate}
       />
 
-      <MobileBottomNav
+      {!wixEditMode && (
+        <MobileBottomNav
+          t={t}
+          activeTab={effectiveMobileTab}
+          menuOpen={mobileMenuOpen}
+          onNavigate={handleNavigate}
+          onOpenMC311={() => handleOpenMC311()}
+          onOpenMenu={() => setMobileMenuOpen((prev) => !prev)}
+        />
+      )}
+
+      <MobileNavSheet
+        open={mobileMenuOpen}
         t={t}
-        activeTab={activeMobileTab}
+        activeRoute={activeRoute}
+        prefs={prefs}
+        savedCount={savedServiceIds.length}
+        onClose={() => setMobileMenuOpen(false)}
         onNavigate={handleNavigate}
         onOpenMC311={() => handleOpenMC311()}
-        onOpenMenu={() => setMobileMenuOpen(true)}
+        onOpenSaved={() => {
+          setShowSavedOnly(true);
+          handleNavigate('#services');
+        }}
+        onUpdatePrefs={handleUpdatePrefs}
       />
-
-      {/* Mobile More Menu Bottom Sheet */}
-      {mobileMenuOpen && (
-        <div
-          className="no-print md:hidden fixed inset-0 z-50 flex items-end bg-black/55 backdrop-blur-[2px]"
-          role="dialog"
-          aria-modal="true"
-          aria-label="More county sections and display settings"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <div
-            className="sheet-enter w-full max-h-[88vh] overflow-y-auto surface-card border-t border-hairline rounded-t-2xl p-5 pb-8 space-y-5"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between border-b border-hairline pb-3">
-              <h2 className="font-display text-xl font-semibold text-primary-ink">
-                Montgomery County
-              </h2>
-              <button
-                type="button"
-                aria-label="Close menu"
-                onClick={() => setMobileMenuOpen(false)}
-                className="min-w-[44px] min-h-[44px] -mr-2 rounded-lg flex items-center justify-center text-secondary-ink"
-              >
-                <X className="w-5 h-5" aria-hidden="true" />
-              </button>
-            </div>
-
-            <nav className="grid grid-cols-1 divide-y divide-[var(--border-hairline)]">
-              {[
-                { label: t.footerFullSearch, href: '#search' },
-                { label: t.footerDocuments, href: '#search?type=document' },
-                { label: t.hubHhsTitle, href: '#hhs' },
-                { label: t.hubHousingTitle, href: '#housing' },
-                { label: 'Transit, Ride On & Roads', href: '#transit' },
-                { label: 'Libraries, Parks & Recreation', href: '#parks-rec' },
-                { label: t.hubBusinessTitle, href: '#business' },
-                { label: 'County Status & Emergency Alerts', href: '#alerts' },
-                { label: 'Elections & Voting', href: '#voting' },
-                { label: t.navDepartments, href: '#departments' },
-                { label: t.navNews, href: '#news-events' },
-                { label: t.navGovernment, href: '#government-hub' },
-              ].map((link) => (
-                <button
-                  key={link.href}
-                  type="button"
-                  onClick={() => handleNavigate(link.href)}
-                  className="text-left py-3.5 text-base font-medium text-primary-ink min-h-[48px]"
-                >
-                  {link.label}
-                </button>
-              ))}
-            </nav>
-
-            <div className="pt-2 border-t border-hairline space-y-2.5">
-              <p className="text-xs font-medium text-muted-ink">{t.a11yLabel}</p>
-              <label className="flex items-center justify-between py-2 text-sm text-primary-ink">
-                <span>{t.reducedMotion}</span>
-                <input
-                  type="checkbox"
-                  checked={prefs.reducedMotion}
-                  onChange={(e) => handleUpdatePrefs({ reducedMotion: e.target.checked })}
-                  className="w-5 h-5 accent-[var(--accent-primary)]"
-                />
-              </label>
-              <label className="flex items-center justify-between py-2 text-sm text-primary-ink">
-                <span>{t.readableSpacing}</span>
-                <input
-                  type="checkbox"
-                  checked={prefs.readableSpacing}
-                  onChange={(e) => handleUpdatePrefs({ readableSpacing: e.target.checked })}
-                  className="w-5 h-5 accent-[var(--accent-primary)]"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-      )}
 
       <ServiceDetailSheet
         service={selectedService}

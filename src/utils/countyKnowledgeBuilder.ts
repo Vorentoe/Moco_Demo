@@ -1,3 +1,7 @@
+import { MEDICAID_ADULT_LIMITS, SNAP_LIMITS, type IncomeLimitTable } from '../data/benefitLimits.ts';
+import { COUNTY_HOLIDAYS } from '../data/countyHolidays.ts';
+import { countyToday } from './collectionSlide.ts';
+import { plannedServices } from './serviceStatus.ts';
 import type { CMSDocument, CMSPageLayout } from '../types/cms';
 import type {
   CountyAlert,
@@ -41,6 +45,27 @@ const CORE_CONTACT_BLOCK = [
   '- Full Search & Documents Directory: Route #search',
 ].join('\n');
 
+function limitsText(table: IncomeLimitTable): string {
+  const sizes = table.bySize.map(
+    (amount, i) => `${i + 1} ${i ? 'people' : 'person'} $${amount.toLocaleString('en-US')}`,
+  );
+  return `${sizes.join(', ')}, each extra person add $${table.perExtraPerson.toLocaleString('en-US')}`;
+}
+
+function holidayText(): string {
+  return Object.entries(COUNTY_HOLIDAYS)
+    .map(([date, h]) => {
+      const changes = [
+        h.officesClosed && 'county offices closed',
+        h.libraries === 'closed' && 'libraries closed',
+        h.libraries === 'early' && 'libraries close by 6 PM',
+        h.rideOn && `Ride On: ${h.rideOn}`,
+      ].filter(Boolean);
+      return `${date} ${h.name} (${changes.join(', ')})`;
+    })
+    .join('; ');
+}
+
 export function buildCountyRagChunks(data: {
   alerts: CountyAlert[];
   services: CountyService[];
@@ -52,18 +77,37 @@ export function buildCountyRagChunks(data: {
 }): RagKnowledgeChunk[] {
   const chunks: RagKnowledgeChunk[] = [];
 
+  // Rent figures, checked Dec 22, 2026:
+  // https://www.montgomerycountymd.gov/department-housing-community-affairs/rent-stabilization/rent-stabilization-increases-limitations
   const hubs: { id: string; title: string; route: string; text: string }[] = [
     {
       id: 'hub-housing',
       title: 'Housing & Rent Support Hub',
       route: '#housing',
-      text: 'Route #housing — Housing & Rent Support: Eviction emergency help (DHCA 240-777-0311), Montgomery County Rent Stabilization cap (5.2% standard / 3.3% qualifying landlords in FY26-FY27), 90-day written notice rule, complaint finder covering County vs Rockville/Gaithersburg/Takoma Park carve-outs, MPDU affordable housing, landlord-tenant rights.',
+      text: 'Route #housing — Housing & Rent Support: Eviction emergency help (DHCA 240-777-0311), Montgomery County Rent Stabilization cap (5.2% for rent-stabilized units, July 1, 2026 to June 30, 2027; units exempt from rent stabilization are not under this cap, and the county encourages their landlords to stay within the 3.3% Voluntary Rent Guideline, which is required for MPDUs and other regulatory agreements), 90-day written notice rule, complaint finder covering County vs Rockville/Gaithersburg/Takoma Park carve-outs, MPDU affordable housing, landlord-tenant rights.',
     },
     {
       id: 'hub-hhs',
       title: 'Food, Health & Bills (DHHS) Hub',
       route: '#hhs',
-      text: 'Route #hhs — Food, Health & Bills (DHHS): SNAP food assistance, Medicaid renewal notice (new Jan 1, 2027 federal rules context), WIC, energy/utility bill help (OHEP/MEAP), Stay Covered health check, Crisis Center 240-777-4000.',
+      text: 'Route #hhs — Food, Health & Bills (DHHS): SNAP food assistance, Medicaid (SNAP and Medicaid have separate work rules; see the two WORK RULES records), WIC, energy/utility bill help (OHEP/MEAP), Stay Covered health check, Crisis Center 240-777-4000.',
+    },
+    // SNAP and Medicaid work rules, checked Dec 22, 2026. Keep them as two records so the AI
+    // never answers about one program with the other's rules.
+    // SNAP, including when current recipients are covered: https://dhs.maryland.gov/important-changes-snap-benefits/
+    // SNAP pregnancy and student exemptions: sources beside 'hhs-snap-hours' in answerFinder.ts
+    // Medicaid: https://www.marylandhealthconnection.gov/checkin/ and MEDICAID_DELAY_URL in HHSPage.tsx
+    {
+      id: 'rules-snap',
+      title: 'SNAP (food stamps, EBT) work rules and income limits',
+      route: '#hhs',
+      text: `SNAP WORK RULES (SNAP only, NOT Medicaid. Route #hhs): In effect since November 1, 2025 for some adults ages 18 to 64. New applicants are covered right away; people already getting SNAP come under the rules at their next recertification. To meet them: 20 hours a week (80 a month) of paid work, volunteering, or job search or job training programs, or earnings of at least $217.50 a week. Someone who is covered, is not exempt and does not meet the rules can get SNAP for only three months. The Medicaid protection through June 30, 2027 does NOT apply to SNAP. Reasons the state may exempt someone include being pregnant, living with a child under 14, caring for someone who cannot care for themselves, having a disability, or being in school at least half-time (college students must also meet separate SNAP student rules). Other reasons exist, and the state decides. SNAP INCOME LIMIT before taxes, per month, ${SNAP_LIMITS.period}: ${limitsText(SNAP_LIMITS)}. Households with someone 60 or older or disabled may qualify above this limit. SNAP questions: Maryland DHS, 1-800-332-6347.`,
+    },
+    {
+      id: 'rules-medicaid',
+      title: 'Medicaid work rules and income limits',
+      route: '#hhs',
+      text: `MEDICAID WORK RULES (Medicaid only, NOT SNAP. Route #hhs): Start January 1, 2027 for some adults ages 19 to 64. Maryland will still ask people to verify, but will not end or deny Medicaid for not meeting the work rules through June 30, 2027. People should still answer every letter and renew on time. Ways to meet them in a month: 80 hours of any mix of paid work, school, job training and volunteering; earning at least $580 from a job; or school at least half-time. Reasons the state may exempt someone include being pregnant, caring for a child under 14 or a person with a disability, or a health condition that limits work. Maryland Health Connection decides. MEDICAID INCOME LIMIT for adults 19 to 64 before taxes, per month, ${MEDICAID_ADULT_LIMITS.period}: ${limitsText(MEDICAID_ADULT_LIMITS)}. Children, pregnant people, and people 65 or older, blind or disabled have different limits. Medicaid questions: Maryland Health Connection, 1-855-642-8572.`,
     },
     {
       id: 'hub-business',
@@ -127,6 +171,16 @@ export function buildCountyRagChunks(data: {
     });
   }
 
+  const holidays = `COUNTY HOLIDAY CLOSURES AND SCHEDULE CHANGES (Route: #alerts): ${holidayText()}.`;
+  chunks.push({
+    id: 'holidays',
+    kind: 'schedule',
+    title: 'County holiday closures for offices, libraries and Ride On',
+    route: '#alerts',
+    text: holidays,
+    searchTokens: `${holidays} library open hours`.toLowerCase(),
+  });
+
   for (const a of data.alerts.slice(0, 6)) {
     const text = `[ACTIVE ${a.level.toUpperCase()}] ${a.title}: ${a.detail} (Effective ${a.effectiveDate}, Route: ${a.targetSection})`;
     chunks.push({
@@ -155,7 +209,8 @@ export function buildCountyRagChunks(data: {
 
   for (const d of data.departments) {
     const divText = (d.divisions || []).map((div) => div.name).slice(0, 6).join(', ');
-    const text = `DEPARTMENT: ${d.name} (${d.abbreviation}, Route: #department/${d.id}). Mission: ${d.mission} Phone: ${d.phone}, TTY: ${d.tty}, Hours: ${d.hours}, Address: ${d.address}.${divText ? ` Divisions: ${divText}.` : ''}`;
+    const siteHours = (d.locations || []).map((l) => `${l.name}: ${l.hours}`).join('; ');
+    const text = `DEPARTMENT: ${d.name} (${d.abbreviation}, Route: #department/${d.id}). Mission: ${d.mission} Phone: ${d.phone}, TTY: ${d.tty}, Hours: ${d.hours}, Address: ${d.address}.${divText ? ` Divisions: ${divText}.` : ''}${siteHours ? ` Hours at some locations: ${siteHours}.` : ''}`;
     chunks.push({
       id: `dept-${d.id}`,
       kind: 'department',
@@ -293,6 +348,13 @@ export function retrieveCountyKnowledgeForQuery(
   lines.push('\nCORE PORTAL HUBS & ACTIVE ALERTS:');
   for (const c of alwaysIncluded) {
     lines.push(`- ${c.text}`);
+  }
+
+  const today = countyToday();
+  lines.push(`\nPLANNED COUNTY SERVICES FOR ${today} (not a live open or closed signal):`);
+  for (const s of plannedServices(today)) {
+    const upcoming = s.upcoming.length ? ` Next 7 days: ${s.upcoming.join('; ')}.` : '';
+    lines.push(`- ${s.service}: ${s.today}. ${s.detail}${upcoming} Route: ${s.route}`);
   }
 
   lines.push(`\nRETRIEVED COUNTY RECORDS & DOCUMENTS (${selected.length} top matches):`);

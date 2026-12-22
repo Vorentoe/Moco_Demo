@@ -22,7 +22,8 @@ import type {
 } from '../types/county';
 import type { RagKnowledgeChunk } from '../utils/countyKnowledgeBuilder';
 import { runAiSiteSearch, type AiSiteSearchResponse } from '../utils/aiSearchClient';
-import { findSiteAnswers } from '../utils/answerFinder';
+import type { SiteAnswer } from '../utils/answerFinder';
+import { findQuickAnswers, isBenefitAnswer } from '../utils/quickAnswers';
 import {
   buildUnifiedSearchIndex,
   scoreSearchDocument,
@@ -192,9 +193,35 @@ export function SearchPage({
     return map;
   }, [isFreshAi, aiResult]);
 
-  const quickAnswer = useMemo(
-    () => (query.trim().length >= 2 ? findSiteAnswers(query, 1)[0] || null : null),
+  const quickAnswers = useMemo(
+    () => (query.trim().length >= 2 ? findQuickAnswers(query) : []),
     [query],
+  );
+  const benefitAnswers = quickAnswers.filter(isBenefitAnswer);
+  const otherAnswers = quickAnswers.filter((a) => !isBenefitAnswer(a));
+
+  const renderQuickAnswer = (ans: SiteAnswer) => (
+    <div key={ans.id} className="surface-subtle border border-hairline rounded-xl p-5 space-y-2">
+      <p className="text-xs font-medium text-muted-ink">Quick site answer · {ans.sourceLabel}</p>
+      <h2 className="text-base sm:text-lg font-semibold text-primary-ink">{ans.question}</h2>
+      <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
+      <button
+        type="button"
+        onClick={() => {
+          if (ans.target.kind === 'service') {
+            onSelectService(ans.target.service);
+          } else if (ans.target.kind === 'department') {
+            onOpenDepartment(ans.target.id);
+          } else {
+            onNavigate(ans.target.hash);
+          }
+        }}
+        className="inline-flex items-center gap-1.5 min-h-[44px] text-left text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer"
+      >
+        <span>{ans.actionLabel}</span>
+        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+      </button>
+    </div>
   );
 
   // Site matches FIRST, augmented with AI-discovered semantic matches from the site catalog
@@ -537,6 +564,9 @@ export function SearchPage({
 
           {/* Results Column */}
           <div className="lg:col-span-9 space-y-4">
+            {/* Checked benefit answers stay above any AI answer */}
+            {benefitAnswers.map(renderQuickAnswer)}
+
             {/* AI Site Search Card */}
             {isFreshAi && aiLoading && (
               <div className="surface-card border border-hairline rounded-xl p-5 flex items-center gap-3 text-sm text-secondary-ink">
@@ -645,36 +675,8 @@ export function SearchPage({
               </div>
             )}
 
-            {/* Instant Site Fact Card (when AI hasn't answered this query yet) */}
-            {(!isFreshAi || (!aiResult && !aiLoading)) && quickAnswer && (
-              <div className="surface-subtle border border-hairline rounded-xl p-5 space-y-2">
-                <p className="text-xs font-medium text-muted-ink">
-                  Quick site answer · {quickAnswer.sourceLabel}
-                </p>
-                <h2 className="text-base sm:text-lg font-semibold text-primary-ink">
-                  {quickAnswer.question}
-                </h2>
-                <p className="text-sm text-secondary-ink leading-relaxed">{quickAnswer.answer}</p>
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (quickAnswer.target.kind === 'service') {
-                        onSelectService(quickAnswer.target.service);
-                      } else if (quickAnswer.target.kind === 'department') {
-                        onOpenDepartment(quickAnswer.target.id);
-                      } else {
-                        onNavigate(quickAnswer.target.hash);
-                      }
-                    }}
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer"
-                  >
-                    <span>{quickAnswer.actionLabel}</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            )}
+            {/* Other site answers (when AI hasn't answered this query yet) */}
+            {(!isFreshAi || (!aiResult && !aiLoading)) && otherAnswers.map(renderQuickAnswer)}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p aria-live="polite" className="text-sm text-secondary-ink tabular-nums">

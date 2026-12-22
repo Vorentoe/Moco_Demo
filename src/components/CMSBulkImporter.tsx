@@ -17,16 +17,16 @@ import type {
 } from '../types/cms';
 import type { EventCategory, ServiceCategory } from '../types/county';
 import {
-  deleteRedirectFromFirestore,
-  loadRedirectsFromFirestore,
-  saveAlertToFirestore,
-  saveDepartmentToFirestore,
-  saveEventToFirestore,
-  saveNewsToFirestore,
-  saveRedirectToFirestore,
-  saveServiceToFirestore,
+  deleteRedirectFromDatabase,
+  loadRedirectsFromDatabase,
+  saveAlertToDatabase,
+  saveDepartmentToDatabase,
+  saveEventToDatabase,
+  saveNewsToDatabase,
+  saveRedirectToDatabase,
+  saveServiceToDatabase,
   type EditorActor,
-} from '../services/cmsFirestore';
+} from '../services/cmsData';
 import { getReadableErrorMessage } from '../lib/firebase';
 import {
   MAX_IMPORT_BATCH,
@@ -102,7 +102,7 @@ export function CMSBulkImporter({
     failed: { label: string; reason: string }[];
   } | null>(null);
 
-  // Saved Firestore redirects state
+  // Saved redirects state
   const [redirects, setRedirects] = useState<CMSRedirectRecord[]>([]);
   const [redirectsLoading, setRedirectsLoading] = useState(false);
   const [redirectsError, setRedirectsError] = useState<string | null>(null);
@@ -125,7 +125,7 @@ export function CMSBulkImporter({
     setRedirectsLoading(true);
     setRedirectsError(null);
     try {
-      const list = await loadRedirectsFromFirestore();
+      const list = await loadRedirectsFromDatabase();
       setRedirects(list);
     } catch (err) {
       setRedirectsError(getReadableErrorMessage(err));
@@ -211,7 +211,7 @@ export function CMSBulkImporter({
           if (!row.legacyPath) {
             throw new Error('Missing legacy URL path.');
           }
-          await saveRedirectToFirestore(
+          await saveRedirectToDatabase(
             {
               legacyPath: row.legacyPath,
               targetRoute: row.targetRoute || '#search',
@@ -237,7 +237,7 @@ export function CMSBulkImporter({
 
         if (row.contentType === 'alert') {
           if (!isAdmin) throw new Error('Only Site Admins can import county-wide alert banners.');
-          await saveAlertToFirestore(
+          await saveAlertToDatabase(
             {
               id: row.id,
               level: 'Notice',
@@ -252,7 +252,7 @@ export function CMSBulkImporter({
             existingIds.alerts.has(row.id),
           );
         } else if (row.contentType === 'news') {
-          await saveNewsToFirestore(
+          await saveNewsToDatabase(
             {
               id: row.id,
               title: row.title,
@@ -274,7 +274,7 @@ export function CMSBulkImporter({
         } else if (row.contentType === 'event') {
           const catCandidate = row.category.toLowerCase() as Exclude<EventCategory, 'all'>;
           const cat = VALID_EVENT_CATS.includes(catCandidate) ? catCandidate : 'community';
-          await saveEventToFirestore(
+          await saveEventToDatabase(
             {
               id: row.id,
               title: row.title,
@@ -296,7 +296,7 @@ export function CMSBulkImporter({
         } else if (row.contentType === 'service') {
           const catCandidate = row.category.toLowerCase() as Exclude<ServiceCategory, 'all'>;
           const cat = VALID_SERVICE_CATS.includes(catCandidate) ? catCandidate : 'payments';
-          await saveServiceToFirestore(
+          await saveServiceToDatabase(
             {
               id: row.id,
               title: row.title,
@@ -325,7 +325,7 @@ export function CMSBulkImporter({
           if (!isAdmin && !existingIds.departments.has(row.id)) {
             throw new Error('Only Site Admins can create new department profiles.');
           }
-          await saveDepartmentToFirestore(
+          await saveDepartmentToDatabase(
             {
               id: row.id,
               name: row.title,
@@ -349,7 +349,7 @@ export function CMSBulkImporter({
 
         // Automatically record legacy URL redirect for migrated pages when admin
         if (isAdmin && row.legacyPath) {
-          await saveRedirectToFirestore(
+          await saveRedirectToDatabase(
             {
               legacyPath: row.legacyPath,
               targetRoute: row.targetRoute || '#search',
@@ -385,7 +385,7 @@ export function CMSBulkImporter({
     if (!newLegacyPath.trim()) return;
     setSavingRedirect(true);
     try {
-      await saveRedirectToFirestore(
+      await saveRedirectToDatabase(
         {
           legacyPath: newLegacyPath.trim().startsWith('/')
             ? newLegacyPath.trim()
@@ -928,7 +928,7 @@ export function CMSBulkImporter({
                           onClick={() => {
                             void (async () => {
                               try {
-                                await deleteRedirectFromFirestore(r.id, r.legacyPath, actor);
+                                await deleteRedirectFromDatabase(r.id, r.legacyPath, actor);
                                 await loadRedirects();
                                 onFlash(`Removed redirect ${r.legacyPath}`);
                               } catch (err) {

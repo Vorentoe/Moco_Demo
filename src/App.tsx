@@ -26,11 +26,11 @@ import {
 } from './types/cms';
 import { useFirebase } from './components/FirebaseProvider';
 import {
-  deletePageLayoutFromFirestore,
+  deletePageLayoutFromDatabase,
   loadPortalCMSContent,
   loadPublicActiveRedirects,
-  savePageLayoutToFirestore,
-} from './services/cmsFirestore';
+  savePageLayoutToDatabase,
+} from './services/cmsData';
 import { getReadableErrorMessage } from './lib/firebase';
 import { buildAllEditablePages, type EditablePortalPage } from './lib/portalPages';
 import { WixPageEditorBar, type WixViewportMode } from './components/WixPageEditorBar';
@@ -1202,7 +1202,7 @@ export default function App() {
       setWixBusy(true);
       setWixErrorMsg(null);
       try {
-        await savePageLayoutToFirestore(
+        await savePageLayoutToDatabase(
           wixDraft,
           status,
           wixActor,
@@ -1237,7 +1237,7 @@ export default function App() {
     setWixErrorMsg(null);
     try {
       if (persistedIds.pageLayouts.has(currentEditablePage.id)) {
-        await deletePageLayoutFromFirestore(
+        await deletePageLayoutFromDatabase(
           currentEditablePage.id,
           currentEditablePage.label,
           wixActor,
@@ -1850,62 +1850,70 @@ export default function App() {
 
                   {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
                   <section
-                    aria-label="Key county hubs"
+                    aria-labelledby="hubs-heading"
                     className="surface-subtle border-b border-hairline py-6"
                   >
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                      {[
-                        {
-                          label: t.hubHhsTitle,
-                          meta: t.hubHhsMeta,
-                          onClick: handleOpenHHS,
-                        },
-                        {
-                          label: t.hubHousingTitle,
-                          meta: t.hubHousingMeta,
-                          onClick: handleOpenHousing,
-                        },
-                        {
-                          label: 'Transit, Ride On & Roads',
-                          meta: 'Bus fares · Parking · Potholes',
-                          onClick: handleOpenTransit,
-                        },
-                        {
-                          label: 'Libraries, Parks & Rec',
-                          meta: '21 branches · Pools · Permits',
-                          onClick: handleOpenParksRec,
-                        },
-                        {
-                          label: t.hubBusinessTitle,
-                          meta: t.hubBusinessMeta,
-                          onClick: handleOpenBusiness,
-                        },
-                        {
-                          label: 'County Status & Alerts',
-                          meta: 'Operating status · Alert Montgomery',
-                          onClick: handleOpenAlerts,
-                        },
-                        {
-                          label: 'Elections & Voting',
-                          meta: 'Register · Mail-in · Drop boxes',
-                          onClick: handleOpenVoting,
-                        },
-                        {
-                          label: t.hubGovTitle,
-                          meta: t.hubGovMeta,
-                          onClick: handleOpenGovernment,
-                        },
-                      ].map((hub) => (
-                        <button
-                          key={hub.label}
-                          type="button"
-                          onClick={hub.onClick}
-                          className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
-                        >
-                          <p className="text-sm font-semibold text-primary-ink">{hub.label}</p>
-                          <p className="text-xs text-muted-ink mt-0.5">{hub.meta}</p>
-                        </button>
-                      ))}
+                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                      <h2
+                        id="hubs-heading"
+                        className="font-display text-xl sm:text-2xl font-semibold text-primary-ink tracking-tight mb-4"
+                      >
+                        {t.hubsHeading}
+                      </h2>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                        {[
+                          {
+                            label: t.hubHhsTitle,
+                            meta: t.hubHhsMeta,
+                            onClick: handleOpenHHS,
+                          },
+                          {
+                            label: t.hubHousingTitle,
+                            meta: t.hubHousingMeta,
+                            onClick: handleOpenHousing,
+                          },
+                          {
+                            label: 'Transit, Ride On & Roads',
+                            meta: 'Bus fares · Parking · Potholes',
+                            onClick: handleOpenTransit,
+                          },
+                          {
+                            label: 'Libraries, Parks & Rec',
+                            meta: '21 branches · Pools · Permits',
+                            onClick: handleOpenParksRec,
+                          },
+                          {
+                            label: t.hubBusinessTitle,
+                            meta: t.hubBusinessMeta,
+                            onClick: handleOpenBusiness,
+                          },
+                          {
+                            label: 'County Status & Alerts',
+                            meta: 'Operating status · Alert Montgomery',
+                            onClick: handleOpenAlerts,
+                          },
+                          {
+                            label: 'Elections & Voting',
+                            meta: 'Register · Mail-in · Drop boxes',
+                            onClick: handleOpenVoting,
+                          },
+                          {
+                            label: t.hubGovTitle,
+                            meta: t.hubGovMeta,
+                            onClick: handleOpenGovernment,
+                          },
+                        ].map((hub) => (
+                          <button
+                            key={hub.label}
+                            type="button"
+                            onClick={hub.onClick}
+                            className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
+                          >
+                            <p className="text-sm font-semibold text-primary-ink">{hub.label}</p>
+                            <p className="text-xs text-muted-ink mt-0.5">{hub.meta}</p>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </section>
 

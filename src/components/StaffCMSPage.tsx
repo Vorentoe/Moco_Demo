@@ -32,17 +32,17 @@ import {
   deleteCMSDoc,
   loadAdminStaffDirectory,
   removeStaffMember,
-  saveAlertToFirestore,
-  saveDepartmentToFirestore,
-  saveEventToFirestore,
-  saveNewsToFirestore,
-  saveServiceToFirestore,
+  saveAlertToDatabase,
+  saveDepartmentToDatabase,
+  saveEventToDatabase,
+  saveNewsToDatabase,
+  saveServiceToDatabase,
   seedStarterCountyContent,
   submitStaffAccessRequest,
   upsertStaffMember,
   type StaffRequestRecord,
   type StaffUserRecord,
-} from '../services/cmsFirestore';
+} from '../services/cmsData';
 import { getReadableErrorMessage } from '../lib/firebase';
 import {
   COUNTY_PHOTO_LIBRARY,
@@ -258,7 +258,7 @@ export function StaffCMSPage({
     await runAction(async () => {
       const n = await seedStarterCountyContent(defaults, actor);
       flash(`Loaded ${n} starter county records into the live database.`);
-    }, 'Starter county records loaded into Firestore.');
+    }, 'Starter county records loaded into the database.');
   };
 
   const handleExport = () => {
@@ -666,7 +666,7 @@ export function StaffCMSPage({
             onOpenVisualEditorForPage={onOpenVisualEditorForPage}
             onSaveAlert={(item, st) =>
               runAction(
-                () => saveAlertToFirestore(item, st, actor, persistedIds.alerts.has(item.id)),
+                () => saveAlertToDatabase(item, st, actor, persistedIds.alerts.has(item.id)),
                 `Alert "${item.title}" saved as ${STATUS_LABELS[st]}.`,
               )
             }
@@ -678,7 +678,7 @@ export function StaffCMSPage({
             }
             onSaveNews={(item, deptId, st) =>
               runAction(
-                () => saveNewsToFirestore(item, deptId, st, actor, persistedIds.news.has(item.id)),
+                () => saveNewsToDatabase(item, deptId, st, actor, persistedIds.news.has(item.id)),
                 `News item "${item.title}" saved as ${STATUS_LABELS[st]}.`,
               )
             }
@@ -690,7 +690,7 @@ export function StaffCMSPage({
             }
             onSaveEvent={(item, deptId, st) =>
               runAction(
-                () => saveEventToFirestore(item, deptId, st, actor, persistedIds.events.has(item.id)),
+                () => saveEventToDatabase(item, deptId, st, actor, persistedIds.events.has(item.id)),
                 `Event "${item.title}" saved as ${STATUS_LABELS[st]}.`,
               )
             }
@@ -702,14 +702,14 @@ export function StaffCMSPage({
             }
             onSaveService={(item, st) =>
               runAction(
-                () => saveServiceToFirestore(item, st, actor, persistedIds.services.has(item.id)),
+                () => saveServiceToDatabase(item, st, actor, persistedIds.services.has(item.id)),
                 `Service "${item.title}" saved as ${STATUS_LABELS[st]}.`,
               )
             }
             onSaveDepartment={(item, st) =>
               runAction(
                 () =>
-                  saveDepartmentToFirestore(
+                  saveDepartmentToDatabase(
                     item,
                     st,
                     actor,
@@ -760,7 +760,7 @@ export function StaffCMSPage({
                 onSubmit={(e) => {
                   e.preventDefault();
                   void runAction(async () => {
-                    await saveAlertToFirestore(
+                    await saveAlertToDatabase(
                       editingAlert,
                       'published',
                       actor,
@@ -888,7 +888,7 @@ export function StaffCMSPage({
                   busy={busy}
                   onAction={(st) =>
                     void runAction(async () => {
-                      await saveAlertToFirestore(
+                      await saveAlertToDatabase(
                         editingAlert,
                         st,
                         actor,
@@ -1024,7 +1024,7 @@ export function StaffCMSPage({
                 onSubmit={(e) => {
                   e.preventDefault();
                   void runAction(async () => {
-                    await saveNewsToFirestore(
+                    await saveNewsToDatabase(
                       editingNews,
                       editingNewsDeptId,
                       'published',
@@ -1331,7 +1331,7 @@ export function StaffCMSPage({
                   busy={busy}
                   onAction={(st) =>
                     void runAction(async () => {
-                      await saveNewsToFirestore(
+                      await saveNewsToDatabase(
                         editingNews,
                         editingNewsDeptId,
                         st,
@@ -1481,7 +1481,7 @@ export function StaffCMSPage({
                 onSubmit={(e) => {
                   e.preventDefault();
                   void runAction(async () => {
-                    await saveEventToFirestore(
+                    await saveEventToDatabase(
                       editingEvent,
                       editingEventDeptId,
                       'published',
@@ -1606,7 +1606,7 @@ export function StaffCMSPage({
                   busy={busy}
                   onAction={(st) =>
                     void runAction(async () => {
-                      await saveEventToFirestore(
+                      await saveEventToDatabase(
                         editingEvent,
                         editingEventDeptId,
                         st,
@@ -1709,7 +1709,7 @@ export function StaffCMSPage({
                 onSubmit={(e) => {
                   e.preventDefault();
                   void runAction(async () => {
-                    await saveServiceToFirestore(
+                    await saveServiceToDatabase(
                       editingService,
                       'published',
                       actor,
@@ -1806,7 +1806,7 @@ export function StaffCMSPage({
                   busy={busy}
                   onAction={(st) =>
                     void runAction(async () => {
-                      await saveServiceToFirestore(
+                      await saveServiceToDatabase(
                         editingService,
                         st,
                         actor,
@@ -1860,7 +1860,7 @@ export function StaffCMSPage({
                 onSubmit={(e) => {
                   e.preventDefault();
                   void runAction(async () => {
-                    await saveDepartmentToFirestore(
+                    await saveDepartmentToDatabase(
                       editingDept,
                       'published',
                       actor,
@@ -2467,7 +2467,7 @@ export function StaffCMSPage({
                   &amp; Roles.
                 </li>
                 <li>
-                  Review and harden the Firestore security rules with County IT before broad public
+                  Review and harden the server access rules with County IT before broad public
                   cutover.
                 </li>
                 <li>

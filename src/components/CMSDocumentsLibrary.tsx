@@ -17,10 +17,10 @@ import {
   type WorkflowStatus,
 } from '../types/cms';
 import {
-  deleteDocumentFromFirestore,
-  saveDocumentToFirestore,
+  deleteDocumentFromDatabase,
+  saveDocumentToDatabase,
   type EditorActor,
-} from '../services/cmsFirestore';
+} from '../services/cmsData';
 import { getReadableErrorMessage } from '../lib/firebase';
 
 interface CMSDocumentsLibraryProps {
@@ -127,7 +127,7 @@ export function CMSDocumentsLibrary({
     }
     setBusy(true);
     try {
-      await saveDocumentToFirestore(editing, status, actor, persistedDocIds.has(editing.id));
+      await saveDocumentToDatabase(editing, status, actor, persistedDocIds.has(editing.id));
       await onRefresh();
       setEditing(null);
       onFlash(`Saved "${editing.title}" (${status}) to Documents & Media Library.`);
@@ -507,7 +507,7 @@ export function CMSDocumentsLibrary({
                       onClick={() => {
                         void (async () => {
                           try {
-                            await deleteDocumentFromFirestore(docItem.id, docItem.title, actor);
+                            await deleteDocumentFromDatabase(docItem.id, docItem.title, actor);
                             await onRefresh();
                             onFlash(`Deleted "${docItem.title}".`);
                           } catch (err) {

@@ -1,19 +1,5 @@
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDocs,
-  limit,
-  orderBy,
-  query,
-  serverTimestamp,
-  setDoc,
-  Timestamp,
-  updateDoc,
-  where,
-  writeBatch,
-} from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { handleDataError, OperationType } from '../lib/firebase';
+import { commitWrites, deleteRecord, listRecords, saveRecord, type DataWrite } from '../lib/dataClient';
 import type {
   CMSAlert,
   CMSContentStore,
@@ -36,7 +22,7 @@ import type { EventCategory, ServiceCategory } from '../types/county';
 import type { StaffRole } from '../components/FirebaseProvider';
 import { isValidHttpsImageUrl, resolveMediaImageSrc, resolveNewsImageSrc } from '../lib/countyMedia';
 
-// Defensive payload limits synced verbatim with firebase-blueprint.json and firestore.rules
+// Defensive payload limits kept in step with server/schema.ts, which enforces them
 const ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
 function sanitizeId(raw: string, maxLen = 128, fallbackPrefix = 'item'): string {
@@ -67,8 +53,8 @@ function clipIsoDate(val: string | undefined): string {
 }
 
 function formatTs(ts: unknown, fallback = 'Recent'): string {
-  if (ts instanceof Timestamp) {
-    return ts.toDate().toLocaleString('en-US', {
+  if (typeof ts === 'string' && !Number.isNaN(Date.parse(ts))) {
+    return new Date(ts).toLocaleString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
@@ -99,7 +85,7 @@ export interface StaffRequestRecord {
   createdAtLabel: string;
 }
 
-export interface CMSFirestoreBundle {
+export interface CMSDataBundle {
   alerts: CMSAlert[];
   news: CMSNewsItem[];
   events: CMSEvent[];
@@ -472,28 +458,23 @@ export async function loadPortalCMSContent(
     pageLayouts: Set<string>;
   };
 }> {
-  const buildQ = (colName: string, maxDocs: number) =>
-    includeUnpublished
-      ? query(collection(db, colName), limit(maxDocs))
-      : query(collection(db, colName), where('status', '==', 'published'), limit(maxDocs));
-
   const readCol = async (colName: string, maxDocs: number) => {
     try {
-      return await getDocs(buildQ(colName, maxDocs));
+      return await listRecords(colName, { all: includeUnpublished, limit: maxDocs });
     } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, colName);
+      handleDataError(err, OperationType.LIST, colName);
     }
   };
 
   const [
-    alertsSnap,
-    newsSnap,
-    eventsSnap,
-    servicesSnap,
-    deptsSnap,
-    docsSnap,
-    hubMediaSnap,
-    pageLayoutsSnap,
+    alertsRows,
+    newsRows,
+    eventsRows,
+    servicesRows,
+    deptsRows,
+    docsRows,
+    hubMediaRows,
+    pageLayoutsRows,
   ] = await Promise.all([
     readCol('cms_alerts', 30),
     readCol('cms_news', 60),
@@ -508,13 +489,10 @@ export async function loadPortalCMSContent(
   let revisions: CMSRevisionEntry[] = [];
   if (includeUnpublished) {
     try {
-      const revSnap = await getDocs(
-        query(collection(db, 'cms_revisions'), orderBy('createdAt', 'desc'), limit(40)),
-      );
-      revisions = revSnap.docs.map((docSnap) => {
-        const d = docSnap.data();
+      const rows = await listRecords('cms_revisions', { all: true, limit: 40 });
+      revisions = rows.map((d) => {
         return {
-          id: docSnap.id,
+          id: d.id,
           timestamp: formatTs(d.createdAt, 'Just now'),
           editor: String(d.editorName || 'County Staff'),
           contentType: (d.contentType as CMSRevisionEntry['contentType']) || 'alert',
@@ -523,7 +501,7 @@ export async function loadPortalCMSContent(
         };
       });
     } catch (err) {
-      handleFirestoreError(err, OperationType.LIST, 'cms_revisions');
+      handleDataError(err, OperationType.LIST, 'cms_revisions');
     }
   }
 
@@ -531,16 +509,16 @@ export async function loadPortalCMSContent(
   const defaultDeptMap = new Map(defaults.departments.map((d) => [d.id, d]));
   const defaultHubMediaMap = new Map(defaults.hubMedia.map((h) => [h.id, h]));
 
-  const remoteAlerts = alertsSnap.docs.map((d) => mapAlertDoc(d.id, d.data()));
-  const remoteNews = newsSnap.docs.map((d) => mapNewsDoc(d.id, d.data(), defaultNewsMap));
-  const remoteEvents = eventsSnap.docs.map((d) => mapEventDoc(d.id, d.data()));
-  const remoteServices = servicesSnap.docs.map((d) => mapServiceDoc(d.id, d.data()));
-  const remoteDepts = deptsSnap.docs.map((d) => mapDepartmentDoc(d.id, d.data(), defaultDeptMap));
-  const remoteDocs = docsSnap.docs.map((d) => mapDocumentDoc(d.id, d.data()));
-  const remoteHubMedia = hubMediaSnap.docs.map((d) =>
-    mapHubMediaDoc(d.id, d.data(), defaultHubMediaMap),
+  const remoteAlerts = alertsRows.map((d) => mapAlertDoc(d.id, d));
+  const remoteNews = newsRows.map((d) => mapNewsDoc(d.id, d, defaultNewsMap));
+  const remoteEvents = eventsRows.map((d) => mapEventDoc(d.id, d));
+  const remoteServices = servicesRows.map((d) => mapServiceDoc(d.id, d));
+  const remoteDepts = deptsRows.map((d) => mapDepartmentDoc(d.id, d, defaultDeptMap));
+  const remoteDocs = docsRows.map((d) => mapDocumentDoc(d.id, d));
+  const remoteHubMedia = hubMediaRows.map((d) =>
+    mapHubMediaDoc(d.id, d, defaultHubMediaMap),
   );
-  const remotePageLayouts = pageLayoutsSnap.docs.map((d) => mapPageLayoutDoc(d.id, d.data()));
+  const remotePageLayouts = pageLayoutsRows.map((d) => mapPageLayoutDoc(d.id, d));
 
   const persistedIds = {
     alerts: new Set(remoteAlerts.map((x) => x.id)),
@@ -601,29 +579,32 @@ async function writeRevision(
   const revId = sanitizeId(`rev-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`);
   const path = `cms_revisions/${revId}`;
   try {
-    await setDoc(doc(db, 'cms_revisions', revId), {
-      id: revId,
-      editorUid: sanitizeId(actor.uid),
-      editorName: clip(actor.displayName, 120, 'County Staff'),
-      contentType,
-      docId: sanitizeId(docId),
-      title: clip(title, 240, 'Untitled update'),
-      action: clip(action, 80, 'Updated'),
-      createdAt: serverTimestamp(),
-    });
+    await commitWrites([
+      {
+        op: 'create',
+        collection: 'cms_revisions',
+        id: revId,
+        data: {
+          editorName: clip(actor.displayName, 120, 'County Staff'),
+          contentType,
+          docId: sanitizeId(docId),
+          title: clip(title, 240, 'Untitled update'),
+          action: clip(action, 80, 'Updated'),
+        },
+      },
+    ]);
   } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, path);
+    handleDataError(err, OperationType.CREATE, path);
   }
 }
 
-export async function saveAlertToFirestore(
+export async function saveAlertToDatabase(
   draft: CMSAlert,
   status: WorkflowStatus,
   actor: EditorActor,
   existsInDb: boolean,
 ): Promise<void> {
   const id = sanitizeId(draft.id, 128, 'alert');
-  const ref = doc(db, 'cms_alerts', id);
   const commonFields = {
     level: draft.level === 'Advisory' ? 'Advisory' : 'Notice',
     title: clip(draft.title, 200, 'County Notice'),
@@ -634,24 +615,13 @@ export async function saveAlertToFirestore(
     status,
     reviewDueDate: clipIsoDate(draft.meta?.reviewDueDate),
     expiresAt: clipIsoDate(draft.meta?.expiresAt),
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(ref, commonFields);
-    } else {
-      await setDoc(ref, {
-        id,
-        ...commonFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_alerts', id, commonFields, existsInDb);
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_alerts/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_alerts/${id}`);
   }
   await writeRevision(actor, 'alert', id, commonFields.title, status);
 }
@@ -665,14 +635,14 @@ export async function deleteCMSDoc(
 ): Promise<void> {
   const safeId = sanitizeId(id);
   try {
-    await deleteDoc(doc(db, colName, safeId));
+    await deleteRecord(colName, safeId);
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `${colName}/${safeId}`);
+    handleDataError(err, OperationType.DELETE, `${colName}/${safeId}`);
   }
   await writeRevision(actor, contentType, safeId, title, 'Deleted');
 }
 
-export async function saveNewsToFirestore(
+export async function saveNewsToDatabase(
   draft: CMSNewsItem,
   departmentId: string,
   status: WorkflowStatus,
@@ -681,7 +651,6 @@ export async function saveNewsToFirestore(
 ): Promise<void> {
   const id = sanitizeId(draft.id, 128, 'news');
   const safeDeptId = sanitizeId(departmentId, 64, 'pio');
-  const ref = doc(db, 'cms_news', id);
   const cleanedUrl = (draft.imageUrl || '').trim();
   if (cleanedUrl && !isValidHttpsImageUrl(cleanedUrl)) {
     throw new Error('News photo URL must start with https:// and be 500 characters or fewer.');
@@ -706,30 +675,18 @@ export async function saveNewsToFirestore(
     status,
     reviewDueDate: clipIsoDate(draft.meta?.reviewDueDate),
     expiresAt: clipIsoDate(draft.meta?.expiresAt),
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(ref, editableFields);
-    } else {
-      await setDoc(ref, {
-        id,
-        departmentId: safeDeptId,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_news', id, editableFields, existsInDb, { departmentId: safeDeptId });
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_news/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_news/${id}`);
   }
   await writeRevision(actor, 'news', id, editableFields.title, status);
 }
 
-export async function saveEventToFirestore(
+export async function saveEventToDatabase(
   draft: CMSEvent,
   departmentId: string,
   status: WorkflowStatus,
@@ -738,7 +695,6 @@ export async function saveEventToFirestore(
 ): Promise<void> {
   const id = sanitizeId(draft.id, 128, 'evt');
   const safeDeptId = sanitizeId(departmentId, 64, 'pio');
-  const ref = doc(db, 'cms_events', id);
   const editableFields = {
     title: clip(draft.title, 220, 'County Event'),
     dateDisplay: clip(draft.dateDisplay, 60, 'TBD'),
@@ -753,30 +709,18 @@ export async function saveEventToFirestore(
     status,
     reviewDueDate: clipIsoDate(draft.meta?.reviewDueDate),
     expiresAt: clipIsoDate(draft.meta?.expiresAt),
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(ref, editableFields);
-    } else {
-      await setDoc(ref, {
-        id,
-        departmentId: safeDeptId,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_events', id, editableFields, existsInDb, { departmentId: safeDeptId });
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_events/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_events/${id}`);
   }
   await writeRevision(actor, 'event', id, editableFields.title, status);
 }
 
-export async function saveServiceToFirestore(
+export async function saveServiceToDatabase(
   draft: CMSService,
   status: WorkflowStatus,
   actor: EditorActor,
@@ -784,7 +728,6 @@ export async function saveServiceToFirestore(
 ): Promise<void> {
   const id = sanitizeId(draft.id, 128, 'svc');
   const safeDeptId = sanitizeId(draft.departmentId, 64, 'pio');
-  const ref = doc(db, 'cms_services', id);
   const editableFields = {
     title: clip(draft.title, 180, 'County Service'),
     shortDesc: clip(draft.shortDesc, 300, 'Resident service guide.'),
@@ -806,37 +749,24 @@ export async function saveServiceToFirestore(
     status,
     reviewDueDate: clipIsoDate(draft.meta?.reviewDueDate),
     expiresAt: clipIsoDate(draft.meta?.expiresAt),
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(ref, editableFields);
-    } else {
-      await setDoc(ref, {
-        id,
-        departmentId: safeDeptId,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_services', id, editableFields, existsInDb, { departmentId: safeDeptId });
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_services/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_services/${id}`);
   }
   await writeRevision(actor, 'service', id, editableFields.title, status);
 }
 
-export async function saveDepartmentToFirestore(
+export async function saveDepartmentToDatabase(
   draft: CMSDepartment,
   status: WorkflowStatus,
   actor: EditorActor,
   existsInDb: boolean,
 ): Promise<void> {
   const id = sanitizeId(draft.id, 64, 'dept');
-  const ref = doc(db, 'cms_departments', id);
   const cleanedHeroUrl = (draft.heroImageUrl || '').trim();
   if (cleanedHeroUrl && !isValidHttpsImageUrl(cleanedHeroUrl)) {
     throw new Error('Department hero photo URL must start with https:// and be 500 characters or fewer.');
@@ -865,24 +795,13 @@ export async function saveDepartmentToFirestore(
     heroImageUrl: cleanedHeroUrl.slice(0, 500),
     heroImageAlt: clip(draft.heroImageAlt, 300, ''),
     status,
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(ref, editableFields);
-    } else {
-      await setDoc(ref, {
-        id,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_departments', id, editableFields, existsInDb);
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_departments/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_departments/${id}`);
   }
   await writeRevision(actor, 'department', id, editableFields.name, status);
 }
@@ -895,157 +814,158 @@ export async function seedStarterCountyContent(
   defaults: CMSContentStore,
   actor: EditorActor,
 ): Promise<number> {
-  const batch = writeBatch(db);
+  const writes: DataWrite[] = [];
   let count = 0;
 
-  const uid = sanitizeId(actor.uid);
   const name = clip(actor.displayName, 120, 'Site Admin');
 
   for (const a of defaults.alerts.slice(0, 1)) {
     const id = sanitizeId(a.id, 128, 'alert');
-    batch.set(doc(db, 'cms_alerts', id), {
+    writes.push({
+      op: 'create',
+      collection: 'cms_alerts',
       id,
-      level: a.level,
-      title: clip(a.title, 200),
-      detail: clip(a.detail, 600),
-      effectiveDate: clip(a.effectiveDate, 60),
-      actionText: clip(a.actionText, 80),
-      targetSection: clip(a.targetSection, 120),
-      status: 'published',
-      authorId: uid,
-      updatedBy: uid,
-      updatedByName: name,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      data: {
+        level: a.level,
+        title: clip(a.title, 200),
+        detail: clip(a.detail, 600),
+        effectiveDate: clip(a.effectiveDate, 60),
+        actionText: clip(a.actionText, 80),
+        targetSection: clip(a.targetSection, 120),
+        status: 'published',
+        updatedByName: name,
+      },
     });
     count++;
   }
 
   for (const n of defaults.news.slice(0, 2)) {
     const id = sanitizeId(n.id, 128, 'news');
-    batch.set(doc(db, 'cms_news', id), {
+    writes.push({
+      op: 'create',
+      collection: 'cms_news',
       id,
-      departmentId: 'pio',
-      title: clip(n.title, 220),
-      deck: clip(n.deck, 500),
-      body: clipList(n.body, 30, 1200),
-      category: clip(n.category, 80),
-      date: clip(n.date, 60),
-      readTime: clip(n.readTime, 40),
-      department: clip(n.department, 80),
-      imageAlt: clip(n.imageAlt, 300),
-      featured: Boolean(n.featured),
-      status: 'published',
-      authorId: uid,
-      updatedBy: uid,
-      updatedByName: name,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      data: {
+        departmentId: 'pio',
+        title: clip(n.title, 220),
+        deck: clip(n.deck, 500),
+        body: clipList(n.body, 30, 1200),
+        category: clip(n.category, 80),
+        date: clip(n.date, 60),
+        readTime: clip(n.readTime, 40),
+        department: clip(n.department, 80),
+        imageAlt: clip(n.imageAlt, 300),
+        featured: Boolean(n.featured),
+        status: 'published',
+        updatedByName: name,
+      },
     });
     count++;
   }
 
   for (const e of defaults.events.slice(0, 2)) {
     const id = sanitizeId(e.id, 128, 'evt');
-    batch.set(doc(db, 'cms_events', id), {
+    writes.push({
+      op: 'create',
+      collection: 'cms_events',
       id,
-      departmentId: 'pio',
-      title: clip(e.title, 220),
-      dateDisplay: clip(e.dateDisplay, 60),
-      isoStart: clip(e.isoStart, 32),
-      isoEnd: clip(e.isoEnd, 32),
-      timeDisplay: clip(e.timeDisplay, 60),
-      location: clip(e.location, 240),
-      category: e.category,
-      categoryLabel: clip(e.categoryLabel, 60),
-      summary: clip(e.summary, 800),
-      accessibility: clip(e.accessibility, 300),
-      status: 'published',
-      authorId: uid,
-      updatedBy: uid,
-      updatedByName: name,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      data: {
+        departmentId: 'pio',
+        title: clip(e.title, 220),
+        dateDisplay: clip(e.dateDisplay, 60),
+        isoStart: clip(e.isoStart, 32),
+        isoEnd: clip(e.isoEnd, 32),
+        timeDisplay: clip(e.timeDisplay, 60),
+        location: clip(e.location, 240),
+        category: e.category,
+        categoryLabel: clip(e.categoryLabel, 60),
+        summary: clip(e.summary, 800),
+        accessibility: clip(e.accessibility, 300),
+        status: 'published',
+        updatedByName: name,
+      },
     });
     count++;
   }
 
   for (const s of defaults.services.slice(0, 2)) {
     const id = sanitizeId(s.id, 128, 'svc');
-    batch.set(doc(db, 'cms_services', id), {
+    writes.push({
+      op: 'create',
+      collection: 'cms_services',
       id,
-      departmentId: sanitizeId(s.departmentId, 64, 'pio'),
-      title: clip(s.title, 180),
-      shortDesc: clip(s.shortDesc, 300),
-      category: s.category,
-      categoryLabel: clip(s.categoryLabel, 80),
-      departmentName: clip(s.departmentName, 120),
-      estimatedTime: clip(s.estimatedTime, 80),
-      fee: clip(s.fee, 120),
-      summary: clip(s.summary, 1200),
-      steps: clipList(s.steps, 20, 300),
-      requiredDocs: clipList(s.requiredDocs, 20, 200),
-      phone: clip(s.phone, 60),
-      tty: clip(s.tty, 60, '711'),
-      hours: clip(s.hours, 120),
-      onlineAvailable: Boolean(s.onlineAvailable),
-      actionLabel: clip(s.actionLabel, 80),
-      keywords: clipList(s.keywords, 30, 80),
-      mc311Topic: clip(s.mc311Topic, 120),
-      status: 'published',
-      authorId: uid,
-      updatedBy: uid,
-      updatedByName: name,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      data: {
+        departmentId: sanitizeId(s.departmentId, 64, 'pio'),
+        title: clip(s.title, 180),
+        shortDesc: clip(s.shortDesc, 300),
+        category: s.category,
+        categoryLabel: clip(s.categoryLabel, 80),
+        departmentName: clip(s.departmentName, 120),
+        estimatedTime: clip(s.estimatedTime, 80),
+        fee: clip(s.fee, 120),
+        summary: clip(s.summary, 1200),
+        steps: clipList(s.steps, 20, 300),
+        requiredDocs: clipList(s.requiredDocs, 20, 200),
+        phone: clip(s.phone, 60),
+        tty: clip(s.tty, 60, '711'),
+        hours: clip(s.hours, 120),
+        onlineAvailable: Boolean(s.onlineAvailable),
+        actionLabel: clip(s.actionLabel, 80),
+        keywords: clipList(s.keywords, 30, 80),
+        mc311Topic: clip(s.mc311Topic, 120),
+        status: 'published',
+        updatedByName: name,
+      },
     });
     count++;
   }
 
   for (const d of defaults.departments.slice(0, 2)) {
     const id = sanitizeId(d.id, 64, 'dept');
-    batch.set(doc(db, 'cms_departments', id), {
+    writes.push({
+      op: 'create',
+      collection: 'cms_departments',
       id,
-      name: clip(d.name, 160),
-      abbreviation: clip(d.abbreviation, 32),
-      mission: clip(d.mission, 500),
-      phone: clip(d.phone, 80),
-      tty: clip(d.tty, 80),
-      email: clip(d.email, 160),
-      address: clip(d.address, 240),
-      hours: clip(d.hours, 160),
-      servicesCount: Math.max(0, Math.min(500, d.servicesCount)),
-      category: clip(d.category, 80),
-      overview: clip(d.overview, 1600),
-      accessibilityNote: clip(d.accessibilityNote, 400),
-      languagesNote: clip(d.languagesNote, 400),
-      responseNote: clip(d.responseNote, 400),
-      status: 'published',
-      authorId: uid,
-      updatedBy: uid,
-      updatedByName: name,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+      data: {
+        name: clip(d.name, 160),
+        abbreviation: clip(d.abbreviation, 32),
+        mission: clip(d.mission, 500),
+        phone: clip(d.phone, 80),
+        tty: clip(d.tty, 80),
+        email: clip(d.email, 160),
+        address: clip(d.address, 240),
+        hours: clip(d.hours, 160),
+        servicesCount: Math.max(0, Math.min(500, d.servicesCount)),
+        category: clip(d.category, 80),
+        overview: clip(d.overview, 1600),
+        accessibilityNote: clip(d.accessibilityNote, 400),
+        languagesNote: clip(d.languagesNote, 400),
+        responseNote: clip(d.responseNote, 400),
+        status: 'published',
+        updatedByName: name,
+      },
     });
     count++;
   }
 
   const revId = sanitizeId(`rev-seed-${Date.now()}`);
-  batch.set(doc(db, 'cms_revisions', revId), {
+  writes.push({
+    op: 'create',
+    collection: 'cms_revisions',
     id: revId,
-    editorUid: uid,
-    editorName: name,
-    contentType: 'seed',
-    docId: 'starter-pack',
-    title: `Seeded ${count} starter county records`,
-    action: 'Initialized CMS database',
-    createdAt: serverTimestamp(),
+    data: {
+      editorName: name,
+      contentType: 'seed',
+      docId: 'starter-pack',
+      title: `Seeded ${count} starter county records`,
+      action: 'Initialized CMS database',
+    },
   });
 
   try {
-    await batch.commit();
+    await commitWrites(writes);
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, 'cms_starter_seed');
+    handleDataError(err, OperationType.WRITE, 'cms_starter_seed');
   }
   return count;
 }
@@ -1063,18 +983,22 @@ export async function submitStaffAccessRequest(payload: {
 }): Promise<void> {
   const uid = sanitizeId(payload.uid);
   try {
-    await setDoc(doc(db, 'staff_requests', uid), {
-      uid,
-      email: clip(payload.email, 160, 'staff@montgomerycountymd.gov'),
-      displayName: clip(payload.displayName, 120, 'County Staff'),
-      requestedDepartmentId: sanitizeId(payload.requestedDepartmentId, 64, 'ALL'),
-      reason: clip(payload.reason, 400, 'Requesting content editor access.'),
-      status: 'pending',
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await commitWrites([
+      {
+        op: 'create',
+        collection: 'staff_requests',
+        id: uid,
+        data: {
+          email: clip(payload.email, 160, 'staff@montgomerycountymd.gov'),
+          displayName: clip(payload.displayName, 120, 'County Staff'),
+          requestedDepartmentId: sanitizeId(payload.requestedDepartmentId, 64, 'ALL'),
+          reason: clip(payload.reason, 400, 'Requesting content editor access.'),
+          status: 'pending',
+        },
+      },
+    ]);
   } catch (err) {
-    handleFirestoreError(err, OperationType.CREATE, `staff_requests/${uid}`);
+    handleDataError(err, OperationType.CREATE, `staff_requests/${uid}`);
   }
 }
 
@@ -1083,15 +1007,14 @@ export async function loadAdminStaffDirectory(): Promise<{
   requests: StaffRequestRecord[];
 }> {
   try {
-    const [staffSnap, reqSnap] = await Promise.all([
-      getDocs(query(collection(db, 'staff_users'), limit(100))),
-      getDocs(query(collection(db, 'staff_requests'), limit(100))),
+    const [staffRows, requestRows] = await Promise.all([
+      listRecords('staff_users', { all: true, limit: 100 }),
+      listRecords('staff_requests', { all: true, limit: 100 }),
     ]);
 
-    const staff = staffSnap.docs.map((s) => {
-      const d = s.data();
+    const staff = staffRows.map((d) => {
       return {
-        uid: s.id,
+        uid: d.id,
         email: String(d.email || ''),
         displayName: String(d.displayName || ''),
         role: (d.role as StaffRole) || 'reviewer',
@@ -1101,10 +1024,9 @@ export async function loadAdminStaffDirectory(): Promise<{
       };
     });
 
-    const requests = reqSnap.docs.map((r) => {
-      const d = r.data();
+    const requests = requestRows.map((d) => {
       return {
-        uid: r.id,
+        uid: d.id,
         email: String(d.email || ''),
         displayName: String(d.displayName || ''),
         requestedDepartmentId: String(d.requestedDepartmentId || 'ALL'),
@@ -1116,7 +1038,7 @@ export async function loadAdminStaffDirectory(): Promise<{
 
     return { staff, requests };
   } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'staff_users');
+    handleDataError(err, OperationType.LIST, 'staff_users');
   }
 }
 
@@ -1134,44 +1056,52 @@ export async function upsertStaffMember(
 ): Promise<void> {
   const uid = sanitizeId(member.uid);
   const dept = sanitizeId(member.departmentId, 64, 'ALL');
-  const batch = writeBatch(db);
+  const writes: DataWrite[] = [];
 
   if (isExisting) {
-    batch.update(doc(db, 'staff_users', uid), {
-      displayName: clip(member.displayName, 120, 'County Staff'),
-      email: clip(member.email, 160),
-      role: member.role,
-      departmentId: dept,
-      active: member.active,
-      updatedAt: serverTimestamp(),
+    writes.push({
+      op: 'update',
+      collection: 'staff_users',
+      id: uid,
+      data: {
+        displayName: clip(member.displayName, 120, 'County Staff'),
+        email: clip(member.email, 160),
+        role: member.role,
+        departmentId: dept,
+        active: member.active,
+      },
     });
   } else {
-    batch.set(doc(db, 'staff_users', uid), {
-      uid,
-      email: clip(member.email, 160),
-      displayName: clip(member.displayName, 120, 'County Staff'),
-      role: member.role,
-      departmentId: dept,
-      active: member.active,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
+    writes.push({
+      op: 'create',
+      collection: 'staff_users',
+      id: uid,
+      data: {
+        email: clip(member.email, 160),
+        displayName: clip(member.displayName, 120, 'County Staff'),
+        role: member.role,
+        departmentId: dept,
+        active: member.active,
+      },
     });
   }
 
   if (member.role === 'admin' && member.active) {
-    batch.set(doc(db, 'admins', uid), {
-      uid,
-      email: clip(member.email, 160),
-      displayName: clip(member.displayName, 120, 'Site Admin'),
-      grantedBy: sanitizeId(actor.uid),
-      createdAt: serverTimestamp(),
+    writes.push({
+      op: 'create',
+      collection: 'admins',
+      id: uid,
+      data: {
+        email: clip(member.email, 160),
+        displayName: clip(member.displayName, 120, 'Site Admin'),
+      },
     });
   }
 
   try {
-    await batch.commit();
+    await commitWrites(writes);
   } catch (err) {
-    handleFirestoreError(err, isExisting ? OperationType.UPDATE : OperationType.CREATE, `staff_users/${uid}`);
+    handleDataError(err, isExisting ? OperationType.UPDATE : OperationType.CREATE, `staff_users/${uid}`);
   }
 
   await writeRevision(
@@ -1191,38 +1121,46 @@ export async function approveStaffRequest(
 ): Promise<void> {
   const uid = sanitizeId(req.uid);
   const dept = sanitizeId(departmentId, 64, 'ALL');
-  const batch = writeBatch(db);
+  const writes: DataWrite[] = [];
 
-  batch.set(doc(db, 'staff_users', uid), {
-    uid,
-    email: clip(req.email, 160),
-    displayName: clip(req.displayName, 120, 'County Staff'),
-    role,
-    departmentId: dept,
-    active: true,
-    createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp(),
+  writes.push({
+    op: 'create',
+    collection: 'staff_users',
+    id: uid,
+    data: {
+      email: clip(req.email, 160),
+      displayName: clip(req.displayName, 120, 'County Staff'),
+      role,
+      departmentId: dept,
+      active: true,
+    },
   });
 
   if (role === 'admin') {
-    batch.set(doc(db, 'admins', uid), {
-      uid,
-      email: clip(req.email, 160),
-      displayName: clip(req.displayName, 120, 'Site Admin'),
-      grantedBy: sanitizeId(actor.uid),
-      createdAt: serverTimestamp(),
+    writes.push({
+      op: 'create',
+      collection: 'admins',
+      id: uid,
+      data: {
+        email: clip(req.email, 160),
+        displayName: clip(req.displayName, 120, 'Site Admin'),
+      },
     });
   }
 
-  batch.update(doc(db, 'staff_requests', uid), {
-    status: 'approved',
-    updatedAt: serverTimestamp(),
+  writes.push({
+    op: 'update',
+    collection: 'staff_requests',
+    id: uid,
+    data: {
+      status: 'approved',
+    },
   });
 
   try {
-    await batch.commit();
+    await commitWrites(writes);
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, `staff_requests/${uid}`);
+    handleDataError(err, OperationType.WRITE, `staff_requests/${uid}`);
   }
 
   await writeRevision(actor, 'staff', uid, `${req.displayName} (${role} · ${dept})`, 'Approved access');
@@ -1231,12 +1169,9 @@ export async function approveStaffRequest(
 export async function declineStaffRequest(uid: string, displayName: string, actor: EditorActor): Promise<void> {
   const safeUid = sanitizeId(uid);
   try {
-    await updateDoc(doc(db, 'staff_requests', safeUid), {
-      status: 'declined',
-      updatedAt: serverTimestamp(),
-    });
+    await saveRecord('staff_requests', safeUid, { status: 'declined' }, true);
   } catch (err) {
-    handleFirestoreError(err, OperationType.UPDATE, `staff_requests/${safeUid}`);
+    handleDataError(err, OperationType.UPDATE, `staff_requests/${safeUid}`);
   }
   await writeRevision(actor, 'staff', safeUid, displayName, 'Declined access');
 }
@@ -1248,14 +1183,14 @@ export async function removeStaffMember(
 ): Promise<void> {
   const safeUid = sanitizeId(uid);
   try {
-    await deleteDoc(doc(db, 'staff_users', safeUid));
+    await deleteRecord('staff_users', safeUid);
     if (safeUid !== actor.uid) {
-      await deleteDoc(doc(db, 'admins', safeUid)).catch(() => {
+      await deleteRecord('admins', safeUid).catch(() => {
         // Admin record may not exist for editor/reviewer
       });
     }
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `staff_users/${safeUid}`);
+    handleDataError(err, OperationType.DELETE, `staff_users/${safeUid}`);
   }
   await writeRevision(actor, 'staff', safeUid, displayName, 'Removed staff member');
 }
@@ -1264,19 +1199,16 @@ export async function removeStaffMember(
 // Legacy URL Redirect Map & ROT Triage (Staff read, Admin write)
 // -----------------------------------------------------------------------------
 
-export async function loadRedirectsFromFirestore(): Promise<CMSRedirectRecord[]> {
+export async function loadRedirectsFromDatabase(): Promise<CMSRedirectRecord[]> {
   try {
-    const snap = await getDocs(
-      query(collection(db, 'cms_redirects'), orderBy('updatedAt', 'desc'), limit(200)),
-    );
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
+    const rows = await listRecords('cms_redirects', { all: true, limit: 200 });
+    return rows.map((d) => {
       const rawCode = Number(d.statusCode);
       const statusCode: 301 | 302 | 410 = rawCode === 302 || rawCode === 410 ? rawCode : 301;
       const disp: RedirectDisposition =
         d.disposition === 'migrate' || d.disposition === 'archive' ? d.disposition : 'redirect';
       return {
-        id: docSnap.id,
+        id: d.id,
         legacyPath: String(d.legacyPath || ''),
         targetRoute: String(d.targetRoute || '#services'),
         departmentId: String(d.departmentId || 'pio'),
@@ -1287,11 +1219,11 @@ export async function loadRedirectsFromFirestore(): Promise<CMSRedirectRecord[]>
       };
     });
   } catch (err) {
-    handleFirestoreError(err, OperationType.LIST, 'cms_redirects');
+    handleDataError(err, OperationType.LIST, 'cms_redirects');
   }
 }
 
-export async function saveRedirectToFirestore(
+export async function saveRedirectToDatabase(
   entry: {
     id?: string;
     legacyPath: string;
@@ -1318,54 +1250,40 @@ export async function saveRedirectToFirestore(
     disposition: entry.disposition,
     statusCode: entry.statusCode,
     note: clip(entry.note, 300, ''),
-    updatedBy: sanitizeId(actor.uid),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(doc(db, 'cms_redirects', id), common);
-    } else {
-      await setDoc(doc(db, 'cms_redirects', id), {
-        id,
-        ...common,
-        createdBy: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_redirects', id, common, existsInDb);
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_redirects/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_redirects/${id}`);
   }
 
   await writeRevision(actor, 'redirect', id, `${safeLegacy} → ${safeTarget}`, `${entry.statusCode} ${entry.disposition}`);
   return id;
 }
 
-export async function deleteRedirectFromFirestore(
+export async function deleteRedirectFromDatabase(
   id: string,
   legacyPath: string,
   actor: EditorActor,
 ): Promise<void> {
   const safeId = sanitizeId(id, 128, 'redir');
   try {
-    await deleteDoc(doc(db, 'cms_redirects', safeId));
+    await deleteRecord('cms_redirects', safeId);
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `cms_redirects/${safeId}`);
+    handleDataError(err, OperationType.DELETE, `cms_redirects/${safeId}`);
   }
   await writeRevision(actor, 'redirect', safeId, legacyPath, 'Removed redirect');
 }
 
 export async function loadPublicActiveRedirects(): Promise<CMSRedirectRecord[]> {
   try {
-    const snap = await getDocs(
-      query(collection(db, 'cms_redirects'), where('statusCode', '==', 301), limit(200)),
-    );
-    return snap.docs.map((docSnap) => {
-      const d = docSnap.data();
+    const rows = await listRecords('cms_redirects', { all: false, limit: 200 });
+    return rows.map((d) => {
       const disp: RedirectDisposition =
         d.disposition === 'migrate' || d.disposition === 'archive' ? d.disposition : 'redirect';
       return {
-        id: docSnap.id,
+        id: d.id,
         legacyPath: String(d.legacyPath || ''),
         targetRoute: String(d.targetRoute || '#search'),
         departmentId: String(d.departmentId || 'pio'),
@@ -1384,7 +1302,7 @@ export async function loadPublicActiveRedirects(): Promise<CMSRedirectRecord[]> 
 // County Documents, PDFs & Accessible Media Library
 // -----------------------------------------------------------------------------
 
-export async function saveDocumentToFirestore(
+export async function saveDocumentToDatabase(
   draft: CMSDocument,
   status: WorkflowStatus,
   actor: EditorActor,
@@ -1415,39 +1333,27 @@ export async function saveDocumentToFirestore(
     status,
     reviewDueDate: clipIsoDate(draft.meta?.reviewDueDate),
     expiresAt: clipIsoDate(draft.meta?.expiresAt),
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(doc(db, 'cms_documents', id), editableFields);
-    } else {
-      await setDoc(doc(db, 'cms_documents', id), {
-        id,
-        departmentId: safeDeptId,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_documents', id, editableFields, existsInDb, { departmentId: safeDeptId });
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_documents/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_documents/${id}`);
   }
   await writeRevision(actor, 'document', id, editableFields.title, status);
 }
 
-export async function deleteDocumentFromFirestore(
+export async function deleteDocumentFromDatabase(
   id: string,
   title: string,
   actor: EditorActor,
 ): Promise<void> {
   const safeId = sanitizeId(id, 128, 'doc');
   try {
-    await deleteDoc(doc(db, 'cms_documents', safeId));
+    await deleteRecord('cms_documents', safeId);
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `cms_documents/${safeId}`);
+    handleDataError(err, OperationType.DELETE, `cms_documents/${safeId}`);
   }
   await writeRevision(actor, 'document', safeId, title, 'Deleted document');
 }
@@ -1456,7 +1362,7 @@ export async function deleteDocumentFromFirestore(
 // Hub Banner Photography Overrides (Public published read, Dept Editor / Admin write)
 // -----------------------------------------------------------------------------
 
-export async function saveHubMediaToFirestore(
+export async function saveHubMediaToDatabase(
   draft: CMSHubMedia,
   status: WorkflowStatus,
   actor: EditorActor,
@@ -1484,39 +1390,27 @@ export async function saveHubMediaToFirestore(
     imageAlt,
     caption: clip(draft.caption, 240, ''),
     status,
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(doc(db, 'cms_hub_media', id), editableFields);
-    } else {
-      await setDoc(doc(db, 'cms_hub_media', id), {
-        id,
-        departmentId: safeDeptId,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_hub_media', id, editableFields, existsInDb, { departmentId: safeDeptId });
   } catch (err) {
-    handleFirestoreError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_hub_media/${id}`);
+    handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_hub_media/${id}`);
   }
   await writeRevision(actor, 'hub_media', id, editableFields.hubLabel, status);
 }
 
-export async function deleteHubMediaFromFirestore(
+export async function deleteHubMediaFromDatabase(
   id: string,
   hubLabel: string,
   actor: EditorActor,
 ): Promise<void> {
   const safeId = sanitizeId(id, 64, 'hub');
   try {
-    await deleteDoc(doc(db, 'cms_hub_media', safeId));
+    await deleteRecord('cms_hub_media', safeId);
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `cms_hub_media/${safeId}`);
+    handleDataError(err, OperationType.DELETE, `cms_hub_media/${safeId}`);
   }
   await writeRevision(actor, 'hub_media', safeId, hubLabel, 'Reset banner to default');
 }
@@ -1525,7 +1419,7 @@ export async function deleteHubMediaFromFirestore(
 // Visual Page Builder Layouts (Wix-like per-page hero overrides + modular blocks)
 // -----------------------------------------------------------------------------
 
-export async function savePageLayoutToFirestore(
+export async function savePageLayoutToDatabase(
   draft: CMSPageLayout,
   status: WorkflowStatus,
   actor: EditorActor,
@@ -1565,25 +1459,13 @@ export async function savePageLayoutToFirestore(
     blocksJson,
     blockCount: sanitizedBlocks.length,
     status,
-    updatedBy: sanitizeId(actor.uid),
     updatedByName: clip(actor.displayName, 120, 'County Staff'),
-    updatedAt: serverTimestamp(),
   };
 
   try {
-    if (existsInDb) {
-      await updateDoc(doc(db, 'cms_page_layouts', id), editableFields);
-    } else {
-      await setDoc(doc(db, 'cms_page_layouts', id), {
-        id,
-        departmentId: safeDeptId,
-        ...editableFields,
-        authorId: sanitizeId(actor.uid),
-        createdAt: serverTimestamp(),
-      });
-    }
+    await saveRecord('cms_page_layouts', id, editableFields, existsInDb, { departmentId: safeDeptId });
   } catch (err) {
-    handleFirestoreError(
+    handleDataError(
       err,
       existsInDb ? OperationType.UPDATE : OperationType.CREATE,
       `cms_page_layouts/${id}`,
@@ -1592,16 +1474,16 @@ export async function savePageLayoutToFirestore(
   await writeRevision(actor, 'page_layout', id, editableFields.pageTitle, status);
 }
 
-export async function deletePageLayoutFromFirestore(
+export async function deletePageLayoutFromDatabase(
   id: string,
   pageTitle: string,
   actor: EditorActor,
 ): Promise<void> {
   const safeId = sanitizeId(id, 64, 'page');
   try {
-    await deleteDoc(doc(db, 'cms_page_layouts', safeId));
+    await deleteRecord('cms_page_layouts', safeId);
   } catch (err) {
-    handleFirestoreError(err, OperationType.DELETE, `cms_page_layouts/${safeId}`);
+    handleDataError(err, OperationType.DELETE, `cms_page_layouts/${safeId}`);
   }
   await writeRevision(actor, 'page_layout', safeId, pageTitle, 'Reset page layout to default');
 }

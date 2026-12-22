@@ -3,7 +3,7 @@ import type { CMSDepartment } from '../types/cms';
 export type PortalPageGroup = 'Core Pages' | 'County Hubs' | 'Department Microsites';
 
 export interface EditablePortalPage {
-  id: string; // Firestore cms_page_layouts doc ID (matches ^[a-zA-Z0-9_-]+$)
+  id: string; // cms_page_layouts record ID (matches ^[a-zA-Z0-9_-]+$)
   label: string;
   shortLabel: string;
   routeHash: string;

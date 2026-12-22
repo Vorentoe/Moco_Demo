@@ -14,10 +14,10 @@ import {
   resolveMediaImageSrc,
 } from '../lib/countyMedia';
 import {
-  deleteHubMediaFromFirestore,
-  saveHubMediaToFirestore,
+  deleteHubMediaFromDatabase,
+  saveHubMediaToDatabase,
   type EditorActor,
-} from '../services/cmsFirestore';
+} from '../services/cmsData';
 import { getReadableErrorMessage } from '../lib/firebase';
 import { AccessibleImage } from './AccessibleImage';
 
@@ -78,7 +78,7 @@ export function CMSHubMediaPanel({
     }
     setBusy(true);
     try {
-      await saveHubMediaToFirestore(
+      await saveHubMediaToDatabase(
         editingHub,
         status,
         actor,
@@ -97,7 +97,7 @@ export function CMSHubMediaPanel({
   const handleReset = async (hub: CMSHubMedia) => {
     setBusy(true);
     try {
-      await deleteHubMediaFromFirestore(hub.id, hub.hubLabel, actor);
+      await deleteHubMediaFromDatabase(hub.id, hub.hubLabel, actor);
       await onRefresh();
       onFlash(`Reset "${hub.hubLabel}" banner back to the county default photo.`);
       setConfirmResetId(null);

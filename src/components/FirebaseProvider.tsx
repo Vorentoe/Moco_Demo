@@ -7,15 +7,12 @@ import {
   type ReactNode,
 } from 'react';
 import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
 import {
   auth,
-  db,
   googleProvider,
-  handleFirestoreError,
   isBootstrapAdminEmail,
-  OperationType,
 } from '../lib/firebase';
+import { loadMyAccess } from '../lib/dataClient';
 
 export type StaffRole = 'admin' | 'editor' | 'reviewer';
 
@@ -61,38 +58,15 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
 
     setStaffLoading(true);
     try {
-      const bootstrap = isBootstrapAdminEmail(u.email, u.emailVerified);
-      let adminFound = bootstrap;
-
-      if (!adminFound) {
-        try {
-          const adminSnap = await getDoc(doc(db, 'admins', u.uid));
-          adminFound = adminSnap.exists();
-        } catch (err) {
-          handleFirestoreError(err, OperationType.GET, `admins/${u.uid}`);
-        }
-      }
-
-      let profile: StaffProfile | null = null;
-      try {
-        const staffSnap = await getDoc(doc(db, 'staff_users', u.uid));
-        if (staffSnap.exists()) {
-          const data = staffSnap.data();
-          profile = {
-            uid: String(data.uid || u.uid),
-            email: String(data.email || u.email || ''),
-            displayName: String(data.displayName || u.displayName || 'County Staff'),
-            role: (data.role as StaffRole) || 'reviewer',
-            departmentId: String(data.departmentId || 'ALL'),
-            active: Boolean(data.active),
-          };
-          if (profile.active && profile.role === 'admin') {
-            adminFound = true;
-          }
-        }
-      } catch (err) {
-        handleFirestoreError(err, OperationType.GET, `staff_users/${u.uid}`);
-      }
+      const { isAdmin: adminFound, profile: data } = await loadMyAccess();
+      const profile: StaffProfile | null = data && {
+        uid: String(data.id || u.uid),
+        email: String(data.email || u.email || ''),
+        displayName: String(data.displayName || u.displayName || 'County Staff'),
+        role: (data.role as StaffRole) || 'reviewer',
+        departmentId: String(data.departmentId || 'ALL'),
+        active: Boolean(data.active),
+      };
 
       setIsAdmin(adminFound);
       setStaffProfile(profile);

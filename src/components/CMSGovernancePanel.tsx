@@ -15,13 +15,13 @@ import {
   type CMSRedirectRecord,
 } from '../types/cms';
 import {
-  saveAlertToFirestore,
-  saveDocumentToFirestore,
-  saveEventToFirestore,
-  saveNewsToFirestore,
-  saveServiceToFirestore,
+  saveAlertToDatabase,
+  saveDocumentToDatabase,
+  saveEventToDatabase,
+  saveNewsToDatabase,
+  saveServiceToDatabase,
   type EditorActor,
-} from '../services/cmsFirestore';
+} from '../services/cmsData';
 import { getReadableErrorMessage } from '../lib/firebase';
 
 interface CMSGovernancePanelProps {
@@ -189,27 +189,27 @@ export function CMSGovernancePanel({
       if (flag.kind === 'alert') {
         const item = store.alerts.find((a) => a.id === flag.id);
         if (item) {
-          await saveAlertToFirestore(item, 'archived', actor, persistedIds.alerts.has(item.id));
+          await saveAlertToDatabase(item, 'archived', actor, persistedIds.alerts.has(item.id));
         }
       } else if (flag.kind === 'news') {
         const item = store.news.find((n) => n.id === flag.id);
         if (item) {
-          await saveNewsToFirestore(item, 'pio', 'archived', actor, persistedIds.news.has(item.id));
+          await saveNewsToDatabase(item, 'pio', 'archived', actor, persistedIds.news.has(item.id));
         }
       } else if (flag.kind === 'event') {
         const item = store.events.find((e) => e.id === flag.id);
         if (item) {
-          await saveEventToFirestore(item, 'pio', 'archived', actor, persistedIds.events.has(item.id));
+          await saveEventToDatabase(item, 'pio', 'archived', actor, persistedIds.events.has(item.id));
         }
       } else if (flag.kind === 'service') {
         const item = store.services.find((s) => s.id === flag.id);
         if (item) {
-          await saveServiceToFirestore(item, 'archived', actor, persistedIds.services.has(item.id));
+          await saveServiceToDatabase(item, 'archived', actor, persistedIds.services.has(item.id));
         }
       } else if (flag.kind === 'document') {
         const item = store.documents.find((d) => d.id === flag.id);
         if (item) {
-          await saveDocumentToFirestore(
+          await saveDocumentToDatabase(
             item,
             'archived',
             actor,
@@ -410,8 +410,8 @@ export function CMSGovernancePanel({
             {[
               {
                 done: true,
-                label: 'Standalone Firestore CMS & security rules deployed',
-                detail: 'Review firestore.rules with County IT before full public DNS cutover.',
+                label: 'Standalone Postgres CMS & server access rules in place',
+                detail: 'Review server/schema.ts and server/dataApi.ts with County IT before full public DNS cutover.',
               },
               {
                 done: true,

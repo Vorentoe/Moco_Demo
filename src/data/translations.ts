@@ -24,6 +24,7 @@ export interface TranslationPack {
   searchAria: string;
   popularTasks: string;
   noResults: string;
+  hubsHeading: string;
   hubHhsTitle: string;
   hubHhsMeta: string;
   hubHousingTitle: string;
@@ -138,6 +139,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Search Montgomery County services, departments, news, and events',
     popularTasks: 'Common tasks',
     noResults: 'No matching county resources found. Try another keyword or contact MC311.',
+    hubsHeading: 'Browse by topic',
     hubHhsTitle: 'Food, Health & Bills (HHS)',
     hubHhsMeta: 'SNAP · Medicaid rules · Energy aid',
     hubHousingTitle: 'Housing & Rent Support',
@@ -256,6 +258,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Buscar servicios del Condado de Montgomery',
     popularTasks: 'Tareas frecuentes',
     noResults: 'No se encontraron resultados. Intente otra palabra o llame al MC311.',
+    hubsHeading: 'Explorar por tema',
     hubHhsTitle: 'Alimentos, Salud y Ayuda (HHS)',
     hubHhsMeta: 'SNAP · Medicaid · Ayuda de energía',
     hubHousingTitle: 'Vivienda y Alquiler',
@@ -374,6 +377,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Rechercher dans le portail du comté de Montgomery',
     popularTasks: 'Tâches courantes',
     noResults: 'Aucun résultat trouvé. Essayez un autre mot-clé ou appelez le MC311.',
+    hubsHeading: 'Parcourir par thème',
     hubHhsTitle: 'Aide Alimentaire, Santé (HHS)',
     hubHhsMeta: 'SNAP · Medicaid · Aide énergie',
     hubHousingTitle: 'Logement et Loyer',
@@ -492,6 +496,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: '搜索蒙哥马利县政府服务与部门',
     popularTasks: '常用服务',
     noResults: '未找到相关结果。请更换关键词或拨打 MC311。',
+    hubsHeading: '按主题浏览',
     hubHhsTitle: '食品、健康与补助 (HHS)',
     hubHhsMeta: 'SNAP · 医保规则 · 能源补助',
     hubHousingTitle: '住房与租金支持',

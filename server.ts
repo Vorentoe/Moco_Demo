@@ -3,6 +3,9 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
+import { createFirebaseVerifier } from './server/auth.ts';
+import { createDataRouter } from './server/dataApi.ts';
+import { createPool } from './server/db.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -263,6 +266,21 @@ async function startServer() {
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+
+  const databaseUrl = process.env.DATABASE_URL;
+  if (!databaseUrl) {
+    console.warn('DATABASE_URL is not set: the site will show built-in content and staff editing is off.');
+  }
+  const { projectId } = JSON.parse(fs.readFileSync('firebase-applet-config.json', 'utf8')) as {
+    projectId: string;
+  };
+  app.use(
+    '/api/data',
+    createDataRouter({
+      pool: databaseUrl ? createPool(databaseUrl) : null,
+      verifyToken: createFirebaseVerifier(projectId),
+    }),
+  );
 
   app.post('/api/search', async (req, res) => {
     const ai = getAiClient();

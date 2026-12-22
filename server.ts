@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
 import { createFirebaseVerifier } from './server/auth.ts';
+import { createCollectionDayRouter } from './server/collectionDay.ts';
 import { createDataRouter } from './server/dataApi.ts';
 import { createPool } from './server/db.ts';
 
@@ -281,6 +282,8 @@ async function startServer() {
       verifyToken: createFirebaseVerifier(projectId),
     }),
   );
+
+  app.use('/api/collection-day', createCollectionDayRouter());
 
   app.post('/api/search', async (req, res) => {
     const ai = getAiClient();

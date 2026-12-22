@@ -234,7 +234,7 @@ function buildIndex(): IndexedEntry[] {
     id: 'collection-day',
     title: 'Find your trash & recycling pickup day',
     answer:
-      'Pickup days depend on your street address. Use the county address lookup to get your exact day. Rockville, Gaithersburg, and Takoma Park run their own collection.',
+      'Pickup days depend on your street address. Enter your address to see your day and any holiday change. Rockville, Gaithersburg, Takoma Park, and some smaller towns run their own collection.',
     sourceLabel: 'Collection Day Lookup',
     actionLabel: 'Look up your address',
     searchText:

@@ -81,7 +81,7 @@ export function buildCountyRagChunks(data: {
       id: 'hub-schedule',
       title: 'Trash & Recycling Schedule Hub',
       route: '#schedule',
-      text: 'Route #schedule — Trash, Recycling, Yard Trim & Bulk Pickup Schedule. Pickup days depend on street address; the page links to the official county address lookup. Never state a pickup day for a ZIP code or neighborhood; send the resident to the address lookup. Rockville, Gaithersburg, and Takoma Park run their own collection.',
+      text: 'Route #schedule — Trash, Recycling, Yard Trim & Bulk Pickup Schedule. Pickup days depend on street address; residents can enter their address on this page to see their day and any holiday change. Never state a pickup day for a ZIP code or neighborhood; send the resident to the address lookup. Rockville, Gaithersburg, Takoma Park, and some smaller towns run their own collection.',
     },
     {
       id: 'hub-mc311',

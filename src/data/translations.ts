@@ -1,4 +1,4 @@
-import type { LanguageCode } from '../types/county';
+import type { LanguageCode, Weekday } from '../types/county';
 
 export interface TranslationPack {
   langName: string;
@@ -64,6 +64,25 @@ export interface TranslationPack {
   scheduleDropOffNote: string;
   scheduleReportMissed: string;
   scheduleBulk: string;
+  scheduleAddressLabel: string;
+  scheduleAddressHint: string;
+  scheduleSubmit: string;
+  scheduleLoading: string;
+  scheduleRecycling: string;
+  scheduleTrash: string;
+  scheduleNext: string;
+  scheduleMoved: string;
+  schedulePrivate: string;
+  scheduleNoRecycling: string;
+  scheduleEligible: string;
+  scheduleTown: string;
+  scheduleTownLink: string;
+  scheduleNoService: string;
+  scheduleChoose: string;
+  scheduleNotFound: string;
+  scheduleError: string;
+  schedulePrivacy: string;
+  scheduleDays: Record<Weekday, string>;
   departmentsHeading: string;
   departmentsSubheading: string;
   departmentsSearchPlaceholder: string;
@@ -177,14 +196,33 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: 'Jobs & Careers',
     scheduleHeading: 'Check Your Collection Schedule',
     scheduleSubheading:
-      'Your pickup day depends on your street address. Use the county lookup to get your exact day and services.',
-    scheduleOfficialBtn: 'Find my day by address',
+      'Your pickup day depends on your street address. Enter it to see your day and any holiday change.',
+    scheduleOfficialBtn: 'Check on the county site',
     scheduleGoodToKnow: 'Good to know',
-    scheduleCityNote: 'Rockville, Gaithersburg, and Takoma Park run their own collection. If you live in one of these cities, check with your city.',
+    scheduleCityNote: 'Rockville, Gaithersburg, Takoma Park, and some smaller towns run their own collection.',
     scheduleSetOutNote: 'Set carts and bins at the curb by 7:00 AM on your collection day.',
     scheduleDropOffNote: 'You can also drop items off at the Shady Grove Transfer Station, 16101 Frederick Road.',
     scheduleReportMissed: 'Report missed pickup',
     scheduleBulk: 'Schedule bulk pickup',
+    scheduleAddressLabel: 'Street address',
+    scheduleAddressHint: 'Example: 10111 Parkwood Dr',
+    scheduleSubmit: 'Find my pickup day',
+    scheduleLoading: 'Looking up your address…',
+    scheduleRecycling: 'Recycling and yard trim',
+    scheduleTrash: 'Trash',
+    scheduleNext: 'Next pickup: {date}',
+    scheduleMoved: 'Moved one day later because of a holiday.',
+    schedulePrivate: 'The county doesn’t collect trash here. Contact your private hauler or HOA.',
+    scheduleNoRecycling: 'No county recycling pickup found.',
+    scheduleEligible: 'County pickup is for single-family homes and townhomes. If this is an apartment, condo, or business, ask your building manager.',
+    scheduleTown: '{town} runs its own collection, so its schedule may differ from the county’s.',
+    scheduleTownLink: 'See {town} schedule',
+    scheduleNoService: 'We didn’t find county pickup at this address. Check on the county site or call 311.',
+    scheduleChoose: 'Which address is yours?',
+    scheduleNotFound: 'We couldn’t find that address. Include the house number and street name, such as 10111 Parkwood Dr.',
+    scheduleError: 'We can’t look up addresses right now. Check on the county site or call 311.',
+    schedulePrivacy: 'We send your address to the county’s map service to find your day. We don’t save it.',
+    scheduleDays: { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday' },
     departmentsHeading: 'Departments & Agencies',
     departmentsSubheading:
       'Direct phone numbers, TTY lines, addresses, and office hours for Montgomery County departments.',
@@ -300,14 +338,33 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: 'Empleos',
     scheduleHeading: 'Consulte su Horario de Recolección',
     scheduleSubheading:
-      'Su día de recolección depende de su dirección. Use la búsqueda del condado para ver su día exacto y sus servicios.',
-    scheduleOfficialBtn: 'Buscar mi día por dirección',
+      'Su día de recolección depende de su dirección. Escríbala para ver su día y cualquier cambio por feriado.',
+    scheduleOfficialBtn: 'Consultar en el sitio del condado',
     scheduleGoodToKnow: 'Información útil',
-    scheduleCityNote: 'Rockville, Gaithersburg y Takoma Park tienen su propio servicio de recolección. Si vive en una de estas ciudades, consulte con su ciudad.',
+    scheduleCityNote: 'Rockville, Gaithersburg, Takoma Park y algunos pueblos más pequeños tienen su propio servicio de recolección.',
     scheduleSetOutNote: 'Coloque los contenedores en la acera antes de las 7:00 a. m. el día de recolección.',
     scheduleDropOffNote: 'También puede llevar artículos a la estación Shady Grove Transfer Station, 16101 Frederick Road.',
     scheduleReportMissed: 'Reportar recolección omitida',
     scheduleBulk: 'Programar recolección de objetos grandes',
+    scheduleAddressLabel: 'Dirección',
+    scheduleAddressHint: 'Ejemplo: 10111 Parkwood Dr',
+    scheduleSubmit: 'Buscar mi día',
+    scheduleLoading: 'Buscando su dirección…',
+    scheduleRecycling: 'Reciclaje y restos de jardín',
+    scheduleTrash: 'Basura',
+    scheduleNext: 'Próxima recolección: {date}',
+    scheduleMoved: 'Se pasó un día después por un feriado.',
+    schedulePrivate: 'El condado no recoge la basura aquí. Comuníquese con su empresa privada o su asociación de propietarios (HOA).',
+    scheduleNoRecycling: 'No encontramos recolección de reciclaje del condado.',
+    scheduleEligible: 'El condado recoge en casas unifamiliares y casas adosadas. Si es un apartamento, condominio o negocio, pregunte al administrador del edificio.',
+    scheduleTown: '{town} tiene su propio servicio, así que su horario puede ser diferente al del condado.',
+    scheduleTownLink: 'Ver el horario de {town}',
+    scheduleNoService: 'No encontramos recolección del condado en esta dirección. Consulte el sitio del condado o llame al 311.',
+    scheduleChoose: '¿Cuál es su dirección?',
+    scheduleNotFound: 'No encontramos esa dirección. Incluya el número y el nombre de la calle, por ejemplo 10111 Parkwood Dr.',
+    scheduleError: 'No podemos buscar direcciones en este momento. Consulte el sitio del condado o llame al 311.',
+    schedulePrivacy: 'Enviamos su dirección al servicio de mapas del condado para encontrar su día. No la guardamos.',
+    scheduleDays: { monday: 'Lunes', tuesday: 'Martes', wednesday: 'Miércoles', thursday: 'Jueves', friday: 'Viernes' },
     departmentsHeading: 'Departamentos y Agencias',
     departmentsSubheading:
       'Teléfonos directos, líneas TTY, direcciones y horarios de los departamentos del condado.',
@@ -423,14 +480,33 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: 'Emplois',
     scheduleHeading: 'Vérifier Votre Jour de Collecte',
     scheduleSubheading:
-      'Votre jour de collecte dépend de votre adresse. Utilisez la recherche du comté pour connaître votre jour exact et vos services.',
-    scheduleOfficialBtn: 'Trouver mon jour par adresse',
+      'Votre jour de collecte dépend de votre adresse. Saisissez-la pour voir votre jour et tout changement lié à un jour férié.',
+    scheduleOfficialBtn: 'Vérifier sur le site du comté',
     scheduleGoodToKnow: 'Bon à savoir',
-    scheduleCityNote: 'Rockville, Gaithersburg et Takoma Park gèrent leur propre collecte. Si vous habitez l’une de ces villes, renseignez-vous auprès de votre ville.',
+    scheduleCityNote: 'Rockville, Gaithersburg, Takoma Park et quelques petites villes gèrent leur propre collecte.',
     scheduleSetOutNote: 'Placez les bacs au bord du trottoir avant 7 h le jour de la collecte.',
     scheduleDropOffNote: 'Vous pouvez aussi déposer des objets à la Shady Grove Transfer Station, 16101 Frederick Road.',
     scheduleReportMissed: 'Signaler une collecte manquée',
     scheduleBulk: 'Planifier la collecte des encombrants',
+    scheduleAddressLabel: 'Adresse',
+    scheduleAddressHint: 'Exemple : 10111 Parkwood Dr',
+    scheduleSubmit: 'Trouver mon jour',
+    scheduleLoading: 'Recherche de votre adresse…',
+    scheduleRecycling: 'Recyclage et déchets de jardin',
+    scheduleTrash: 'Ordures',
+    scheduleNext: 'Prochaine collecte : {date}',
+    scheduleMoved: 'Reportée d’un jour en raison d’un jour férié.',
+    schedulePrivate: 'Le comté ne collecte pas les ordures ici. Contactez votre prestataire privé ou votre association de propriétaires (HOA).',
+    scheduleNoRecycling: 'Aucune collecte de recyclage du comté trouvée.',
+    scheduleEligible: 'Le comté dessert les maisons individuelles et mitoyennes. Pour un appartement, une copropriété ou une entreprise, adressez-vous au gestionnaire de l’immeuble.',
+    scheduleTown: '{town} gère sa propre collecte ; son calendrier peut différer de celui du comté.',
+    scheduleTownLink: 'Voir le calendrier de {town}',
+    scheduleNoService: 'Aucune collecte du comté trouvée à cette adresse. Consultez le site du comté ou appelez le 311.',
+    scheduleChoose: 'Quelle est votre adresse ?',
+    scheduleNotFound: 'Adresse introuvable. Indiquez le numéro et le nom de la rue, par exemple 10111 Parkwood Dr.',
+    scheduleError: 'La recherche d’adresse est indisponible pour le moment. Consultez le site du comté ou appelez le 311.',
+    schedulePrivacy: 'Nous envoyons votre adresse au service cartographique du comté pour trouver votre jour. Nous ne la conservons pas.',
+    scheduleDays: { monday: 'Lundi', tuesday: 'Mardi', wednesday: 'Mercredi', thursday: 'Jeudi', friday: 'Vendredi' },
     departmentsHeading: 'Départements et Agences',
     departmentsSubheading:
       'Numéros de téléphone, lignes TTY, adresses et horaires d’ouverture officiels.',
@@ -545,14 +621,33 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: '职位招聘',
     scheduleHeading: '查询垃圾与回收时间表',
     scheduleSubheading:
-      '收运日期取决于您的街道地址。请使用县政府查询工具确认您的确切收运日和服务。',
-    scheduleOfficialBtn: '按地址查询收运日',
+      '收运日期取决于您的街道地址。输入地址即可查看收运日和节假日调整。',
+    scheduleOfficialBtn: '在县政府网站查询',
     scheduleGoodToKnow: '须知',
-    scheduleCityNote: 'Rockville、Gaithersburg 和 Takoma Park 自行负责垃圾收运。如果您住在这些城市，请向市政府查询。',
+    scheduleCityNote: 'Rockville、Gaithersburg、Takoma Park 和一些较小的市镇自行负责垃圾收运。',
     scheduleSetOutNote: '请在收运日早上 7:00 前将垃圾桶放到路边。',
     scheduleDropOffNote: '您也可以将物品送至 Shady Grove Transfer Station，地址：16101 Frederick Road。',
     scheduleReportMissed: '报告漏收',
     scheduleBulk: '预约大件清运',
+    scheduleAddressLabel: '街道地址',
+    scheduleAddressHint: '例如：10111 Parkwood Dr',
+    scheduleSubmit: '查询我的收运日',
+    scheduleLoading: '正在查询您的地址…',
+    scheduleRecycling: '回收物和庭院垃圾',
+    scheduleTrash: '垃圾',
+    scheduleNext: '下次收运：{date}',
+    scheduleMoved: '因节假日推迟一天。',
+    schedulePrivate: '县政府不在此处收运垃圾。请联系您的私营收运公司或业主协会 (HOA)。',
+    scheduleNoRecycling: '未找到县政府的回收服务。',
+    scheduleEligible: '县政府仅为独栋住宅和联排住宅提供收运。如果是公寓、共管公寓或商铺，请咨询楼宇管理员。',
+    scheduleTown: '{town} 自行负责收运，时间表可能与县政府不同。',
+    scheduleTownLink: '查看 {town} 的时间表',
+    scheduleNoService: '未找到该地址的县政府收运服务。请在县政府网站查询或拨打 311。',
+    scheduleChoose: '哪个是您的地址？',
+    scheduleNotFound: '找不到该地址。请输入门牌号和街道名称，例如 10111 Parkwood Dr。',
+    scheduleError: '目前无法查询地址。请在县政府网站查询或拨打 311。',
+    schedulePrivacy: '我们会将您的地址发送给县政府地图服务以查询收运日，不会保存。',
+    scheduleDays: { monday: '星期一', tuesday: '星期二', wednesday: '星期三', thursday: '星期四', friday: '星期五' },
     departmentsHeading: '县政府部门名录',
     departmentsSubheading: '查看各部门联系电话、TTY 听障专线、办公地址与服务时间。',
     departmentsSearchPlaceholder: '按名称或关键词筛选部门',

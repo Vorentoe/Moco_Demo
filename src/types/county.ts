@@ -151,3 +151,12 @@ export interface AccessibilityPrefs {
   readableSpacing: boolean;
   reducedMotion: boolean;
 }
+
+export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday';
+
+export type CollectionLookupResult =
+  | { status: 'county'; address: string; recyclingDay: Weekday | null; trashDay: Weekday | null }
+  | { status: 'town'; address: string; town: string; url: string }
+  | { status: 'no_service'; address: string }
+  | { status: 'choose'; options: string[] }
+  | { status: 'not_found' };

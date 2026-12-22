@@ -1914,6 +1914,7 @@ export default function App() {
 
                   <ScheduleLookup
                     t={t}
+                    language={prefs.language}
                     onOpenMC311={handleOpenMC311}
                   />
 

@@ -313,11 +313,11 @@ export function BusinessPage({
                   <p className="font-semibold text-primary-ink">Office of Procurement</p>
                   <p className="flex items-center gap-1.5 tabular-nums text-xs">
                     <Phone className="w-3.5 h-3.5 text-muted-ink" aria-hidden="true" />
-                    <span>240-740-7600</span>
+                    <span>240-777-9900</span>
                   </p>
                   <p className="flex items-start gap-1.5 text-xs text-muted-ink">
                     <MapPin className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>27 Courthouse Square, Suite 330, Rockville</span>
+                    <span>101 Monroe Street, 11th Floor, Rockville</span>
                   </p>
                 </li>
                 <li className="py-3 space-y-1">

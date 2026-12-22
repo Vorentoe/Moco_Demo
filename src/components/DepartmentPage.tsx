@@ -232,7 +232,7 @@ export function DepartmentPage({
                       {department.servicesCount} public services
                     </p>
                     <p className="mt-2 text-sm text-secondary-ink leading-relaxed">
-                      {department.responseNote || 'Support is available by phone, TTY, email, or MC311.'}
+                      {department.responseNote || 'Support is available by phone, TTY, or MC311.'}
                     </p>
                   </div>
                   <div className="pt-4 border-t border-hairline space-y-2 text-sm text-secondary-ink">
@@ -529,20 +529,22 @@ export function DepartmentPage({
                   <dd className="text-xs text-muted-ink">TTY: {department.tty}</dd>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5">
-                <Mail className="w-4 h-4 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="min-w-0">
-                  <dt className="sr-only">Email</dt>
-                  <dd>
-                    <a
-                      href={`mailto:${department.email}`}
-                      className="break-all accent-text hover:underline underline-offset-4"
-                    >
-                      {department.email}
-                    </a>
-                  </dd>
+              {department.email && (
+                <div className="flex items-start gap-2.5">
+                  <Mail className="w-4 h-4 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="min-w-0">
+                    <dt className="sr-only">Email</dt>
+                    <dd>
+                      <a
+                        href={`mailto:${department.email}`}
+                        className="break-all accent-text hover:underline underline-offset-4"
+                      >
+                        {department.email}
+                      </a>
+                    </dd>
+                  </div>
                 </div>
-              </div>
+              )}
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
                 <dd>{department.address}</dd>

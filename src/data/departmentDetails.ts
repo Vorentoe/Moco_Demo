@@ -18,9 +18,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Health and Human Services',
     abbreviation: 'DHHS',
     mission: 'Public health clinics, aging & disability services, food assistance, and crisis support.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-health-human-services/contact-department-health-human-services
+    // https://www.montgomerycountymd.gov/department-health-human-services/dhhs-offices
+    // https://www.montgomerycountymd.gov/department-health-human-services/about-us/behavioral-health-crisis-services/crisis-center
+    // https://www.montgomerycountymd.gov/mc311-contact-center/about-mc311
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'hhs.info@montgomerycountymd.gov',
+    email: 'HHSmail@montgomerycountymd.gov',
     address: '401 Hungerford Drive, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 42,
@@ -38,7 +43,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Public Health Services',
         description: 'Immunization clinics, maternal and child health, school health services, and community disease prevention.',
-        contact: '240-777-1755',
+        contact: '240-777-0311',
       },
       {
         name: 'Behavioral Health and Crisis Services',
@@ -47,7 +52,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         name: 'Child, Youth and Family Services',
-        description: 'Child welfare protection, early childhood care support, and family preservation programs.',
+        description: 'Child welfare protection, early childhood care support, and family preservation programs. The number below is the 24-hour hotline to report child abuse or neglect.',
         contact: '240-777-4417',
       },
     ],
@@ -68,8 +73,8 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         title: '24/7 Crisis Center',
-        description: 'Immediate walk-in and phone behavioral health support with no appointment required.',
-        eligibility: 'Free and confidential for all residents',
+        description: 'Free mental health crisis help by phone at 240-777-4000 or in person at 1301 Piccard Drive, Rockville. No appointment needed.',
+        eligibility: 'Montgomery County residents; bring a photo ID if you walk in',
       },
     ],
     locations: [
@@ -77,25 +82,24 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'DHHS Headquarters',
         address: '401 Hungerford Drive, Rockville, MD 20850',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free entrance · Accessible parking · Near Rockville Metro',
+        accessibility: 'Near the Rockville Metro station',
       },
       {
-        name: 'Silver Spring Regional Center',
+        name: 'DHHS Silver Spring Center',
         address: '8818 Georgia Avenue, Silver Spring, MD 20910',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Elevator access · Interpreter services on request',
+        hours: 'Mon–Fri, 8:30 AM – 5:00 PM · Limited public assistance help Tue 5:00 – 7:00 PM',
       },
       {
         name: 'Upcounty Regional Services Center',
         address: '12900 Middlebrook Road, Germantown, MD 20874',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'ADA entrance · Ground-floor intake desks',
+        hours: 'Mon–Fri, 7:45 AM – 5:00 PM (dental 8:00 AM – 4:00 PM)',
+        accessibility: 'Free accessible parking',
       },
     ],
     faqs: [
       {
         question: 'Can I speak with someone in a language other than English?',
-        answer: 'Yes. Call 311 (or 240-777-0311) for live phone interpretation in over 150 languages, or request an in-person interpreter when scheduling an intake visit.',
+        answer: 'Yes. Call 311 (or 240-777-0311) for phone interpretation in over 150 languages, Monday through Friday, 7 AM to 7 PM.',
       },
       {
         question: 'Who should I call for an immediate mental health crisis?',
@@ -103,14 +107,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         question: 'Do I need an appointment to apply for energy or food assistance?',
-        answer: 'Applying online or requesting a callback through MC311 is fastest. Walk-in hours are also offered at regional service centers during business days.',
+        answer: 'Call 311 (or 240-777-0311) to ask how to apply and which office to visit. The office locations and hours are listed on this page.',
       },
     ],
-    accessibilityNote: 'ASL interpreters, Braille/large-print forms, and accessible intake rooms are available at all DHHS clinics and regional offices.',
-    languagesNote: 'Multilingual staff and live interpretation in 150+ languages via MC311.',
+    languagesNote: 'Phone interpretation in 150+ languages through MC311.',
     featuredServiceIds: ['health-assistance', 'housing-tenant'],
     mc311Topic: 'Health & Energy Assistance Referral',
-    responseNote: 'Standard inquiries receive a response within 2 business days; crisis lines answer 24/7.',
     relatedIds: ['dhca', 'rec', 'oemhs'],
   },
   {
@@ -118,9 +120,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Department of Transportation',
     abbreviation: 'MCDOT',
     mission: 'Ride On transit, Flash BRT, roads, sidewalks, bridges, traffic signals, and public parking.',
-    phone: '240-777-7155',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-transportation/contact-mcdot
+    // https://www.montgomerycountymd.gov/department-transportation/services/commuter-services/trips-commuter-stores
+    // https://www.montgomerycountymd.gov/pothole-repair
+    // https://www.montgomerycountymd.gov/department-transportation/about-mcdot/divisions/transit-services/accessibility-mcdot-transit-services-montgomery-county-md
+    phone: '240-777-7170',
     tty: '301-251-4850',
-    email: 'mcdot.director@montgomerycountymd.gov',
     address: '101 Monroe Street, 10th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
     servicesCount: 28,
@@ -128,12 +134,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     heroImage: COUNTY_IMAGES.transitBus,
     heroImageAlt: 'Accessible electric Ride On transit bus deploying its boarding ramp for a senior passenger in a Maryland town center.',
     overview:
-      'MCDOT plans, builds, and maintains the county’s transportation network—operating Ride On and Flash bus rapid transit, maintaining over 5,200 lane miles of roads, managing public parking garages, and advancing Vision Zero safety improvements.',
+      'MCDOT plans, builds, and maintains the county’s transportation network—operating Ride On and Flash bus rapid transit, maintaining county roads, managing public parking garages, and advancing Vision Zero safety improvements.',
     divisions: [
       {
         name: 'Transit Services (Ride On & Flash)',
         description: 'Daily fixed-route buses, Flash BRT corridors, zero-emission fleet upgrades, and zero-fare service for all riders.',
-        contact: '240-777-0311',
+        contact: '240-777-5800',
       },
       {
         name: 'Highway Services',
@@ -177,34 +183,33 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'MCDOT Executive Offices',
         address: '101 Monroe Street, 10th Floor, Rockville, MD 20850',
         hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
-        accessibility: 'Elevator access · Accessible public restrooms',
       },
       {
-        name: 'TRiPS Mobile Commuter Store',
-        address: 'Serving Silver Spring, Bethesda & regional transit hubs',
-        hours: 'Schedule varies weekly',
-        accessibility: 'Low-floor mobile counter for SmarTrip & fare cards',
+        // The Mobile Commuter Store is out of service: https://www.montgomerycountymd.gov/department-transportation/services/commuter-services/mobile-commuter-store-mcs-schedule-page
+        name: 'TRiPS Commuter Store (Silver Spring)',
+        address: '8404 Colesville Road, Silver Spring Transit Center (2nd level), Silver Spring, MD 20910 · 240-773-8747',
+        hours: 'Mon–Fri, 6:00 AM – 6:00 PM · Sat–Sun, 7:00 AM – 4:00 PM',
       },
     ],
     faqs: [
       {
         question: 'Are all Ride On buses wheelchair accessible?',
-        answer: 'Yes. Every Ride On bus is equipped with a kneeling low floor, deployable ramp, securement spaces, and audible stop announcements.',
+        answer: 'Yes. All Ride On buses have accessibility features and take any wheelchair the lift or ramp can carry. To ask for a change that would help you ride, contact the county ADA office at 240-777-6197.',
       },
       {
         question: 'How quickly are potholes repaired after I report one?',
-        answer: 'Emergency hazards are prioritized immediately; routine pothole reports are typically inspected and patched within 5 business days depending on weather.',
+        answer: 'On county roads, potholes are usually inspected and repaired within 3 business days. For numbered state roads, such as Georgia Avenue or Rockville Pike, call the State Highway Administration at 301-513-7300.',
       },
       {
         question: 'Where do I pay or contest a Montgomery County parking ticket?',
         answer: 'Use the Pay a Parking Ticket service on this portal or contact Parking Management at 240-777-8740 before the due date printed on your citation.',
       },
     ],
-    accessibilityNote: 'Report damaged curb ramps, broken accessible pedestrian signals, or obstructed bus stops directly through MC311 for priority routing.',
-    languagesNote: 'Transit advisories and bus schedules are supported in 150+ languages by dialing 311.',
+    accessibilityNote: 'Report damaged curb ramps, broken accessible pedestrian signals, or obstructed bus stops through MC311.',
+    languagesNote: 'Phone help in 150+ languages by calling 311.',
     featuredServiceIds: ['ride-on-transit', 'pothole-road', 'parking-ticket'],
     mc311Topic: 'Pothole or Sidewalk Repair',
-    responseNote: 'Emergency roadway hazards are routed 24/7 through MC311 and Police non-emergency.',
+    responseNote: 'MC311 answers Mon–Fri, 7 AM – 7 PM. If a road hazard is an emergency, call 911. For non-emergency police help at any hour, call 301-279-8000.',
     relatedIds: ['dep', 'dgs', 'police'],
   },
   {
@@ -214,7 +219,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     mission: '21 public branches providing free reading materials, computers, Wi-Fi, and lifelong learning.',
     phone: '240-777-0002',
     tty: '301-251-4850',
-    email: 'library@montgomerycountymd.gov',
     address: '21 Maryland Avenue, Suite 310, Rockville, MD 20850',
     // Hours, checked Dec 22, 2026: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/library-locations
     // Accessibility: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/accessibility-inclusion-library
@@ -224,7 +228,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     heroImage: COUNTY_IMAGES.libraryCommunity,
     heroImageAlt: 'Sunlit Montgomery County public library interior with accessible aisles, wooden bookshelves, and diverse residents reading.',
     overview:
-      'Montgomery County Public Libraries welcomes over 4 million visitors each year across 21 neighborhood branches—offering free books, digital media, assistive reading workstations, ESOL conversation clubs, job-search help, and public meeting rooms.',
+      'Montgomery County Public Libraries serves residents at 21 neighborhood branches—offering free books, digital media, assistive reading workstations, ESOL conversation clubs, job-search help, and public meeting rooms.',
     divisions: [
       {
         name: 'Branch Services (21 Locations)',
@@ -307,9 +311,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Permitting Services',
     abbreviation: 'DPS',
     mission: 'Building permits, zoning verification, inspections, fire code reviews, and safety standards.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/visiting-dps
+    // https://www.montgomerycountymd.gov/department-permitting-services/contact-dps
+    // https://www.montgomerycountymd.gov/department-permitting-services/all-permits/residential-permits/residential-decks-permit-process
+    // https://www.montgomerycountymd.gov/department-permitting-services/all-permits/residential-permits/esolar-residential-rooftop-solar-panels
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'dps.info@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 7th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 7:30 AM – 4:00 PM',
     servicesCount: 24,
@@ -318,16 +326,16 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       'The Department of Permitting Services (DPS) ensures homes, commercial buildings, solar installations, decks, and public gathering spaces meet safety, structural, zoning, and accessibility standards across Montgomery County.',
     divisions: [
       {
-        name: 'Building Construction',
+        name: 'Commercial and Residential Construction',
         description: 'Residential and commercial building, electrical, mechanical, plumbing, and solar panel permits and field inspections.',
         contact: '240-777-0311',
       },
       {
-        name: 'Zoning and Site Plan Enforcement',
+        name: 'Zoning and Code Compliance',
         description: 'Use-and-occupancy certificates, setback verification, signage permits, and home-based business compliance.',
       },
       {
-        name: 'Fire Prevention and Code Compliance',
+        name: 'Fire Code Compliance',
         description: 'Fire alarm, sprinkler, and life-safety reviews for commercial properties and assembly spaces.',
       },
       {
@@ -338,15 +346,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     programs: [
       {
         title: 'Fast-Track Residential Permits',
-        description: 'Accelerated digital approval for common homeowner projects like decks, fences, sheds, and rooftop solar.',
+        description: 'Faster online review for eligible home projects, such as decks. Some permits are issued within a few hours.',
         eligibility: 'Eligible residential scope',
         actionLabel: 'Ask about Fast-Track review',
         mc311Topic: 'Building Permit or Inspection Inquiry',
       },
       {
         title: 'Design for Life Accessibility Tax Credit',
-        description: 'Permitting support for home modifications that add no-step entrances, wider doorways, and accessible baths.',
-        eligibility: 'Montgomery County homeowners',
+        description: 'A property tax credit for accessibility features in a new or existing home. Call 311 (or 240-777-0311) to ask how to apply.',
+        eligibility: 'Principal residences, including condos; one application per property each tax year',
       },
     ],
     locations: [
@@ -354,21 +362,20 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'DPS Customer Service Center (Wheaton)',
         address: '2425 Reedie Drive, 7th Floor, Wheaton, MD 20902',
         hours: 'Mon–Fri, 7:30 AM – 4:00 PM',
-        accessibility: 'Steps from Wheaton Metro · Accessible service counters',
+        accessibility: 'Near the Wheaton Metro station',
       },
     ],
     faqs: [
       {
         question: 'Do I need a permit to install residential solar panels or replace a deck?',
-        answer: 'Yes. Both projects require permits to confirm structural safety and electrical code compliance. Many qualify for streamlined online review.',
+        answer: 'Yes. All decks need a building permit. Rooftop solar needs a building permit and an electrical permit. Some deck permits qualify for faster Fast Track review.',
       },
       {
         question: 'Can I submit plans and schedule inspections entirely online?',
         answer: 'Yes. DPS uses digital plan submission, automated status updates, and online inspection scheduling to reduce in-person trips.',
       },
     ],
-    accessibilityNote: 'Appointment assistance and accessible review counters are available on the 7th floor of the Wheaton office building.',
-    languagesNote: 'Guidance documents and MC311 permit inquiries available in 150+ languages.',
+    languagesNote: 'Ask permit questions in 150+ languages by calling 311.',
     featuredServiceIds: ['building-permits', 'business-license'],
     mc311Topic: 'Building Permit or Inspection Inquiry',
     responseNote: 'Call 311 before visiting to confirm required drawings and project checklists.',
@@ -379,9 +386,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Environmental Protection',
     abbreviation: 'DEP',
     mission: 'Recycling, trash collection, clean energy programs, tree canopy, and watershed care.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-environmental-protection/contact-us
+    // https://www.montgomerycountymd.gov/department-environmental-protection/trash-recycling-yard-trim/waste-reduction-reuse-recycling-programs/recycle-home/how-report-recyclingtrash-service-complaints
+    // https://www.montgomerycountymd.gov/department-environmental-protection/trash-recycling-yard-trim/waste-reduction-reuse-recycling-programs/recycling-food-scraps-food-waste/food-scraps-recycling-drop-locations
+    // https://www.montgomerycountymd.gov/propertycare/rainscapes
+    // https://treemontgomery.org/
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'mygreenmontgomery@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 4th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 17,
@@ -415,12 +427,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         title: 'RainScapes Rewards Rebates',
-        description: 'Cash rebates for installing rain gardens, conservation landscaping, and rain barrels.',
-        eligibility: 'Residential & commercial properties',
+        description: 'Rebates for projects such as rain gardens and conservation landscaping: up to $7,500 for homes and $20,000 for commercial, HOA, and other properties. Your project must be approved before you install it.',
+        eligibility: 'County properties outside Rockville, Gaithersburg, and Takoma Park',
       },
       {
         title: 'Food Scraps & Composting Drop-Off',
-        description: 'Weekly residential food scraps recycling at county transfer and farmers market hubs.',
+        description: 'Drop off food scraps at county-run sites at farmers markets. Some sites close for the winter, so check the market’s hours first.',
         eligibility: 'Free for residents',
       },
     ],
@@ -429,13 +441,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'DEP Headquarters',
         address: '2425 Reedie Drive, 4th Floor, Wheaton, MD 20902',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Accessible Metro-adjacent building',
+        accessibility: 'Near the Wheaton Metro station',
       },
       {
         name: 'Shady Grove Processing Facility & Transfer Station',
         address: '16101 Frederick Road, Derwood, MD 20855',
-        hours: 'Mon–Sat, 7:00 AM – 5:00 PM · Sun 9:00 AM – 5:00 PM',
-        accessibility: 'Drive-through drop-off bays · Staff assistance available',
+        hours: 'Mon–Sat, 7:00 AM – 5:00 PM · Sun 9:00 AM – 5:00 PM (Sunday: Route 355 entrance only)',
       },
     ],
     faqs: [
@@ -452,7 +463,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     languagesNote: 'Recycling guides and My Green Montgomery resources are offered in multiple languages.',
     featuredServiceIds: ['trash-recycling'],
     mc311Topic: 'Missed Trash or Recycling Pickup',
-    responseNote: 'Missed collection reports filed after 7:00 PM on pickup day are scheduled for next-day follow-up.',
+    responseNote: 'To report a missed collection, call 311 (240-777-0311) by 7 PM, no later than 2 business days after your collection day. Leave your items at the curb.',
     relatedIds: ['dot', 'dgs', 'dps'],
   },
   {
@@ -460,11 +471,16 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Montgomery County Recreation',
     abbreviation: 'MCR',
     mission: 'Community centers, aquatic facilities, senior centers, youth camps, and adaptive programs.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/montgomery-county-recreation
+    // https://www.montgomerycountymd.gov/montgomery-county-recreation/how/rec-assist
+    // https://www.montgomerycountymd.gov/montgomery-county-recreation/activities-programs/therapeutic-recreation/inclusion-services
+    // https://www.montgomerycountymd.gov/montgomery-county-recreation/memberships/center-passes
     phone: '240-777-6840',
     tty: '301-251-4850',
-    email: 'rec.info@montgomerycountymd.gov',
+    email: 'recreation.customerservice@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 10th Floor, Wheaton, MD 20902',
-    hours: 'Mon–Fri, 8:30 AM – 4:30 PM (phone registration)',
+    hours: 'Mon–Fri, 8:30 AM – 4:30 PM',
     servicesCount: 22,
     category: 'Parks & Libraries',
     heroImage: COUNTY_IMAGES.parkGreenway,
@@ -480,25 +496,26 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Aquatics',
         description: 'Swim lessons, water aerobics, lap swimming, and accessible zero-depth entry indoor and outdoor pools.',
-        contact: '240-777-6860',
+        contact: '240-777-6840',
       },
       {
         name: 'Therapeutic & Adaptive Recreation',
-        description: 'Inclusion specialists, sensory-friendly events, adaptive sports, and companion support.',
+        description: 'Inclusion specialists, sensory-friendly events, and adaptive sports.',
+        contact: 'rec.inclusion@montgomerycountymd.gov',
       },
     ],
     programs: [
       {
-        title: 'RecAssist Financial Aid',
-        description: 'Subsidizes program and class fees so every family and older adult can participate regardless of income.',
-        eligibility: 'Income-eligible Montgomery County households',
-        actionLabel: 'Request RecAssist info',
+        title: 'Rec Assist Financial Aid',
+        description: 'Helps pay for recreation activities that cost $25 or more: $400 per eligible family member for 2027, until funds run out. You pay at least 20% of each activity.',
+        eligibility: 'Residents who receive public assistance, such as SNAP, Medicaid, SSI, or free or reduced-price school meals',
+        actionLabel: 'Request Rec Assist info',
         mc311Topic: 'Recreation Registration or Accommodation',
       },
       {
         title: 'Free County Recreation Center Passes',
-        description: 'Montgomery County residents can claim a free pass granting access to fitness rooms and drop-in gyms.',
-        eligibility: 'Montgomery County residents',
+        description: 'A free pass for fitness rooms, open gym, and game rooms at community recreation centers. It does not cover aquatic centers.',
+        eligibility: 'County residents age 16 and older, with proof of residency',
       },
     ],
     locations: [
@@ -506,30 +523,29 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'Recreation Administrative Office',
         address: '2425 Reedie Drive, 10th Floor, Wheaton, MD 20902',
         hours: 'Mon–Fri, 8:30 AM – 4:30 PM',
-        accessibility: 'Accessible Metro-adjacent building',
+        accessibility: 'Near the Wheaton Metro station',
       },
       {
         name: 'Kennedy Shriver Aquatic Center',
-        address: '5900 Executive Boulevard, North Bethesda, MD 20852',
-        hours: 'Daily · Schedules vary by session',
-        accessibility: 'Pool lifts · Accessible locker rooms · Family changing suites',
+        address: '5900 Executive Boulevard, North Bethesda, MD 20852 · 240-777-8070',
+        hours: 'Mon–Fri, 6 AM – 9 PM · Sat–Sun, 8 AM – 5 PM. Pool closed Mon–Fri 3:30 – 5:30 PM, Sat 8 – 9 AM, and Sun 8 AM – noon. Holiday hours differ.',
+        accessibility: 'Ramps, elevators, and pool lifts',
       },
     ],
     faqs: [
       {
         question: 'How do I request a disability accommodation for a class or summer camp?',
-        answer: 'Select the accommodation option during registration or contact Recreation’s inclusion team at least 2 weeks before the program start date.',
+        answer: 'Select the accommodation option during registration or email rec.inclusion@montgomerycountymd.gov 2 to 3 weeks before the program starts.',
       },
       {
         question: 'Are recreation passes free for county residents?',
-        answer: 'Yes. Standard annual community center fitness passes are free for residents with proof of Montgomery County address.',
+        answer: 'Yes, for community recreation centers. Residents age 16 and older can get a free pass with proof of a county address. The free pass does not cover aquatic centers.',
       },
     ],
-    accessibilityNote: 'Every aquatic facility provides pool lifts and accessible locker rooms; inclusion staff support youth and adult adaptive programs.',
+    accessibilityNote: 'To ask for a disability accommodation, email rec.inclusion@montgomerycountymd.gov 2 to 3 weeks before the program starts.',
     languagesNote: 'Program guides and registration support available in multiple languages via MC311.',
     featuredServiceIds: ['recreation-parks', 'library-card'],
     mc311Topic: 'Recreation Registration or Accommodation',
-    responseNote: 'Inclusion accommodation reviews are confirmed within 3–5 business days.',
     relatedIds: ['mcpl', 'cupf', 'dhhs'],
   },
   {
@@ -537,11 +553,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Department of Finance',
     abbreviation: 'FIN',
     mission: 'Property tax billing, tax credit administration, treasury, and county financial stewardship.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-finance
+    // https://www.montgomerycountymd.gov/department-finance/taxes/county-taxes-tax-information/frequently-asked-questions
     phone: '240-777-8860',
     tty: '301-251-4850',
-    email: 'finance.director@montgomerycountymd.gov',
     address: '101 Monroe Street, 15th Floor, Rockville, MD 20850',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    hours: 'Treasury counter, 27 Courthouse Square: Mon–Fri, 8:00 AM – 4:30 PM',
     servicesCount: 14,
     category: 'Business & Consumer',
     overview:
@@ -577,27 +595,25 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     ],
     locations: [
       {
-        name: 'Department of Finance — Executive Office Building',
-        address: '101 Monroe Street, 15th Floor, Rockville, MD 20850',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free lobby · Elevator access · Accessible service window',
+        name: 'Division of Treasury (pay or ask about taxes in person)',
+        address: '27 Courthouse Square, Suite 200, Rockville, MD 20850',
+        hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
       },
     ],
     faqs: [
       {
         question: 'When are Montgomery County property taxes due?',
-        answer: 'Owner-occupied residential properties pay semiannually, typically due September 30 and December 31. Check your printed or online bill for exact dates.',
+        answer: 'Annual bills are due September 30. If you pay twice a year, payments are due September 30 and December 31. The county must have your payment by the due date; a postmark does not count.',
       },
       {
         question: 'Is there a fee to pay my tax bill online?',
-        answer: 'eCheck payments have no processing fee. Third-party debit and credit card processors may charge a convenience fee disclosed before you submit.',
+        answer: 'Paying by eCheck is free. Paying by card costs 2.3% of the payment online, or 2.45% by phone at 240-777-8898.',
       },
     ],
-    accessibilityNote: 'Large-print tax statements and billing assistance by phone or TTY (301-251-4850) are available upon request.',
-    languagesNote: 'Tax credit flyers and live billing help available in 150+ languages via MC311.',
+    accessibilityNote: 'For billing help, call 311 or 240-777-0311. If you are deaf or hard of hearing, use Maryland Relay (711).',
+    languagesNote: 'Billing help in 150+ languages through MC311.',
     featuredServiceIds: ['property-tax'],
     mc311Topic: 'Property Tax Billing & Credits',
-    responseNote: 'Billing inquiries are typically answered within 2 business days.',
     relatedIds: ['dgs', 'dps', 'dhca'],
   },
   {
@@ -605,9 +621,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Housing and Community Affairs',
     abbreviation: 'DHCA',
     mission: 'Affordable housing (MPDU), tenant-landlord mediation, and neighborhood code compliance.',
-    phone: '240-777-3600',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-housing-community-affairs/dhca-code-enforcement
+    // https://www.montgomerycountymd.gov/department-housing-community-affairs/common-ownership-communities-coc
+    // https://www.montgomerycountymd.gov/department-housing-community-affairs/moderately-priced-dwelling-units-mpdus/mpdu-program-information
+    // https://www.montgomerycountymd.gov/department-housing-community-affairs/moderately-priced-dwelling-units-mpdus/mpdu-rentals
+    phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'dhca@montgomerycountymd.gov',
     address: '1401 Rockville Pike, 4th Floor, Rockville, MD 20852',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 16,
@@ -622,7 +642,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         name: 'Affordable Housing & MPDU',
-        description: 'Administers homeownership and rental lotteries for income-qualifying county workers and families.',
+        description: 'Runs the program that offers lower-cost homes to first-time buyers and renters who meet income limits.',
       },
       {
         name: 'Housing Code Enforcement',
@@ -632,13 +652,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     programs: [
       {
         title: 'Moderately Priced Dwelling Units (MPDU)',
-        description: 'Long-term affordable homes and apartments offered to eligible first-time buyers and renters.',
+        description: 'Lower-cost homes for eligible first-time buyers and renters. Renters apply directly to the apartment community. Buyers are chosen by drawing, with priority for people who live or work in the county.',
         eligibility: 'Income limits vary by household size',
         actionLabel: 'Ask about MPDU eligibility',
         mc311Topic: 'Tenant Rights or Code Inspection',
       },
       {
-        title: 'Common Ownership Communities Commission',
+        title: 'Commission on Common Ownership Communities',
         description: 'Education and dispute-resolution support for HOA, condo, and co-op residents.',
         eligibility: 'Montgomery County communities',
       },
@@ -648,13 +668,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'DHCA Main Office',
         address: '1401 Rockville Pike, 4th Floor, Rockville, MD 20852',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Accessible entrance · Elevator access · Metro accessible',
       },
     ],
     faqs: [
       {
         question: 'My apartment lacks heat or has a serious safety issue. What should I do?',
-        answer: 'Notify your landlord in writing, and immediately request a Housing Code Enforcement inspection by dialing 311 or submitting an MC311 request.',
+        answer: 'Notify your landlord in writing, and immediately request a Housing Code Enforcement inspection by calling 311. In Rockville or Gaithersburg, contact the city instead.',
       },
       {
         question: 'How do I verify if my rental property holds a county license?',
@@ -662,10 +681,10 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
     ],
     accessibilityNote: 'Tenants with disabilities may request guidance on reasonable accommodation and modification rights under fair housing laws.',
-    languagesNote: 'Tenant handbooks are published in English, Spanish, French, Chinese, Amharic, and Korean.',
+    languagesNote: 'The Housing Code Enforcement Handbook is available in English, Spanish, French, Korean, Chinese, and Vietnamese.',
     featuredServiceIds: ['housing-tenant', 'health-assistance'],
     mc311Topic: 'Tenant Rights or Code Inspection',
-    responseNote: 'Emergency no-heat and life-safety housing complaints receive urgent inspection scheduling.',
+    responseNote: 'Housing code inspections usually happen within 5 business days, depending on how urgent the problem is.',
     relatedIds: ['dhhs', 'dps', 'ocp'],
   },
   {
@@ -673,15 +692,19 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Department of Police',
     abbreviation: 'MCPD',
     mission: 'Community policing, neighborhood safety updates, non-emergency reporting, and school crossing.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/montgomery-county-police-department/contact-us
+    // https://www.montgomerycountymd.gov/montgomery-county-police-department/districts
+    // https://www.montgomerycountymd.gov/montgomery-county-police-department/how-do-i/how-make-police-report
+    // https://www.montgomerycountymd.gov/montgomery-county-police-department/how-do-i/autism-intellectual-developmental-disabilities-idd-alzheimers-dementia-outreach
     phone: '301-279-8000',
     tty: '301-251-4850',
-    email: 'mcpd@montgomerycountymd.gov',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
     servicesCount: 12,
     category: 'Safety & Justice',
     overview:
-      'The Montgomery County Department of Police serves more than 1 million residents through six district stations, neighborhood community engagement officers, traffic safety patrols, school crossing guards, and victim assistance services.',
+      'The Montgomery County Department of Police serves more than 1 million residents through six district stations, traffic safety patrols, and school crossing guards.',
     divisions: [
       {
         name: 'Six District Patrol Stations',
@@ -689,34 +712,30 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         contact: '301-279-8000',
       },
       {
-        name: 'Community Engagement Division',
-        description: 'Neighborhood watch, faith-based liaisons, youth safety programs, and multilingual outreach.',
-      },
-      {
         name: 'Traffic Division & Crossing Guards',
         description: 'School zone safety, crash investigation, and speed/red-light safety camera coordination.',
+        contact: '240-773-6600',
       },
     ],
     programs: [
       {
-        title: 'Autism & IDD Safety Registry',
-        description: 'Voluntary database giving first responders helpful communication cues during emergencies.',
+        title: 'Autism/IDD, Alzheimer’s & Dementia Outreach',
+        description: 'Helps families prevent wandering, with a safety kit, education, and follow-up after police calls. Call 240-773-6525.',
         eligibility: 'County residents and caregivers',
         actionLabel: 'Ask about safety outreach',
         mc311Topic: 'General County Question',
       },
       {
-        title: 'Online Non-Emergency Reporting',
-        description: 'File reports for minor theft, vandalism, or lost property without waiting for a patrol car.',
-        eligibility: 'Non-emergency incidents with no suspect on scene',
+        title: 'Make a Police Report',
+        description: 'For a non-emergency report, call 301-279-8000 or go to your district police station.',
+        eligibility: 'Non-emergencies only; call 911 if there is a threat to life or property',
       },
     ],
     locations: [
       {
         name: 'Public Safety Headquarters',
         address: '100 Edison Park Drive, Gaithersburg, MD 20878',
-        hours: 'Lobby Mon–Fri, 8:00 AM – 4:00 PM · Dispatch 24/7',
-        accessibility: 'Step-free entrance · TTY/Relay supported 24/7',
+        hours: 'Call 301-279-8000 for lobby hours',
       },
     ],
     faqs: [
@@ -724,13 +743,8 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         question: 'When should I call 911 versus 301-279-8000?',
         answer: 'Call 911 for any emergency involving immediate danger, injury, or crime in progress. Use 301-279-8000 for non-emergency police reports and follow-ups.',
       },
-      {
-        question: 'Can I request a language interpreter when speaking with an officer?',
-        answer: 'Yes. Officers and 911 dispatchers have 24/7 access to telephonic and video interpretation across 150+ languages, including ASL.',
-      },
     ],
     accessibilityNote: 'Text-to-911 and TTY relay services are supported across Montgomery County emergency communications.',
-    languagesNote: '24/7 emergency and non-emergency language line access.',
     mc311Topic: 'General County Question',
     responseNote: 'Emergency calls dispatch immediately; non-emergency calls are triaged by priority.',
     relatedIds: ['fire', 'oemhs', 'mcasac'],
@@ -740,9 +754,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Fire and Rescue Service',
     abbreviation: 'MCFRS',
     mission: 'Fire suppression, EMS, home smoke alarm checks, and community emergency preparedness.',
-    phone: '240-777-2400',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/montgomery-county-fire-rescue-service/connect-mcfrs
+    // https://www.montgomerycountymd.gov/montgomery-county-fire-rescue-service/public-education/public-education-programs-services/home-fire-safety-visit-program
+    // https://www.montgomerycountymd.gov/montgomery-county-fire-rescue-service/about-us
+    phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'mcfrs@montgomerycountymd.gov',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
     servicesCount: 9,
@@ -752,49 +769,43 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     divisions: [
       {
         name: 'Emergency Operations',
-        description: '37 fire and rescue stations staffed 24/7 with paramedics, EMTs, and firefighters.',
+        description: 'Career and volunteer firefighters, EMTs, and paramedics who respond 24/7.',
         contact: '911 (emergency)',
       },
       {
         name: 'Community Risk Reduction',
-        description: 'Free home smoke alarm inspections, carbon monoxide checks, and senior fall-prevention outreach.',
-        contact: '240-777-2400',
-      },
-      {
-        name: 'Code Enforcement & Investigations',
-        description: 'Fire safety inspections for commercial buildings, multifamily homes, and public assemblies.',
+        description: 'Free home fire safety visits and fire safety education.',
+        contact: '240-777-0311',
       },
     ],
     programs: [
       {
-        title: 'Safe Home Smoke Alarm Checks',
-        description: 'Firefighters visit homes by appointment to check smoke alarms and install free 10-year sealed alarms for qualifying households.',
-        eligibility: 'Free for Montgomery County residents',
+        title: 'Home Fire Safety Visits',
+        description: 'Staff check your smoke alarms by appointment. Free alarms are for people at higher risk, such as older adults and people with disabilities. Staff do not install or replace hardwired alarms. For an urgent smoke alarm problem, call 301-279-8000.',
+        eligibility: 'Free for county residents; if you rent, your landlord must provide the alarms',
         actionLabel: 'Request smoke alarm visit',
         mc311Topic: 'General County Question',
       },
       {
         title: 'Car Seat Safety Checks',
-        description: 'Certified technicians help parents properly install infant and child safety seats.',
-        eligibility: 'By appointment',
+        description: 'Get help installing a child safety seat. Call 240-777-2223.',
+        eligibility: 'County residents, by appointment',
       },
     ],
     locations: [
       {
         name: 'MCFRS Headquarters',
         address: '100 Edison Park Drive, Gaithersburg, MD 20878',
-        hours: 'Mon–Fri, 8:00 AM – 4:30 PM (Stations open 24/7)',
-        accessibility: 'Accessible public lobby and training rooms',
+        hours: 'Call 311 before you visit',
       },
     ],
     faqs: [
       {
         question: 'Are specialized smoke alarms available for residents who are deaf or hard of hearing?',
-        answer: 'Yes. Strobe and bed-shaker alerting devices are available through Safe Home outreach programs—ask when scheduling your visit.',
+        answer: 'Yes, but the county has a limited number. Ask when you schedule a home fire safety visit, or call 311.',
       },
     ],
-    accessibilityNote: 'Accessible emergency alerts, bed-shaker smoke alarms, and Text-to-911 support residents with hearing disabilities.',
-    languagesNote: 'Fire prevention guides published in English, Spanish, and other major county languages.',
+    accessibilityNote: 'The county has a limited number of smoke alarms for people who are deaf or hard of hearing. Call 311 to ask.',
     mc311Topic: 'General County Question',
     responseNote: 'Emergency fire and EMS respond 24/7 via 911.',
     relatedIds: ['police', 'oemhs', 'dps'],
@@ -804,6 +815,10 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Board of Elections',
     abbreviation: 'BOE',
     mission: 'Voter registration, mail-in ballots, accessible polling places, and election results.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://mcg.montgomerycountymd.gov/elections/index2.html
+    // https://mcg.montgomerycountymd.gov/Elections/ElectionJudge/Overview.html
+    // https://mcg.montgomerycountymd.gov/Elections/Accessibility/voting-assistance.html
     phone: '240-777-8500',
     tty: '301-251-4850',
     email: 'elections@montgomerycountymd.gov',
@@ -834,8 +849,8 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         title: 'Serve as an Election Worker',
-        description: 'Paid bilingual and community election judges needed for each election cycle.',
-        eligibility: 'Registered Maryland voters age 16+',
+        description: 'Help voters and earn a stipend after training. Workers who speak Spanish and other languages are needed. Call 240-777-8533.',
+        eligibility: 'Registered Maryland voters age 16+; under 18 need a signed permission slip',
       },
     ],
     locations: [
@@ -843,7 +858,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'Board of Elections Main Office',
         address: '18753 N. Frederick Avenue, Suite 210, Gaithersburg, MD 20879',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Accessible entrance · Elevator access · Ballot drop box outside',
       },
     ],
     faqs: [
@@ -853,13 +867,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         question: 'What help is available at polling places if I have a disability?',
-        answer: 'Every site is audited for step-free entry and accessible voting booths, and bilingual or bipartisan election judges can assist on request.',
+        answer: 'Voting places in the county are accessible, and you can ask for aids or help so you can vote privately and on your own. Call 240-777-8500 with questions or to report a barrier.',
       },
     ],
-    accessibilityNote: 'Accessible drop boxes, ballot-marking devices, audio instructions, and ASL video support are available during voting periods.',
-    languagesNote: 'Election materials are provided in English and Spanish with multilingual interpreters at key sites.',
+    accessibilityNote: 'Voting places in the county are accessible. If you have a disability and need help or meet a barrier, call 240-777-8500 or Maryland Relay (711).',
+    languagesNote: 'The 2026 voter guide came in English, Spanish, Amharic, Chinese, French, Korean, and Vietnamese. Each polling place must have a Spanish-speaking worker.',
     mc311Topic: 'General County Question',
-    responseNote: 'During election windows, phone lines offer extended evening and weekend hours.',
     relatedIds: ['ohr', 'dgs', 'tebs'],
   },
   {
@@ -867,11 +880,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Office of Human Resources',
     abbreviation: 'OHR',
     mission: 'County recruitment, inclusive hiring accommodations, benefits, and workforce training.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-human-resources/mcg-careers/contact-us
+    // https://www.montgomerycountymd.gov/office-human-resources/mcg-careers/reasonable-accommodations
     phone: '240-777-5000',
     tty: '301-251-4850',
     email: 'ohr@montgomerycountymd.gov',
     address: '101 Monroe Street, 7th Floor, Rockville, MD 20850',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    hours: 'Mon–Fri, 8:00 AM – 4:00 PM',
     servicesCount: 7,
     category: 'Government',
     overview:
@@ -900,21 +916,20 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'OHR Offices — Executive Office Building',
         address: '101 Monroe Street, 7th Floor, Rockville, MD 20850',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free building entrance · Accessible interview rooms',
+        hours: 'Mon–Fri, 8:00 AM – 4:00 PM',
+        accessibility: 'The office is accessible and has public computers',
       },
     ],
     faqs: [
       {
         question: 'Can I request extra time or an ASL interpreter for a job interview?',
-        answer: 'Yes. Note your accommodation request when invited to interview or contact OHR directly prior to your scheduled session.',
+        answer: 'Yes. Email your request to OHR@montgomerycountymd.gov. For a county career fair, email at least 5 business days ahead.',
       },
     ],
-    accessibilityNote: 'Accessible application support is available by phone, TTY (301-251-4850), or email.',
+    accessibilityNote: 'If you need an accommodation for any part of the hiring process, email OHR@montgomerycountymd.gov.',
     languagesNote: 'Multilingual job help is supported through MC311.',
     featuredServiceIds: ['county-jobs'],
     mc311Topic: 'Employment & Application Help',
-    responseNote: 'Recruitment questions are answered within 2 business days.',
     relatedIds: ['elections', 'tebs', 'dgs'],
   },
   {
@@ -922,19 +937,22 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Alcohol Beverage Services',
     abbreviation: 'ABS',
     mission: 'County-run wholesale alcohol distribution, retail stores, licensing, and responsible-service education.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/alcohol-beverage-services
+    // https://www.montgomerycountymd.gov/alcohol-beverage-services/contact-abs
     phone: '240-777-1900',
     tty: '301-251-4850',
-    email: 'abs.info@montgomerycountymd.gov',
+    email: 'ABS@montgomerycountymd.gov',
     address: '201 Edison Park Drive, Gaithersburg, MD 20878',
     hours: 'Mon–Fri, 8:00 AM – 5:00 PM (Store hours vary)',
     servicesCount: 11,
     category: 'Business & Consumer',
     overview:
-      'Alcohol Beverage Services (ABS) oversees wholesale distribution for restaurants and stores, operates Montgomery County retail stores, enforces liquor licensing laws, and directs net revenue into county public services.',
+      'Alcohol Beverage Services (ABS) oversees wholesale distribution for restaurants and stores, operates Montgomery County retail stores, and enforces liquor licensing laws.',
     divisions: [
       {
         name: 'Retail Operations',
-        description: 'Operates county-owned wine, beer, and spirits stores including accessible curbside pickup and special lotteries.',
+        description: 'Operates county-owned wine, beer, and spirits stores and special lotteries.',
         contact: '240-777-1900',
       },
       {
@@ -949,7 +967,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     programs: [
       {
         title: 'Online Inventory & Store Locator',
-        description: 'Check product availability and accessible store hours across Montgomery County before you visit.',
+        description: 'Check product availability and store hours across Montgomery County before you visit.',
         eligibility: 'Adults age 21+',
       },
       {
@@ -965,24 +983,11 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'ABS Administration & Warehouse',
         address: '201 Edison Park Drive, Gaithersburg, MD 20878',
         hours: 'Mon–Fri, 8:00 AM – 5:00 PM',
-        accessibility: 'Accessible entrance and visitor parking',
       },
     ],
-    faqs: [
-      {
-        question: 'Where do ABS profits go?',
-        answer: 'Net revenues generated by ABS are transferred directly to Montgomery County’s General Fund to support public services such as schools, libraries, and transit.',
-      },
-      {
-        question: 'Are county retail stores wheelchair accessible?',
-        answer: 'Yes. All ABS retail locations maintain accessible entrances, aisles, and checkout counters, with staff available to assist carrying purchases to your vehicle.',
-      },
-    ],
-    accessibilityNote: 'Staff assistance with high shelves and carry-out help are available at every ABS retail store.',
     languagesNote: 'Licensee education and customer support available in multiple languages via MC311.',
     featuredServiceIds: ['business-license'],
     mc311Topic: 'Small Business Support & Licensing',
-    responseNote: 'Licensing and wholesale inquiries receive a response within 2 business days.',
     relatedIds: ['dps', 'ocp', 'finance'],
   },
   {
@@ -990,6 +995,11 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Office of Consumer Protection',
     abbreviation: 'OCP',
     mission: 'Enforces consumer protection laws, resolves marketplace disputes, and educates residents against scams.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-consumer-protection/contact-us
+    // https://www.montgomerycountymd.gov/office-consumer-protection/about-ocp
+    // https://www.montgomerycountymd.gov/office-consumer-protection/about-ocp/frequently-asked-questions
+    // https://www.montgomerycountymd.gov/office-consumer-protection/disclosure-merchant-complaint-records
     phone: '240-777-3636',
     tty: '301-251-4850',
     email: 'consumerprotection@montgomerycountymd.gov',
@@ -998,7 +1008,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     servicesCount: 10,
     category: 'Business & Consumer',
     overview:
-      'The Office of Consumer Protection investigates unfair or deceptive business practices, mediates complaints between residents and merchants, licenses home-improvement and auto-repair businesses, and warns communities about emerging scams.',
+      'The Office of Consumer Protection investigates unfair or deceptive business practices, mediates complaints between residents and merchants, licenses auto-repair, towing, and some other businesses, and warns communities about emerging scams.',
     divisions: [
       {
         name: 'Investigations & Dispute Mediation',
@@ -1028,8 +1038,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'OCP Office — Council Office Building',
         address: '100 Maryland Avenue, Suite 3600, Rockville, MD 20850',
-        hours: 'Mon–Fri, 8:30 AM – 4:00 PM (walk-in hours by appointment)',
-        accessibility: 'Step-free entrance · Accessible meeting rooms',
+        hours: 'Mon–Fri, 8:30 AM – 4:00 PM (walk-ins welcome)',
       },
     ],
     faqs: [
@@ -1039,13 +1048,11 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         question: 'Can I check a contractor’s complaint history before hiring them?',
-        answer: 'Yes. Contact OCP at 240-777-3636 before signing a home-improvement contract to review any public enforcement actions.',
+        answer: 'Yes. OCP has an online search of complaints filed in the last 3 years, or you can call 240-777-3636. Home-improvement contractors are licensed by the state (MHIC), not the county.',
       },
     ],
-    accessibilityNote: 'Staff can transcribe complaint forms over the phone or via TTY (301-251-4850) for residents who prefer verbal intake.',
-    languagesNote: 'Complaint forms and scam alerts offered in English, Spanish, French, Chinese, and more.',
     mc311Topic: 'General County Question',
-    responseNote: 'Written complaints are acknowledged within 3 business days.',
+    responseNote: 'After you file a complaint, you get a complaint number, then a letter with your investigator’s contact information. OCP tries to finish within 45 business days.',
     relatedIds: ['dhca', 'dps', 'abs'],
   },
   {
@@ -1053,24 +1060,27 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Emergency Management and Homeland Security',
     abbreviation: 'OEMHS',
     mission: 'Coordinates emergency alerts, severe weather preparedness, mitigation, and disaster recovery.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-emergency-management-homeland-security
+    // https://www.montgomerycountymd.gov/office-emergency-management-homeland-security/contact-oemhs
     phone: '240-777-2300',
     tty: '301-251-4850',
-    email: 'oemhs@montgomerycountymd.gov',
+    email: 'Emergency.Management@montgomerycountymd.gov',
     address: '100 Edison Park Drive, Suite 1S31, Gaithersburg, MD 20878',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM (24/7 activation during emergencies)',
+    hours: 'Mon–Fri, 8:30 AM – 5:00 PM. The phone is not monitored 24/7; call 911 in an emergency.',
     servicesCount: 8,
     category: 'Safety & Justice',
     overview:
       'OEMHS prepares Montgomery County for severe weather, flooding, power outages, and major emergencies—managing Alert Montgomery notifications, coordinating the Emergency Operations Center, and helping families build practical preparedness plans.',
     divisions: [
       {
-        name: 'Planning & Preparedness',
+        name: 'Preparedness and Outreach',
         description: 'Countywide emergency response plans, evacuation routes, and neighborhood resilience training.',
         contact: '240-777-2300',
       },
       {
-        name: 'Public Alerts & Recovery',
-        description: 'Operates Alert Montgomery text/email/voice warnings and coordinates post-storm relief centers.',
+        name: 'Risk Reduction and Resilience',
+        description: 'Operates Alert Montgomery text/email/voice alerts.',
       },
     ],
     programs: [
@@ -1092,17 +1102,16 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'Emergency Operations Center',
         address: '100 Edison Park Drive, Suite 1S31, Gaithersburg, MD 20878',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Accessible public safety facility',
       },
     ],
     faqs: [
       {
         question: 'How do I receive emergency alerts if I am deaf or hard of hearing?',
-        answer: 'Alert Montgomery delivers instant text messages and emails, and county emergency briefings include ASL interpretation and live captioning.',
+        answer: 'Sign up for Alert Montgomery to get emergency alerts by text message and email.',
       },
     ],
-    accessibilityNote: 'Preparedness guides are written in plain language and available in large print and accessible digital formats.',
-    languagesNote: 'Emergency alerts and storm advisories are translated into major county languages.',
+    accessibilityNote: 'To get a printed emergency workbook, including in Braille, call 311 or email Emergency.Management@montgomerycountymd.gov.',
+    languagesNote: 'Recent Alert Montgomery messages can be translated on the county’s Alert Montgomery Translations page.',
     mc311Topic: 'General County Question',
     responseNote: 'During active storms or emergencies, real-time updates post continuously via Alert Montgomery.',
     relatedIds: ['fire', 'police', 'dhhs'],
@@ -1112,9 +1121,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Department of General Services',
     abbreviation: 'DGS',
     mission: 'Manages county buildings, energy conservation, fleet services, facilities design, and central operations.',
-    phone: '240-777-6197',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-general-services
+    // https://www.montgomerycountymd.gov/government/policies/accessibility
+    // https://www.montgomerycountymd.gov/government/departments-agencies/department-general-services/dgs-divisions-offices/americans-disabilities-compliance-program/ada-division-i-want
+    phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'adacompliance@montgomerycountymd.gov',
+    email: 'dgsinfo@montgomerycountymd.gov',
     address: '101 Monroe Street, 9th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 11,
@@ -1122,7 +1135,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     heroImage: COUNTY_IMAGES.heroCivic,
     heroImageAlt: 'Contemporary limestone and glass Montgomery County municipal building framed by accessible plaza walkways.',
     overview:
-      'The Department of General Services designs, builds, maintains, and decarbonizes more than 400 county-owned buildings—libraries, recreation centers, fire stations, and offices—while housing the county’s ADA Title II Compliance Office.',
+      'The Department of General Services designs, builds, maintains, and decarbonizes county-owned buildings—libraries, recreation centers, fire stations, and offices—while housing the county’s ADA Title II Compliance Office.',
     divisions: [
       {
         name: 'ADA Title II Compliance Office',
@@ -1157,16 +1170,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'DGS Headquarters & ADA Office',
         address: '101 Monroe Street, 9th Floor, Rockville, MD 20850',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free lobby · Elevator access · Accessible meeting rooms',
       },
     ],
     faqs: [
       {
         question: 'How far in advance should I request an ASL interpreter for a county meeting?',
-        answer: 'Whenever possible, submit your request at least 5 business days before the meeting; the ADA office makes every effort to accommodate urgent requests.',
+        answer: 'Ask as early as you can, and give at least 3 business days’ notice. Check the meeting notice, because some boards ask for more. Contact the office holding the meeting, or the ADA office at 240-777-6197.',
       },
     ],
-    accessibilityNote: 'Direct contact for county facility accessibility barriers or accommodation complaints: 240-777-6197 or adacompliance@montgomerycountymd.gov.',
+    accessibilityNote: 'To report an access barrier or ask for an accommodation, call the ADA office at 240-777-6197 or email adacompliance@montgomerycountymd.gov. Allow 2 weeks for Braille and 1 week for large print.',
     languagesNote: 'Accommodation requests can be filed in any language through MC311.',
     mc311Topic: 'ADA / ASL / Translation Accommodation',
     responseNote: 'Accessibility barrier reports are logged and routed directly to the ADA Title II team.',
@@ -1177,11 +1189,16 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Animal Services and Adoption Center',
     abbreviation: 'MCASAC',
     mission: 'Animal sheltering, adoptions, pet licensing, lost-and-found pets, and humane animal control.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/animal-services-adoption-center/about-mcasac/contact-us
+    // https://www.montgomerycountymd.gov/animal-services-adoption-center/about-mcasac/location
+    // https://www.montgomerycountymd.gov/animal-services-adoption-center/pet-resource-center/wellness-vaccine-clinics
+    // https://www.montgomerycountymd.gov/animal-services-adoption-center/pet-licensing
     phone: '240-773-5900',
     tty: '301-251-4850',
-    email: 'mcasac@montgomerycountymd.gov',
+    email: 'AdoptMCASAC@montgomerycountymd.gov',
     address: '7315 Muncaster Mill Road, Derwood, MD 20855',
-    hours: 'Adoption hours vary · Animal Control 24/7 dispatch',
+    hours: 'Mon, Tue, Thu, Fri 12 PM – 7 PM · Sat–Sun 11 AM – 5 PM · Closed Wed and county holidays',
     servicesCount: 9,
     category: 'Safety & Justice',
     overview:
@@ -1199,14 +1216,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         name: 'Pet Licensing & Clinics',
-        description: 'County pet licenses and periodic low-cost rabies vaccination clinics.',
+        description: 'County pet licenses, required for dogs and cats over 4 months old, and vaccine clinics. Rockville and Gaithersburg issue their own licenses.',
+        contact: 'PetLicensing@montgomerycountymd.gov',
       },
     ],
     programs: [
       {
-        title: 'Low-Cost Rabies Vaccination Clinics',
-        description: 'Seasonal community clinics providing affordable rabies shots and county pet licenses.',
-        eligibility: 'Open to Montgomery County pet owners',
+        title: 'Pet Vaccine Clinics',
+        description: 'Wednesdays, 9:30 AM to noon, by appointment only. Rabies shots are free with a county pet license, or $4 for Rockville and Gaithersburg city residents.',
+        eligibility: 'Montgomery County residents',
         actionLabel: 'Ask about pet licensing',
         mc311Topic: 'General County Question',
       },
@@ -1220,8 +1238,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Animal Services and Adoption Center',
         address: '7315 Muncaster Mill Road, Derwood, MD 20855',
-        hours: 'Mon, Tue, Thu, Fri 12 PM – 7 PM · Sat–Sun 12 PM – 5 PM · Closed Wed',
-        accessibility: 'Step-free entrance · Accessible adoption rooms and parking',
+        hours: 'Mon, Tue, Thu, Fri 12 PM – 7 PM · Sat–Sun 11 AM – 5 PM · Closed Wed and county holidays. To adopt, arrive at least 1 hour before closing.',
       },
     ],
     faqs: [
@@ -1230,7 +1247,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         answer: 'Keep a safe distance and call non-emergency dispatch at 301-279-8000 so an Animal Services officer can safely assist.',
       },
     ],
-    accessibilityNote: 'Wide hallways, benches, and accessible meet-and-greet rooms are available throughout the Derwood adoption center.',
     languagesNote: 'Adoption counseling and lost-pet assistance available in multiple languages via MC311.',
     mc311Topic: 'General County Question',
     responseNote: 'Animal emergencies dispatch 24/7 through 301-279-8000.',
@@ -1241,10 +1257,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Technology and Enterprise Business Solutions',
     abbreviation: 'TEBS',
     mission: 'County digital services, broadband equity, cybersecurity, MC311 technology, and open data.',
-    phone: '240-777-2800',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/technology-enterprise-business-solutions
+    // https://www.montgomerycountymd.gov/office-broadband-programs
+    phone: '240-777-2903',
     tty: '301-251-4850',
-    email: 'tebs@montgomerycountymd.gov',
-    address: '100 Maryland Avenue, 2nd Floor, Rockville, MD 20850',
+    address: '101 Monroe Street, 13th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 8,
     category: 'Government',
@@ -1254,7 +1272,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Digital Equity & Broadband',
         description: 'Connects residents, seniors, and small businesses to affordable internet, Wi-Fi hubs, and devices.',
-        contact: '240-777-2800',
       },
       {
         name: 'Digital Services & Web Accessibility',
@@ -1267,19 +1284,17 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     ],
     programs: [
       {
-        title: 'Digital Equity Computer Distributions',
-        description: 'Partners with community groups and libraries to provide low-cost or free laptops and internet training.',
-        eligibility: 'Qualifying Montgomery County households',
+        title: 'Montgomery Connects',
+        description: 'Works to help residents get home internet, a computer, and technology training. MoCoNet is a county internet option for residents with low incomes or special needs.',
         actionLabel: 'Report website accessibility issue',
         mc311Topic: 'ADA / ASL / Translation Accommodation',
       },
     ],
     locations: [
       {
-        name: 'TEBS Offices — Council Office Building',
-        address: '100 Maryland Avenue, 2nd Floor, Rockville, MD 20850',
+        name: 'TEBS Offices — Executive Office Building',
+        address: '101 Monroe Street, 13th Floor, Rockville, MD 20850',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free entrance · Elevator access',
       },
     ],
     faqs: [
@@ -1288,10 +1303,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         answer: 'Select "Report website accessibility issue" on this page or dial 311 so the digital accessibility team can review and fix it.',
       },
     ],
-    accessibilityNote: 'TEBS partners with the ADA Title II Compliance Office to test county digital portals with screen readers and keyboard navigation.',
-    languagesNote: 'Web translation and digital equity workshops offered across top county languages.',
     mc311Topic: 'ADA / ASL / Translation Accommodation',
-    responseNote: 'Accessibility feedback is reviewed within 2 business days.',
     relatedIds: ['mcpl', 'dgs', 'elections'],
   },
   {
@@ -1299,9 +1311,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Correction and Rehabilitation',
     abbreviation: 'DOCR',
     mission: 'Detention services, pretrial supervision, reentry education, and rehabilitation programs.',
-    phone: '240-773-9700',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/montgomery-county-department-correction-rehabilitation/contact-us
+    // https://www.montgomerycountymd.gov/montgomery-county-department-correction-rehabilitation/inmate-resident-visiting
+    phone: '240-777-9976',
     tty: '301-251-4850',
-    email: 'docr@montgomerycountymd.gov',
+    email: 'DOCRdirectoroffice@montgomerycountymd.gov',
     address: '22880 Whelan Lane, Boyds, MD 20841',
     hours: 'Administrative Mon–Fri, 8:00 AM – 4:00 PM',
     servicesCount: 6,
@@ -1312,11 +1327,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Detention Services',
         description: 'Manages county correctional facilities, healthcare services, and safe visitor check-in procedures.',
-        contact: '240-773-9700',
+        contact: '240-773-9701',
       },
       {
         name: 'Pre-Release and Reentry Services',
         description: 'Vocational training, GED preparation, housing linkages, and family reconnection support.',
+        contact: '240-773-4200',
       },
       {
         name: 'Pretrial Services',
@@ -1334,17 +1350,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Montgomery County Correctional Facility',
         address: '22880 Whelan Lane, Boyds, MD 20841',
-        hours: 'Visitor schedules vary by unit',
-        accessibility: 'Accessible visitor lobby and parking',
+        hours: 'Visiting: Sun–Tue and Thu–Sat, 8–11 AM, 1:30–4 PM, and 6–8:30 PM. Days depend on the housing unit, so call 240-773-9701 first.',
       },
     ],
     faqs: [
       {
         question: 'Where can families confirm visitor hours and approved items?',
-        answer: 'Call 240-773-9700 before traveling to confirm current unit visitation times and identification requirements.',
+        answer: 'Call the visiting desk before you travel: 240-773-9701 for the Correctional Facility in Boyds, or 240-777-9899 for the Detention Center in Rockville.',
       },
     ],
-    accessibilityNote: 'Accessible visitation areas and ASL/relay communication accommodations are arranged upon advance notice.',
     languagesNote: 'Multilingual intake and visitor guidance supported through MC311.',
     mc311Topic: 'General County Question',
     responseNote: 'Administrative calls are answered Monday through Friday during business hours.',
@@ -1355,11 +1369,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Community Use of Public Facilities',
     abbreviation: 'CUPF',
     mission: 'Reserving public school gyms, auditoriums, meeting rooms, and athletic fields for community use.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/community-use-public-facilities
+    // https://www.montgomerycountymd.gov/community-use-public-facilities/about-us/find-our-office-locations
+    // https://www.montgomerycountymd.gov/community-use-public-facilities/programs/facility-fee-assistance-program-ffap
     phone: '240-777-2725',
     tty: '301-251-4850',
     email: 'cupf@montgomerycountymd.gov',
-    address: '255 Rockville Pike, Suite 201, Rockville, MD 20850',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    address: '2425 Reedie Drive, 9th Floor, Wheaton, MD 20902',
+    hours: 'Mon–Fri, 9:00 AM – 5:00 PM',
     servicesCount: 6,
     category: 'Parks & Libraries',
     overview:
@@ -1387,22 +1405,20 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     locations: [
       {
         name: 'CUPF Scheduling Office',
-        address: '255 Rockville Pike, Suite 201, Rockville, MD 20850',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free entrance · Near Rockville Metro',
+        address: '2425 Reedie Drive, 9th Floor, Wheaton, MD 20902',
+        hours: 'Mon–Fri, 9:00 AM – 5:00 PM',
+        accessibility: 'Near the Wheaton Metro station',
       },
     ],
     faqs: [
       {
         question: 'Can small nonprofit or neighborhood groups reserve a meeting room for free?',
-        answer: 'Many civic and nonprofit community meetings qualify for reduced or waived room rental fees depending on the building and hours.',
+        answer: 'Fees usually apply. Nonprofits that serve vulnerable youth or people with low incomes can apply for Facility Fee Assistance. Allow 30 days.',
       },
     ],
-    accessibilityNote: 'Accessibility attributes—such as elevators, ramps, and stage lifts—are listed for reservable school and county spaces.',
     languagesNote: 'Scheduling assistance available in multiple languages via MC311.',
     featuredServiceIds: ['recreation-parks'],
     mc311Topic: 'General County Question',
-    responseNote: 'Booking requests are reviewed in order of receipt, typically within 3–5 business days.',
     relatedIds: ['rec', 'mcpl', 'dgs'],
   },
   {
@@ -1410,11 +1426,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Office of Procurement',
     abbreviation: 'PRO',
     mission: 'County bids, solicitations, vendor registration, local small business reserve contracting, and contract awards.',
-    phone: '240-740-7600',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-procurement
+    // https://www.montgomerycountymd.gov/office-procurement/division-business-relations-compliance-dbrc/local-small-business-reserve-program-lsbrp
+    phone: '240-777-9900',
     tty: '301-251-4850',
-    email: 'procurement@montgomerycountymd.gov',
-    address: '27 Courthouse Square, Suite 330, Rockville, MD 20850',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    email: 'procure@montgomerycountymd.gov',
+    address: '101 Monroe Street, 11th Floor, Rockville, MD 20850',
+    hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
     servicesCount: 11,
     category: 'Business & Permits',
     overview:
@@ -1423,7 +1442,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Solicitations & Contract Awards',
         description: 'Publishes open RFPs, bids, contract awards, and solicitation addenda.',
-        contact: '240-740-7600',
+        contact: '240-777-9900',
       },
       {
         name: 'Vendor Support & Local Small Business Reserve',
@@ -1433,8 +1452,8 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     programs: [
       {
         title: 'Local Small Business Reserve Program (LSBRP)',
-        description: 'Reserves eligible county solicitations exclusively for qualified small businesses in Montgomery County.',
-        eligibility: 'Small businesses registered in the county LSBRP database',
+        description: 'Reserves some county contracts for certified local small businesses. Questions: 240-777-9913 or lsbrp@montgomerycountymd.gov.',
+        eligibility: 'Independently owned businesses based mainly in the county, within size limits, and certified by the county',
         actionLabel: 'Ask about vendor bids',
         mc311Topic: 'Small Business Support & Licensing',
       },
@@ -1442,15 +1461,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     locations: [
       {
         name: 'Office of Procurement',
-        address: '27 Courthouse Square, Suite 330, Rockville, MD 20850',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Step-free entrance · Elevator access to Suite 330',
+        address: '101 Monroe Street, 11th Floor, Rockville, MD 20850',
+        hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
       },
     ],
     faqs: [
       {
         question: 'Where do businesses find open county bids and contracts?',
-        answer: 'Visit the Businesses, Jobs & Procurement hub on this site or contact the Office of Procurement at 240-740-7600 for vendor registration steps and open solicitations.',
+        answer: 'Visit the Businesses, Jobs & Procurement hub on this site or contact the Office of Procurement at 240-777-9900 for vendor registration steps and open solicitations.',
       },
     ],
     mc311Topic: 'Small Business Support & Licensing',
@@ -1461,9 +1479,11 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Office of the County Attorney',
     abbreviation: 'OCA',
     mission: 'Legal counsel to the County Executive, County Council, and departments; public information and legal records.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-county-attorney/services-resources/frequently-discussed-topics
+    // https://oag.maryland.gov/resources-info/Pages/public-information-act-faq.aspx
     phone: '240-777-6700',
     tty: '301-251-4850',
-    email: 'county.attorney@montgomerycountymd.gov',
     address: '101 Monroe Street, 3rd Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 5,
@@ -1500,17 +1520,16 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'Executive Office Building',
         address: '101 Monroe Street, 3rd Floor, Rockville, MD 20850',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-        accessibility: 'Accessible lobby, elevators, and restrooms',
       },
     ],
     faqs: [
       {
         question: 'Can the County Attorney give me personal legal advice?',
-        answer: 'No. The Office of the County Attorney represents county government only. For free resident legal help, contact the Bar Foundation or Maryland Legal Aid through MC311.',
+        answer: 'No. The Office of the County Attorney represents county government only. To find a private lawyer, call the Bar Association’s referral service at 301-279-9100. If you have a low income, call Maryland Legal Aid at 240-314-0373 or 855-880-9487.',
       },
       {
         question: 'How do I request public records under the MPIA?',
-        answer: 'Submit your request directly to the department holding the records or start through MC311. Most responses are issued within 10 to 30 calendar days.',
+        answer: 'Submit your request directly to the department holding the records or start through MC311. Agencies are normally expected to respond within 30 days, and some requests take longer.',
       },
     ],
     mc311Topic: 'General County Question',
@@ -1521,11 +1540,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Office of the Inspector General',
     abbreviation: 'OIG',
     mission: 'Independent audits and investigations into fraud, waste, abuse, and county program effectiveness.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-inspector-general/contact-inspector-generals-office
+    // https://www.montgomerycountymd.gov/office-inspector-general/report-fraud-waste-abuse-related-activities-county-government
+    // https://www.montgomerycountymd.gov/office-inspector-general/agencies-we-oversee
     phone: '240-777-7644',
     tty: '301-251-4850',
     email: 'ig@montgomerycountymd.gov',
     address: '51 Monroe Street, Suite 600, Rockville, MD 20850',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM (Hotline accepts tips anytime)',
+    hours: 'Hotline staffed Mon–Fri, 8:00 AM – 5:00 PM',
     servicesCount: 4,
     category: 'Government',
     overview:
@@ -1538,19 +1561,19 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         name: 'Investigations & Hotline Unit',
-        description: 'Reviews confidential whistleblower complaints and investigates suspected misuse of taxpayer funds.',
+        description: 'Reviews complaints and investigates suspected misuse of taxpayer funds.',
       },
     ],
     programs: [
       {
-        title: 'Confidential Fraud, Waste & Abuse Hotline',
-        description: 'Residents, vendors, and employees can report suspected misuse of county resources confidentially at 240-777-7644 or ig@montgomerycountymd.gov.',
+        title: 'Fraud, Waste & Abuse Hotline',
+        description: 'Residents, vendors, and employees can report suspected misuse of county resources at 240-777-7644 or ig@montgomerycountymd.gov.',
         actionLabel: 'Contact OIG via MC311',
         mc311Topic: 'General County Question',
       },
       {
         title: 'Public Inspection & Audit Reports',
-        description: 'Published findings and corrective-action tracking across county departments, MCPS, Montgomery College, and WSSC Water.',
+        description: 'Published findings and corrective-action tracking across county departments, MCPS, Montgomery College, and the Housing Opportunities Commission.',
         actionLabel: 'Request an OIG report',
         mc311Topic: 'General County Question',
       },
@@ -1558,11 +1581,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     faqs: [
       {
         question: 'How do I report fraud, waste, or abuse in county government?',
-        answer: 'Call the OIG Hotline at 240-777-7644 or email ig@montgomerycountymd.gov. Reports can be made confidentially.',
-      },
-      {
-        question: 'Can I remain anonymous when submitting a tip?',
-        answer: 'Yes. Whistleblowers and residents may submit tips anonymously and are protected from retaliation under County law.',
+        answer: 'Call the OIG Hotline at 240-777-7644 or email ig@montgomerycountymd.gov.',
       },
     ],
     mc311Topic: 'General County Question',
@@ -1573,11 +1592,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: "State's Attorney's Office",
     abbreviation: 'SAO',
     mission: 'Prosecution of criminal offenses, victim and witness services, community outreach, and diversion programs.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/states-attorneys-office
     phone: '240-777-7300',
     tty: '301-251-4850',
-    email: 'sao@montgomerycountymd.gov',
-    address: '50 Maryland Avenue, Rockville, MD 20850',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    email: 'states.attorney@montgomerycountymd.gov',
+    address: '50 Maryland Avenue, 5th Floor, North Tower, Rockville, MD 20850',
+    hours: 'Mon–Fri, 8:00 AM – 5:00 PM',
     servicesCount: 8,
     category: 'Public Safety',
     overview:
@@ -1601,10 +1622,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: "Sheriff's Office",
     abbreviation: 'MCSO',
     mission: 'Court security, domestic violence protective orders, warrants, child support enforcement, and evictions.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/government/departments-agencies/sheriffs-office/contact-us/visit-sheriffs-office
+    // https://www.montgomerycountymd.gov/sheriffs-office/sections/domestic-violence
+    // https://www.montgomerycountymd.gov/sheriffs-office/sections/evictions
     phone: '240-777-7000',
     tty: '301-251-4850',
     email: 'sheriff@montgomerycountymd.gov',
-    address: '50 Maryland Avenue, North T400, Rockville, MD 20850',
+    address: '50 Maryland Avenue, Room T400, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 4:30 PM (24/7 Domestic Violence line: 240-777-7016)',
     servicesCount: 9,
     category: 'Public Safety',
@@ -1618,14 +1643,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         name: 'Evictions & Warrants Information',
-        description: 'Scheduled eviction checks and warrant status inquiries.',
+        description: 'Scheduled eviction checks (8 AM – 4 PM) and warrant status inquiries.',
         contact: '240-777-7130',
       },
     ],
     faqs: [
       {
         question: 'Who do I call about a scheduled court-ordered eviction?',
-        answer: "Call the Sheriff's Office Evictions line at 240-777-7130. If you are facing an eviction notice and need emergency rent help, dial 311 and say 'housing emergency'.",
+        answer: "Call the Sheriff's Office Evictions line at 240-777-7130. For help with rent or an eviction notice, call 211 or 311. For legal help, call the District Court Help Center at 410-260-1392.",
       },
     ],
     mc311Topic: 'Tenant Rights or Code Inspection',
@@ -1636,10 +1661,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Office of Management and Budget',
     abbreviation: 'OMB',
     mission: 'Prepares the annual operating and capital budgets, publishes Open Budget data, and tracks performance.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-management-budget/contact-us
+    // https://www.montgomerycountymd.gov/government/legislative-branch/county-council/resources/operating-capital-budget-updates/budget-process
     phone: '240-777-2800',
     tty: '301-251-4850',
     email: 'omb@montgomerycountymd.gov',
-    address: '101 Monroe Street, Rockville, MD 20850',
+    address: '101 Monroe Street, 14th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 6,
     category: 'Government',
@@ -1667,7 +1695,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     faqs: [
       {
         question: 'When can residents testify on the annual county budget?',
-        answer: 'The County Executive hosts budget listening forums in the fall and winter, and the County Council holds public hearings in April before final adoption in May.',
+        answer: 'The County Council holds public hearings on the capital budget in early February and on the operating budget in early April. It must take final action by June 1.',
       },
     ],
     mc311Topic: 'General County Question',
@@ -1678,11 +1706,17 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Regional Services Centers',
     abbreviation: 'RSC',
     mission: 'Five neighborhood hubs connecting residents, businesses, and civic groups to county programs locally.',
-    phone: '240-777-5300',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/bethesda-chevy-chase-regional-services-center/visit-center
+    // https://www.montgomerycountymd.gov/east-county-regional-services-center/visit-east-county-regional-service-center-0
+    // https://www.montgomerycountymd.gov/mid-county-regional-services/contact-us
+    // https://www.montgomerycountymd.gov/silver-spring-regional-services/contact-us
+    // https://www.montgomerycountymd.gov/upcounty-regional-services/contact-us
+    phone: '240-777-5301',
     tty: '301-251-4850',
-    email: 'regional.centers@montgomerycountymd.gov',
+    email: 'silver.spring@montgomerycountymd.gov',
     address: 'One Veterans Place, Silver Spring, MD 20910',
-    hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+    hours: 'Hours vary by center; see each location below',
     servicesCount: 10,
     category: 'Government',
     overview:
@@ -1691,10 +1725,10 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Citizens Advisory Boards',
         description: 'Neighborhood volunteer boards advising the County Executive and Council on local traffic, land use, and services.',
-        contact: '240-777-5300',
+        contact: '240-777-5301',
       },
       {
-        name: 'Urban Districts (Bethesda, Silver Spring, Wheaton)',
+        name: 'Urban Districts (Bethesda, Friendship Heights, Silver Spring, Wheaton)',
         description: 'Maintains clean, safe, welcoming downtown streetscapes, public plazas, and free community concerts.',
       },
     ],
@@ -1711,26 +1745,28 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         name: 'Bethesda-Chevy Chase Regional Services Center',
         address: '4805 Edgemoor Lane, Bethesda, MD 20814 · 240-777-8200',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+        accessibility: 'Accessible parking and building · Across from the Bethesda Metro station',
       },
       {
         name: 'East County Regional Services Center',
-        address: '3300 Briggs Chaney Road, Silver Spring, MD 20904 · 240-777-8400',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+        address: '3300 Briggs Chaney Road, Silver Spring, MD 20904 · 240-777-8414',
+        hours: 'By appointment',
+        accessibility: 'Accessible parking and building',
       },
       {
         name: 'Mid-County Regional Services Center (Wheaton)',
-        address: '2424 Reedie Drive, Wheaton, MD 20902 · 240-777-8101',
+        address: '2425 Reedie Drive, 2nd Floor, Wheaton, MD 20902 · 240-777-8101',
         hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
       },
       {
         name: 'Silver Spring Regional Services Center',
-        address: 'One Veterans Place, Silver Spring, MD 20910 · 240-777-5300',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+        address: 'One Veterans Place, Silver Spring, MD 20910 · 240-777-5301',
+        hours: 'By appointment',
       },
       {
         name: 'Sidney Kramer Upcounty Regional Services Center',
         address: '12900 Middlebrook Road, Germantown, MD 20874 · 240-777-8040',
-        hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
+        hours: 'Mon–Thu, 7:45 AM – 9:00 PM · Fri, 7:45 AM – 5:00 PM',
       },
     ],
     faqs: [
@@ -1747,11 +1783,15 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Gilchrist Immigrant Resource Center',
     abbreviation: 'GIRC',
     mission: 'Free ESOL classes, citizenship prep, legal clinics, and multilingual navigation for immigrant residents.',
+    // Contact details and facts, checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/community-engagement-cluster/gilchrist-immigrant-resource-center
+    // https://www.montgomerycountymd.gov/community-engagement-cluster/gilchrist-immigrant-resource-center/contact-gilchrist
+    // https://www.montgomerycountymd.gov/community-engagement-cluster/gilchrist-immigrant-resource-center/programs-location
     phone: '240-777-4940',
     tty: '301-251-4850',
     email: 'gilchristcenter@montgomerycountymd.gov',
     address: '11002 Veirs Mill Rd, Suite 506, Wheaton, MD 20902',
-    hours: 'Mon–Fri (hours vary by branch)',
+    hours: 'Phone line: Mon–Fri, 9:00 AM – 5:00 PM. Office hours vary by location.',
     servicesCount: 9,
     category: 'Health & Social',
     overview:
@@ -1770,13 +1810,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     programs: [
       {
         title: 'Free Legal Clinics & Pro Bono Referrals',
-        description: 'Monthly immigration and family legal clinics staffed by volunteer attorneys.',
+        description: 'Free legal clinics in Wheaton and Gaithersburg, run by the Montgomery Bar Foundation. Call 240-777-4940 to ask about dates.',
         actionLabel: 'Request legal clinic schedule',
         mc311Topic: 'General County Question',
       },
       {
         title: 'English (ESOL) & Citizenship Classes',
-        description: 'In-person and online classes hosted at Wheaton, Gaithersburg, and East County libraries.',
+        description: 'In-person and online classes in Wheaton, Gaithersburg, and East County.',
         actionLabel: 'Ask about ESOL registration',
         mc311Topic: 'General County Question',
       },
@@ -1784,15 +1824,21 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     locations: [
       {
         name: 'Wheaton Main Office',
-        address: 'Westfield South Building, 11002 Veirs Mill Rd, Suite 506, Wheaton, MD 20902',
-        hours: 'Mon–Fri, 9:00 AM – 5:00 PM',
-        accessibility: 'Step-free entrance · Near Wheaton Metro',
+        address: 'Westfield South Building, 11002 Veirs Mill Rd, Suite 506, Wheaton, MD 20902 · 240-777-4941',
+        hours: 'Mon–Thu, 9:00 AM – 5:00 PM',
+        accessibility: 'Wheelchair-accessible entrances and parking · Near Wheaton Metro',
       },
       {
         name: 'Gaithersburg Office',
-        address: 'Gaithersburg Library (2nd Floor), 18330 Montgomery Village Ave, Gaithersburg, MD 20879',
-        hours: 'Call 240-777-4940 for current weekly hours',
-        accessibility: 'Elevator access · Public transit accessible',
+        address: 'Gaithersburg Library (2nd Floor), 18330 Montgomery Village Ave, Gaithersburg, MD 20879 · 240-777-4960',
+        hours: 'Tue and Thu, 3:00 – 8:00 PM · Wed and Fri, 10:00 AM – 3:00 PM',
+        accessibility: 'Wheelchair-accessible parking',
+      },
+      {
+        name: 'East County Office',
+        address: '3300 Briggs Chaney Road, Silver Spring, MD 20904 · 240-777-8406',
+        hours: 'Tue, 9:00 AM – 5:00 PM · Thu, 9:00 AM – 1:00 PM',
+        accessibility: 'Accessible parking',
       },
     ],
     faqs: [

@@ -817,7 +817,7 @@ export function HousingSupportPage({
               </p>
               <p className="text-sm text-secondary-ink flex items-center gap-2 tabular-nums">
                 <Phone className="w-4 h-4 text-muted-ink shrink-0" aria-hidden="true" />
-                <span>240-777-3600 · TTY 301-251-4850 · MC311 311</span>
+                <span>311 or 240-777-0311 · TTY 301-251-4850</span>
               </p>
             </div>
             <div>

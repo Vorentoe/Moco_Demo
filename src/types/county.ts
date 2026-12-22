@@ -69,7 +69,8 @@ export interface CountyDepartment {
   mission: string;
   phone: string;
   tty: string;
-  email: string;
+  /** Left out when the county doesn't list one. */
+  email?: string;
   address: string;
   hours: string;
   servicesCount: number;

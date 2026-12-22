@@ -14,6 +14,8 @@ import type { CountyDepartment, CountyService } from '../types/county';
 import type { CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { OfficialSourceLink } from './OfficialSourceLink';
+import { OFFICIAL_LOCATION_LINKS } from '../data/officialLinks';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface DepartmentPageProps {
@@ -465,6 +467,12 @@ export function DepartmentPage({
                     )}
                   </article>
                 ))}
+              </div>
+              <div className="mt-4">
+                <OfficialSourceLink
+                  href={OFFICIAL_LOCATION_LINKS[department.id]?.url}
+                  label={OFFICIAL_LOCATION_LINKS[department.id]?.label ?? ''}
+                />
               </div>
             </section>
           )}

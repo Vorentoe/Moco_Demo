@@ -212,11 +212,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     name: 'Montgomery County Public Libraries',
     abbreviation: 'MCPL',
     mission: '21 public branches providing free reading materials, computers, Wi-Fi, and lifelong learning.',
-    phone: '240-777-0001',
+    phone: '240-777-0002',
     tty: '301-251-4850',
     email: 'library@montgomerycountymd.gov',
     address: '21 Maryland Avenue, Suite 310, Rockville, MD 20850',
-    hours: 'Mon–Thu 10 AM – 8 PM · Fri–Sun hours vary',
+    // Hours, checked Dec 22, 2026: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/library-locations
+    // Accessibility: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/accessibility-inclusion-library
+    hours: 'Most branches: Mon–Thu 10 AM – 8 PM · Fri–Sat 10 AM – 6 PM · Some open Sun 10 AM – 6 PM',
     servicesCount: 19,
     category: 'Parks & Libraries',
     heroImage: COUNTY_IMAGES.libraryCommunity,
@@ -227,12 +229,12 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         name: 'Branch Services (21 Locations)',
         description: 'Everyday borrowing, study rooms, printing, public computers, free Wi-Fi, and neighborhood programming.',
-        contact: '240-777-0001',
+        contact: '240-777-0002',
       },
       {
-        name: 'Accessibility & Homebound Delivery',
-        description: 'Free mail delivery of large-print, audiobook, and Braille items for residents unable to visit a branch in person.',
-        contact: '240-777-0001',
+        name: 'Books @ Home',
+        description: 'Free mail delivery of print books, books on CD, and DVDs for residents who can’t visit a branch because of a disability, health issue, or frailty.',
+        contact: '240-777-0002',
       },
       {
         name: 'Collection & Digital Media',
@@ -263,23 +265,27 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         // https://www.montgomerycountymd.gov/news/montgomery-county-public-libraries-temporarily-close-brigadier-general-charles-e-mcgee-library-renovations-beginning-friday-jan-8-1
         name: 'Brigadier General Charles E. McGee Library (Silver Spring)',
         address: '900 Wayne Avenue, Silver Spring, MD 20910',
-        hours: 'Closes for renovations at 6 PM on January 8, 2027. Expected to reopen in late 2027 or early 2028.',
-        accessibility: 'Step-free entrance · Hearing loop · Accessible study rooms',
+        hours: 'Until January 8, 2027: Mon–Thu 10 AM – 8 PM · Fri–Sun 10 AM – 6 PM. Then closed for renovations until late 2027 or early 2028.',
+        accessibility: 'Audio loop for hearing aids with a telecoil',
       },
       {
         name: 'Rockville Memorial Library',
         address: '21 Maryland Avenue, Rockville, MD 20850',
-        hours: 'Mon–Thu 9 AM – 9 PM · Fri–Sat 10 AM – 6 PM · Sun 1 PM – 5 PM',
-        accessibility: 'Elevator access · Assistive magnification desk',
+        hours: 'Mon–Thu 10 AM – 8 PM · Fri–Sun 10 AM – 6 PM',
+        accessibility: 'Audio loop for hearing aids with a telecoil in Meeting Rooms 1 and 2 and the Children’s Programming Room',
       },
       {
         name: 'Germantown Library',
         address: '19840 Century Boulevard, Germantown, MD 20874',
-        hours: 'Mon–Thu 10 AM – 8 PM · Fri–Sat 10 AM – 6 PM · Sun 1 PM – 5 PM',
-        accessibility: 'Accessible parking · Large-print & audio browsing',
+        hours: 'Mon–Thu 10 AM – 8 PM · Fri–Sun 10 AM – 6 PM',
+        accessibility: 'To ask what is available, call the branch at 240-777-0110',
       },
     ],
     faqs: [
+      {
+        question: 'Which libraries are open on Sunday?',
+        answer: 'These branches are open Sundays from 10 AM to 6 PM: Connie Morella (Bethesda), Gaithersburg, Germantown, Long Branch, Olney, Rockville Memorial, Wheaton, and White Oak. The Brigadier General Charles E. McGee Library (Silver Spring) is also open Sundays until it closes for renovations on January 8, 2027.',
+      },
       {
         question: 'Are there late fees for overdue library books?',
         answer: 'MCPL does not charge daily late fines for standard overdue materials, removing financial barriers for families and students.',
@@ -289,7 +295,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         answer: 'Yes. Montgomery County residents can sign up online for a digital card to immediately borrow ebooks, audiobooks, and research databases.',
       },
     ],
-    accessibilityNote: 'Every branch includes screen-magnification software, adjustable computer desks, accessible restrooms, and large-print collections.',
+    accessibilityNote: 'All public computers have a screen reader and magnifier, and most branches have a height-adjustable assistive technology workstation. To ask for an accommodation, contact your branch or call 240-777-0002.',
     languagesNote: 'Materials available in Spanish, Chinese, French, Korean, Vietnamese, Amharic, Russian, and more.',
     featuredServiceIds: ['library-card', 'recreation-parks'],
     mc311Topic: 'Library Branch or Card Help',

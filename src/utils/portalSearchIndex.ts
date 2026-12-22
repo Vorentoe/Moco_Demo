@@ -6,6 +6,7 @@ import type {
   CountyService,
   NewsItem,
 } from '../types/county';
+import { dropForeignFiller, foldForSearch, translateSearch, type TranslatedSearch } from './searchTerms';
 
 export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 'event' | 'hub' | 'alert';
 
@@ -114,7 +115,7 @@ const HUB_DOCUMENTS: Omit<UnifiedSearchDocument, 'searchText'>[] = [
     typeLabel: 'Hub & Guide',
     title: 'MC311 Service Center & Request Tracker',
     summary:
-      'Submit non-emergency service requests online, report potholes or missed trash, or reach MC311 at 311 / 240-777-0311 (TTY 301-251-4850).',
+      'Submit non-emergency service requests online, such as potholes, or call 311 / 240-777-0311 (TTY 301-251-4850). Report missed trash pickup by phone.',
     departmentId: 'mc311',
     departmentName: 'MC311 Customer Service Center',
     metaLine: '24/7 online · 150+ languages',
@@ -528,10 +529,6 @@ const SEARCH_SYNONYM_BRIDGES: [RegExp, string[]][] = [
   [/\b(pothole|potholes|road|roads|street|streetlight|snow|sidewalk)\b/i, ['pothole', 'road', 'transit', 'dot', 'mc311']],
   [/\b(vote|voting|ballot|election|elections|polling)\b/i, ['voting', 'ballot', 'elections', 'voter']],
   [/\b(book|books|library|libraries|pool|pools|swim|park|parks|camp)\b/i, ['library', 'mcpl', 'parks', 'recreation']],
-  [/renta|alquiler|desalojo|casero|inquilino|loyer|임대|房租/i, ['rent', 'housing', 'stabilization', 'dhca']],
-  [/basura|reciclaje|쓰레기|재활용|垃圾|回收/i, ['trash', 'recycling', 'schedule']],
-  [/comida|beneficios|salud|건강|의료|福利|食物/i, ['hhs', 'snap', 'medicaid', 'food']],
-  [/autobús|transporte|bache|버스|교통|公交/i, ['transit', 'ride', 'bus', 'road']],
 ];
 
 function extractMeaningfulTokens(query: string): {
@@ -539,13 +536,15 @@ function extractMeaningfulTokens(query: string): {
   expandedTokens: string[];
 } {
   const cleaned = query
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/['’]/g, '')
     .replace(/[^a-z0-9\s-]/g, ' ')
     .split(/\s+/)
     .filter((tok) => tok.length >= 2);
 
-  const nonStop = cleaned.filter((tok) => !SEARCH_STOP_WORDS.has(tok));
+  const nonStop = dropForeignFiller(cleaned).filter((tok) => !SEARCH_STOP_WORDS.has(tok));
   const coreTokens = Array.from(new Set(nonStop.length > 0 ? nonStop : cleaned));
 
   const expanded = new Set<string>(coreTokens);
@@ -557,9 +556,50 @@ function extractMeaningfulTokens(query: string): {
   return { coreTokens, expandedTokens: Array.from(expanded) };
 }
 
+// Every document is scored against the same query, so keep the last translation.
+let lastTranslation: { query: string; result: TranslatedSearch | null } | null = null;
+
+function translateOnce(query: string): TranslatedSearch | null {
+  if (lastTranslation?.query !== query) lastTranslation = { query, result: translateSearch(query) };
+  return lastTranslation.result;
+}
+
+const hasPhrase = (text: string, phrase: string) =>
+  ['', 's', 'es'].some((plural) => ` ${text} `.includes(` ${phrase}${plural} `));
+
+/** Scores a non-English query by its topics. Whole words only, so "bus" never finds "business". */
+function scoreTranslatedSearch(
+  doc: UnifiedSearchDocument,
+  query: string,
+  search: TranslatedSearch,
+): number {
+  const title = foldForSearch(doc.title);
+  const summary = foldForSearch(doc.summary);
+  const all = foldForSearch(`${doc.departmentName} ${doc.searchText}`);
+  const weigh = (phrase: string) =>
+    hasPhrase(title, phrase) ? 40 : hasPhrase(summary, phrase) ? 16 : hasPhrase(all, phrase) ? 6 : 0;
+
+  // Staff can publish pages in other languages, so the original words count too.
+  const original = foldForSearch(query);
+  const isSpaced = /^[a-z0-9 ]+$/.test(original);
+  let score = isSpaced ? weigh(original) : title.includes(original) ? 40 : all.includes(original) ? 6 : 0;
+  for (const topic of search.topics) {
+    const found = topic.find.reduce((sum, phrase) => sum + weigh(phrase), 0);
+    if (found === 0) continue;
+    score += found + (topic.boost ?? []).reduce((sum, phrase) => sum + weigh(phrase) / 4, 0);
+  }
+  if (score === 0) return 0;
+
+  score += search.extraWords.reduce((sum, word) => sum + weigh(word) / 2, 0);
+  return score + (doc.type === 'service' ? 4 : doc.type === 'hub' ? 3 : doc.type === 'department' ? 2 : 0);
+}
+
 export function scoreSearchDocument(doc: UnifiedSearchDocument, query: string): number {
   const q = query.trim().toLowerCase();
   if (!q) return doc.type === 'hub' ? 12 : doc.type === 'service' ? 10 : doc.type === 'department' ? 8 : 5;
+
+  const translated = translateOnce(q);
+  if (translated) return scoreTranslatedSearch(doc, q, translated);
 
   const { coreTokens, expandedTokens } = extractMeaningfulTokens(q);
   const titleLower = doc.title.toLowerCase();

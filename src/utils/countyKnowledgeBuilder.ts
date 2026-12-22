@@ -1,3 +1,4 @@
+import { dropForeignFiller, foldForSearch, translateSearch } from './searchTerms.ts';
 import { MEDICAID_ADULT_LIMITS, SNAP_LIMITS, type IncomeLimitTable } from '../data/benefitLimits.ts';
 import { COUNTY_HOLIDAYS } from '../data/countyHolidays.ts';
 import { countyToday } from './collectionSlide.ts';
@@ -32,7 +33,7 @@ const MULTILINGUAL_BRIDGE: [RegExp, string][] = [
   [/biblioteca|libro|parque|recreación|bibliothèque|도서관|공원|图书馆|公园/i, 'library mcpl parks recreation senior center'],
   [/autobús|transporte|bache|calle|bus|버스|교통|도로|公交|交通/i, 'ride on bus transit dot pothole streetlight road'],
   [/emergencia|policía|bomberos|crisis|alerta|urgence|응급|경찰|위기|紧急|报警/i, '911 emergency alert montgomery crisis 240-777-4000 police fire'],
-  [/intérprete|discapacidad|ada|accesibilidad|traducción|장애|통역|无障碍|翻译/i, 'ada asl interpreter translation accommodation language access mc311'],
+  [/intérprete|discapacidad|\bada\b|accesibilidad|traducción|장애|통역|无障碍|翻译/i, 'ada asl interpreter translation accommodation language access mc311'],
 ];
 
 const CORE_CONTACT_BLOCK = [
@@ -300,7 +301,8 @@ export function retrieveCountyKnowledgeForQuery(
   chunks: RagKnowledgeChunk[],
   maxRetrieved = 14,
 ): string {
-  const expandedParts = [queryText];
+  const topics = translateSearch(queryText)?.topics ?? [];
+  const expandedParts = [foldForSearch(queryText), ...topics.flatMap((t) => [...t.find, ...(t.boost ?? [])])];
   for (const [pattern, englishHints] of MULTILINGUAL_BRIDGE) {
     if (pattern.test(queryText)) {
       expandedParts.push(englishHints);
@@ -309,10 +311,7 @@ export function retrieveCountyKnowledgeForQuery(
   const expanded = expandedParts.join(' ').toLowerCase();
   const tokens = Array.from(
     new Set(
-      expanded
-        .replace(/[^a-z0-9\s-]/g, ' ')
-        .split(/\s+/)
-        .filter((t) => t.length >= 2),
+      dropForeignFiller(expanded.replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/)).filter((t) => t.length >= 2),
     ),
   );
 

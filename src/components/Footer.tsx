@@ -72,7 +72,9 @@ export function Footer({
                 <p className="font-display text-lg font-semibold text-primary-ink">
                   Montgomery County
                 </p>
-                <p className="text-xs font-medium text-secondary-ink">Maryland</p>
+                <p className="text-xs font-medium text-secondary-ink">
+                  Maryland · Redesign Concept
+                </p>
               </div>
             </div>
 
@@ -455,9 +457,22 @@ export function Footer({
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-ink">
-          <div className="space-y-1">
-            <p>{t.footerNote}</p>
-            <p>WCAG 2.2 AA design system · Mobile-first civic portal</p>
+          <div className="space-y-1.5 max-w-2xl">
+            <p className="text-primary-ink font-medium">
+              Unofficial Redesign Concept: This site is an interactive prototype created for design
+              demonstration and is not the official Montgomery County Government website. For
+              official services and filings, visit{' '}
+              <a
+                href="https://www.montgomerycountymd.gov"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="accent-text underline underline-offset-4 font-semibold"
+              >
+                montgomerycountymd.gov
+              </a>
+              .
+            </p>
+            <p>{t.footerNote} · WCAG 2.2 AA design system concept</p>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a

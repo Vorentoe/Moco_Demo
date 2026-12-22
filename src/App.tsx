@@ -1388,7 +1388,7 @@ export default function App() {
   ]);
 
   useEffect(() => {
-    document.title = currentPageMeta.title;
+    document.title = `${currentPageMeta.title} (Concept)`;
   }, [currentPageMeta.title]);
 
   const visiblePageLayouts = useMemo(
@@ -1421,6 +1421,32 @@ export default function App() {
       >
         {t.skipToContent}
       </a>
+
+      {/* Unofficial Concept Prototype Notice (non-sticky, always visible at top) */}
+      <div
+        role="region"
+        aria-label="Concept prototype notice"
+        className="no-print border-b border-hairline bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
+      >
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs leading-snug">
+          <p className="font-medium">
+            <strong className="font-semibold uppercase tracking-wide mr-1.5">
+              Concept Prototype:
+            </strong>
+            <span>
+              Unofficial redesign demo — not the official Montgomery County website.
+            </span>
+          </p>
+          <a
+            href="https://www.montgomerycountymd.gov"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold underline underline-offset-4 hover:opacity-85 whitespace-nowrap text-current"
+          >
+            Visit official montgomerycountymd.gov ↗
+          </a>
+        </div>
+      </div>
 
       <TopNav
         t={t}

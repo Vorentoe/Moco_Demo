@@ -40,6 +40,8 @@ export default defineConfig(() => {
       },
     },
     server: {
+      // Allow proxied preview hostnames (e.g. *.run.app) when mounted in Express middleware mode.
+      allowedHosts: true as const,
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

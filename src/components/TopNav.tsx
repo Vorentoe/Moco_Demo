@@ -68,7 +68,7 @@ export function TopNav({
               Montgomery County
             </span>
             <span className="text-[10px] sm:text-[11px] font-medium text-secondary-ink tracking-wide mt-0.5 truncate">
-              Maryland
+              Maryland · Concept
             </span>
           </span>
         </a>

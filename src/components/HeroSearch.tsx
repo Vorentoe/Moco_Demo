@@ -266,15 +266,6 @@ export function HeroSearch({
   const isCurrentAiMatch =
     Boolean(submittedQuery) && submittedQuery.toLowerCase() === query.trim().toLowerCase();
 
-  const quickTasks = [
-    { label: 'Food & health (HHS)', action: () => onNavigate('#hhs') },
-    { label: 'Housing help', action: () => onNavigate('#housing') },
-    { label: 'County jobs', action: () => onNavigate('#business') },
-    { label: 'Alert Montgomery', action: () => onNavigate('#alerts') },
-    { label: 'Pay property tax', action: () => onSelectService(services[0]) },
-    { label: 'Trash & recycling day', action: () => onNavigate('#schedule') },
-  ];
-
   const operationalRibbon = [
     {
       icon: Phone,
@@ -334,19 +325,20 @@ export function HeroSearch({
         {/* Two-column editorial split with equal stretched height */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-7 flex flex-col justify-center">
-            <p className="text-xs font-medium text-muted-ink mb-3 tracking-wide">
-              {heroOverride?.kicker?.trim() ||
-                'Montgomery County, Maryland · Official Resident Services'}
-            </p>
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.9rem] font-semibold leading-[1.12] tracking-tight text-primary-ink max-w-2xl">
+            {heroOverride?.kicker?.trim() && (
+              <p className="text-xs font-medium text-muted-ink mb-2.5 tracking-wide">
+                {heroOverride.kicker.trim()}
+              </p>
+            )}
+            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight text-primary-ink max-w-xl">
               {heroOverride?.title?.trim() || t.heroTitle}
             </h1>
-            <p className="mt-4 text-base sm:text-lg leading-relaxed text-secondary-ink max-w-[60ch]">
+            <p className="mt-3 text-base leading-relaxed text-secondary-ink max-w-[54ch]">
               {heroOverride?.subtitle?.trim() || t.heroSubtitle}
             </p>
 
             {/* Accessible AI + Site-First Search Combobox */}
-            <form onSubmit={handleSubmit} role="search" className="mt-7 relative max-w-2xl">
+            <form onSubmit={handleSubmit} role="search" className="mt-6 relative max-w-2xl">
               <label htmlFor="county-search" className="sr-only">
                 {t.searchAria}
               </label>
@@ -690,49 +682,26 @@ export function HeroSearch({
               )}
             </form>
 
-            {/* Visible AI Search Prompts */}
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs sm:text-sm">
-              <span className="text-muted-ink font-medium">Try asking:</span>
+            {/* Single calm row of quick search suggestions */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm">
+              <span className="text-muted-ink text-xs font-medium">Try:</span>
               {[
-                'Is my rent increase allowed?',
-                'Free youth Ride On bus pass',
-                '20910 recycling day',
-                'Medicaid work rules',
-                'ASL interpreter',
+                { label: 'Rent cap', query: 'Is my rent increase allowed?' },
+                { label: '20910 recycling', query: '20910 recycling day' },
+                { label: 'Free youth bus', query: 'Free youth Ride On bus pass' },
+                { label: 'Medicaid rules', query: 'Medicaid work rules' },
               ].map((sample) => (
                 <button
-                  key={sample}
+                  key={sample.label}
                   type="button"
                   onClick={() => {
-                    setQuery(sample);
+                    setQuery(sample.query);
                     setActiveIndex(-1);
-                    void executeAiSearch(sample);
+                    void executeAiSearch(sample.query);
                   }}
-                  className="surface-subtle hover:opacity-80 border border-hairline rounded-md px-2.5 py-1 text-xs font-medium text-primary-ink cursor-pointer whitespace-nowrap"
+                  className="text-secondary-ink hover:text-primary-ink underline underline-offset-4 decoration-1 font-medium text-xs sm:text-sm cursor-pointer whitespace-nowrap py-1"
                 >
-                  {sample}
-                </button>
-              ))}
-              <button
-                type="button"
-                onClick={() => onNavigate('#search')}
-                className="text-xs font-semibold accent-text underline underline-offset-4 hover:opacity-80 cursor-pointer whitespace-nowrap ml-1"
-              >
-                Full search &amp; filters
-              </button>
-            </div>
-
-            {/* Common tasks inline row */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-              <span className="text-muted-ink font-medium">{t.popularTasks}:</span>
-              {quickTasks.map((task) => (
-                <button
-                  key={task.label}
-                  type="button"
-                  onClick={task.action}
-                  className="text-primary-ink underline underline-offset-4 decoration-1 hover:opacity-75 font-medium cursor-pointer whitespace-nowrap py-1"
-                >
-                  {task.label}
+                  {sample.label}
                 </button>
               ))}
             </div>

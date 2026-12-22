@@ -1,7 +1,7 @@
 /**
  * Single definition of every stored collection. It drives the Postgres tables,
  * the request validation and the role checks, so the three cannot drift apart.
- * Limits and permissions carry over from the former firestore.rules.
+ * security_spec.md describes the rules these limits and permissions follow.
  */
 
 export type FieldSpec = { optional?: boolean } & (

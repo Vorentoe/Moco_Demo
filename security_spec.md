@@ -2,7 +2,7 @@
 
 > **Storage moved to Postgres.** These invariants are now enforced by `server/schema.ts` (limits) and
 > `server/dataApi.ts` (roles), and tested in `tests/dataApi.test.ts`. Paths below such as `/cms_news/{id}`
-> refer to the table of the same name. `firestore.rules` only guards the old Firestore copy.
+> refer to the table of the same name.
 
 ## 1. Core Data Invariants
 1. **Unauthenticated public reads are strictly published-only**: Residents may read (`get` / `list`) documents in `/cms_alerts`, `/cms_news`, `/cms_events`, `/cms_services`, and `/cms_departments` **only** when `resource.data.status == 'published'`. Unpublished drafts, review items, and archived items are never readable by the public.

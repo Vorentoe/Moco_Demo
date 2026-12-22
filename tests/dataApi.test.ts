@@ -12,7 +12,6 @@ import { createFirebaseVerifier, type Identity } from '../server/auth.ts';
 import { createDataRouter } from '../server/dataApi.ts';
 import { createPool } from '../server/db.ts';
 import { COLLECTIONS } from '../server/schema.ts';
-import { insertRow, toRow } from '../scripts/import-firestore.ts';
 
 const url = process.env.TEST_DATABASE_URL;
 if (!url) throw new Error('Set TEST_DATABASE_URL to a disposable Postgres database.');
@@ -268,30 +267,4 @@ test('sign-in tokens must be signed for this Firebase project', async () => {
   await assert.rejects(async () => verify(await sign(other.privateKey)));
   await assert.rejects(async () => verify(await sign(good.privateKey, 'another')));
   await assert.rejects(async () => verify(await sign(good.privateKey, 'proj', '-1h')));
-});
-
-test('Firestore documents import with authors and dates kept', async () => {
-  const s = (stringValue: string) => ({ stringValue });
-  const fields = {
-    id: s('fs1'), departmentId: s('dot'), title: s('Imported'), deck: s('D'),
-    body: { arrayValue: { values: [s('P1')] } }, category: s('C'), date: s('Dec'), readTime: s('1'),
-    department: s('DOT'), featured: { booleanValue: true }, status: s('published'),
-    authorId: s('orig'), updatedBy: s('orig2'), updatedByName: s('O'),
-    createdAt: { timestampValue: '2026-01-02T03:04:05.000Z' },
-    updatedAt: { timestampValue: '2026-02-02T03:04:05.000Z' },
-  };
-  const result = toRow('cms_news', { name: 'p/d/documents/cms_news/fs1', fields });
-  assert.ok('row' in result, JSON.stringify(result));
-  const client = await pool.connect();
-  try {
-    assert.equal(await insertRow(client, 'cms_news', result.row), true);
-    assert.equal(await insertRow(client, 'cms_news', result.row), false);
-  } finally {
-    client.release();
-  }
-  const row = (await call(null, '/cms_news')).body.records.find((r: any) => r.id === 'fs1');
-  assert.equal(row.authorId, 'orig');
-  assert.equal(row.createdAt, '2026-01-02T03:04:05.000Z');
-  assert.deepEqual(row.body, ['P1']);
-  assert.ok('problem' in toRow('cms_news', { name: 'x/cms_news/bad', fields: {} }));
 });

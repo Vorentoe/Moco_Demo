@@ -91,17 +91,6 @@ export interface CountyDepartment {
   relatedIds?: string[];
 }
 
-export interface CollectionSchedule {
-  zip: string;
-  community: string;
-  trashDay: string;
-  recyclingDay: string;
-  yardTrimDay: string;
-  bulkPickupInfo: string;
-  dropOffCenter: string;
-  notes: string;
-}
-
 export interface NewsItem {
   id: string;
   title: string;
@@ -161,4 +150,32 @@ export interface AccessibilityPrefs {
   highContrast: boolean;
   readableSpacing: boolean;
   reducedMotion: boolean;
+}
+
+export type Weekday = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday';
+
+export type CollectionLookupResult =
+  | { status: 'county'; address: string; recyclingDay: Weekday | null; trashDay: Weekday | null }
+  | { status: 'town'; address: string; town: string; url: string }
+  | { status: 'no_service'; address: string }
+  | { status: 'choose'; options: string[] }
+  | { status: 'not_found' };
+
+export interface WeatherAlert {
+  id: string;
+  /** Official name, such as "Winter Storm Warning". */
+  event: string;
+  /** Act now: any warning or emergency. Watches and advisories are not urgent. */
+  urgent: boolean;
+  area: string;
+  /** ISO times. A null start means it is already in effect. */
+  startsAt: string | null;
+  endsAt: string;
+  whatToDo: string[];
+  details: string[];
+}
+
+export interface WeatherAlertsResponse {
+  checkedAt: string;
+  alerts: WeatherAlert[];
 }

@@ -132,7 +132,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     divisions: [
       {
         name: 'Transit Services (Ride On & Flash)',
-        description: 'Daily fixed-route buses, Flash BRT corridors, zero-emission fleet upgrades, and free youth and senior rider programs.',
+        description: 'Daily fixed-route buses, Flash BRT corridors, zero-emission fleet upgrades, and zero-fare service for all riders.',
         contact: '240-777-0311',
       },
       {
@@ -153,10 +153,10 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     ],
     programs: [
       {
-        title: 'Youth Cruiser & Seniors Ride Free',
-        description: 'Free Ride On bus fares for students under 18 and seniors age 65+ during eligible hours.',
-        eligibility: 'Requires valid Youth Cruiser or Senior SmarTrip card',
-        actionLabel: 'Ask about reduced-fare cards',
+        title: 'Zero-Fare Ride On & Flash',
+        description: 'Ride On, Ride On extRa, Flex, and Flash buses are free for everyone. Youth, seniors 65+, and riders with disabilities can also ride select Metrobus routes free.',
+        eligibility: 'No card needed on Ride On or Flash; free Metrobus rides need an eligible SmarTrip card',
+        actionLabel: 'Ask about SmarTrip cards',
         mc311Topic: 'Ride On Bus Stop or Accessibility',
       },
       {
@@ -260,9 +260,10 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     ],
     locations: [
       {
-        name: 'Silver Spring Library',
+        // https://www.montgomerycountymd.gov/news/montgomery-county-public-libraries-temporarily-close-brigadier-general-charles-e-mcgee-library-renovations-beginning-friday-jan-8-1
+        name: 'Brigadier General Charles E. McGee Library (Silver Spring)',
         address: '900 Wayne Avenue, Silver Spring, MD 20910',
-        hours: 'Mon–Thu 9 AM – 9 PM · Fri–Sat 10 AM – 6 PM · Sun 1 PM – 5 PM',
+        hours: 'Closes for renovations at 6 PM on January 8, 2027. Expected to reopen in late 2027 or early 2028.',
         accessibility: 'Step-free entrance · Hearing loop · Accessible study rooms',
       },
       {

@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowUpRight, CalendarPlus, MapPin, Printer, Search, X } fro
 import type { CountyEvent, EventCategory, NewsItem } from '../types/county';
 import type { CMSPageHeroOverride } from '../types/cms';
 import { AccessibleImage } from './AccessibleImage';
+import { OfficialSourceLink } from './OfficialSourceLink';
+import { COUNTY_CALENDAR_URL, OFFICIAL_EVENT_LINKS, OFFICIAL_NEWS_LINKS } from '../data/officialLinks';
 import { NewsShareBar } from './NewsShareBar';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
@@ -239,6 +241,10 @@ export function NewsEventsPage({
             {activeArticle.body.map((paragraph, idx) => (
               <p key={idx}>{paragraph}</p>
             ))}
+            <OfficialSourceLink
+              href={OFFICIAL_NEWS_LINKS[activeArticle.id]}
+              label="Read the county announcement"
+            />
           </div>
 
           <div className="pt-6 border-t border-hairline space-y-4">
@@ -358,7 +364,7 @@ export function NewsEventsPage({
               </h1>
               <p className="mt-3 text-base sm:text-lg text-secondary-ink leading-relaxed">
                 {heroOverride?.subtitle?.trim() ||
-                  'Official announcements, seasonal service updates, accessible public hearings, and community clinics across Montgomery County.'}
+                  'Official announcements, seasonal service updates, accessible public hearings, and community events across Montgomery County.'}
               </p>
             </div>
 
@@ -421,7 +427,9 @@ export function NewsEventsPage({
                 County News &amp; Announcements
               </h2>
               <div className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap">
-                {NEWS_CATEGORIES.map((cat) => (
+                {NEWS_CATEGORIES.filter(
+                  (cat) => cat === 'All' || news.some((story) => story.category === cat),
+                ).map((cat) => (
                   <button
                     key={cat}
                     type="button"
@@ -512,8 +520,7 @@ export function NewsEventsPage({
                   Upcoming Meetings &amp; Events
                 </h2>
                 <p className="mt-1 text-sm text-secondary-ink">
-                  Every listing includes accessibility details upfront. Download any event as an
-                  .ics calendar invite.
+                  Details can change. Check the county page before you go.
                 </p>
               </div>
               <div className="flex gap-2 overflow-x-auto pb-1 md:flex-wrap">
@@ -545,6 +552,8 @@ export function NewsEventsPage({
               </p>
             )}
 
+            <OfficialSourceLink href={COUNTY_CALENDAR_URL} label="See the full county calendar" />
+
             {filteredEvents.length === 0 ? (
               <div className="surface-card border border-hairline rounded-xl p-8 text-center text-sm text-secondary-ink">
                 No upcoming events match your filter.
@@ -572,7 +581,7 @@ export function NewsEventsPage({
                       </p>
                       <p className="mt-1 text-xs text-secondary-ink">{evt.accessibility}</p>
                     </div>
-                    <div className="pt-3 border-t border-hairline">
+                    <div className="pt-3 border-t border-hairline flex flex-wrap items-center gap-x-5">
                       <button
                         type="button"
                         onClick={() => {
@@ -584,6 +593,11 @@ export function NewsEventsPage({
                         <CalendarPlus className="w-4 h-4" aria-hidden="true" />
                         <span>Add to calendar (.ics)</span>
                       </button>
+                      <OfficialSourceLink
+                        href={OFFICIAL_EVENT_LINKS[evt.id]}
+                        label="County page"
+                        context={evt.title}
+                      />
                     </div>
                   </article>
                 ))}
@@ -667,6 +681,10 @@ export function NewsEventsPage({
                 {selectedArticle.body.map((paragraph, i) => (
                   <p key={i}>{paragraph}</p>
                 ))}
+                <OfficialSourceLink
+                  href={OFFICIAL_NEWS_LINKS[selectedArticle.id]}
+                  label="Read the county announcement"
+                />
               </div>
 
               {onSelectArticle && (

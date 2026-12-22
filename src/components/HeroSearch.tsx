@@ -687,8 +687,8 @@ export function HeroSearch({
               <span className="text-muted-ink text-xs font-medium">Try:</span>
               {[
                 { label: 'Rent cap', query: 'Is my rent increase allowed?' },
-                { label: '20910 recycling', query: '20910 recycling day' },
-                { label: 'Free youth bus', query: 'Free youth Ride On bus pass' },
+                { label: 'Trash pickup day', query: 'Trash and recycling pickup day' },
+                { label: 'Free bus rides', query: 'Free Ride On bus fare' },
                 { label: 'Medicaid rules', query: 'Medicaid work rules' },
               ].map((sample) => (
                 <button

@@ -6,6 +6,7 @@ import {
   COUNTY_SERVICES,
   NEWS_ITEMS,
 } from './data/countyData';
+import { isUpcomingEvent } from './utils/upcomingEvents';
 import { ALL_DEPARTMENTS } from './data/departmentDetails';
 import { TRANSLATIONS } from './data/translations';
 import type { AccessibilityPrefs, CountyService, MC311Request } from './types/county';
@@ -41,6 +42,8 @@ import { AccessibilityStrip } from './components/AccessibilityStrip';
 import { HeroSearch } from './components/HeroSearch';
 import { ServicesSection } from './components/ServicesSection';
 import { ScheduleLookup } from './components/ScheduleLookup';
+import { WeatherAlertBanner } from './components/WeatherAlertBanner';
+import { useWeatherAlerts } from './services/useWeatherAlerts';
 import { DepartmentsSection } from './components/DepartmentsSection';
 import { DepartmentPage } from './components/DepartmentPage';
 import { NewsAndEvents } from './components/NewsAndEvents';
@@ -134,14 +137,12 @@ export default function App() {
   const [savedServiceIds, setSavedServiceIds] = useState<string[]>(() =>
     readStorage('moco_saved_services_v1', []),
   );
-  const [reminderZip, setReminderZip] = useState<string | null>(() =>
-    readStorage('moco_reminder_zip_v1', null),
-  );
   const [mc311Requests, setMc311Requests] = useState<MC311Request[]>(() =>
     readStorage('moco_mc311_requests_v1', []),
   );
 
   const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>([]);
+  const weather = useWeatherAlerts();
   const [selectedService, setSelectedService] = useState<CountyService | null>(null);
   const [mc311Topic, setMc311Topic] = useState<string | undefined>(undefined);
   const [mc311Draft, setMc311Draft] = useState<MC311PrefillDraft | undefined>(undefined);
@@ -362,14 +363,6 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [savedServiceIds]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('moco_reminder_zip_v1', JSON.stringify(reminderZip));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [reminderZip]);
 
   useEffect(() => {
     try {
@@ -835,10 +828,6 @@ export default function App() {
     );
   }, []);
 
-  const handleToggleReminderZip = useCallback((zip: string) => {
-    setReminderZip((prev) => (prev === zip ? null : zip));
-  }, []);
-
   const handleSubmitMC311 = useCallback((req: MC311Request) => {
     setMc311Requests((prev) => [req, ...prev]);
   }, []);
@@ -849,7 +838,9 @@ export default function App() {
 
   const visibleAlerts = cmsStore.alerts.filter((a) => previewDrafts || isPublished(a));
   const visibleNews = cmsStore.news.filter((n) => previewDrafts || isPublished(n));
-  const visibleEvents = cmsStore.events.filter((e) => previewDrafts || isPublished(e));
+  const visibleEvents = cmsStore.events.filter(
+    (e) => previewDrafts || (isPublished(e) && isUpcomingEvent(e)),
+  );
   const visibleServices = cmsStore.services.filter((s) => previewDrafts || isPublished(s));
   const visibleDocuments = cmsStore.documents.filter((d) => previewDrafts || isPublished(d));
   const visibleDepartments = cmsStore.departments;
@@ -1403,7 +1394,7 @@ export default function App() {
         services: cmsStore.services.filter((s) => isPublished(s)),
         departments: cmsStore.departments,
         news: cmsStore.news.filter((n) => isPublished(n)),
-        events: cmsStore.events.filter((e) => isPublished(e)),
+        events: cmsStore.events.filter((e) => isPublished(e) && isUpcomingEvent(e)),
         documents: cmsStore.documents.filter((d) => isPublished(d)),
         pageLayouts: cmsStore.pageLayouts.filter((l) => isPublished(l)),
       }),
@@ -1467,6 +1458,16 @@ export default function App() {
           handleNavigate('#services');
         }}
       />
+
+      {/* Live weather alerts; the alerts page lists them in full instead */}
+      {!alertsPageActive && (
+        <WeatherAlertBanner
+          t={t}
+          language={prefs.language}
+          alerts={weather.alerts}
+          onOpenAlerts={() => handleNavigate('#alerts')}
+        />
+      )}
 
       {/* Official Notice Banner (dismissible, explicit text label, non-sticky) */}
       {activeAlerts.map((alert) => (
@@ -1732,6 +1733,7 @@ export default function App() {
               ) : alertsPageActive ? (
                 <AlertsStatusPage
                   alerts={visibleAlerts}
+                  weather={weather}
                   hubMedia={getMergedHubMedia('alerts')}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}
@@ -1873,13 +1875,13 @@ export default function App() {
                             onClick: handleOpenHousing,
                           },
                           {
-                            label: 'Transit, Ride On & Roads',
-                            meta: 'Bus fares · Parking · Potholes',
+                            label: t.hubTransitTitle,
+                            meta: t.hubTransitMeta,
                             onClick: handleOpenTransit,
                           },
                           {
-                            label: 'Libraries, Parks & Rec',
-                            meta: '21 branches · Pools · Permits',
+                            label: t.hubParksTitle,
+                            meta: t.hubParksMeta,
                             onClick: handleOpenParksRec,
                           },
                           {
@@ -1888,13 +1890,13 @@ export default function App() {
                             onClick: handleOpenBusiness,
                           },
                           {
-                            label: 'County Status & Alerts',
-                            meta: 'Operating status · Alert Montgomery',
+                            label: t.hubAlertsTitle,
+                            meta: t.hubAlertsMeta,
                             onClick: handleOpenAlerts,
                           },
                           {
-                            label: 'Elections & Voting',
-                            meta: 'Register · Mail-in · Drop boxes',
+                            label: t.hubVotingTitle,
+                            meta: t.hubVotingMeta,
                             onClick: handleOpenVoting,
                           },
                           {
@@ -1929,8 +1931,7 @@ export default function App() {
 
                   <ScheduleLookup
                     t={t}
-                    savedReminderZip={reminderZip}
-                    onToggleReminder={handleToggleReminderZip}
+                    language={prefs.language}
                     onOpenMC311={handleOpenMC311}
                   />
 

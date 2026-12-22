@@ -34,10 +34,10 @@ const LANGUAGES: { code: LanguageCode; label: string }[] = [
   { code: 'zh', label: '中文' },
 ];
 
-const SCALES: { value: FontScale; label: string; aria: string }[] = [
-  { value: 'normal', label: 'A', aria: 'Default text size' },
-  { value: 'large', label: 'A+', aria: 'Large text size' },
-  { value: 'xlarge', label: 'A++', aria: 'Extra large text size' },
+const SCALES: { value: FontScale; label: string; ariaKey: 'textSizeDefault' | 'textSizeLarge' | 'textSizeXlarge' }[] = [
+  { value: 'normal', label: 'A', ariaKey: 'textSizeDefault' },
+  { value: 'large', label: 'A+', ariaKey: 'textSizeLarge' },
+  { value: 'xlarge', label: 'A++', ariaKey: 'textSizeXlarge' },
 ];
 
 export function MobileNavSheet({
@@ -91,14 +91,14 @@ export function MobileNavSheet({
   };
 
   const countyHubs: { key: ActiveNavKey; label: string; meta: string; href: string }[] = [
-    { key: 'hhs', label: t.hubHhsTitle, meta: 'Food, Medicaid, bills', href: '#hhs' },
-    { key: 'housing', label: t.hubHousingTitle, meta: 'Rent cap, repairs, aid', href: '#housing' },
-    { key: 'transit', label: 'Transit & Roads', meta: 'Ride On, parking, potholes', href: '#transit' },
-    { key: 'parks-rec', label: 'Libraries & Parks', meta: '21 branches, pools, rec', href: '#parks-rec' },
-    { key: 'business', label: t.hubBusinessTitle, meta: 'Licenses, bids, careers', href: '#business' },
-    { key: 'alerts', label: 'Status & Alerts', meta: 'Operating status, weather', href: '#alerts' },
-    { key: 'voting', label: 'Elections & Voting', meta: 'Register, ballots, boxes', href: '#voting' },
-    { key: 'government', label: t.navGovernment, meta: 'Council, budget, open data', href: '#government-hub' },
+    { key: 'hhs', label: t.hubHhsTitle, meta: t.menuHhsMeta, href: '#hhs' },
+    { key: 'housing', label: t.hubHousingTitle, meta: t.menuHousingMeta, href: '#housing' },
+    { key: 'transit', label: t.hubTransitTitle, meta: t.menuTransitMeta, href: '#transit' },
+    { key: 'parks-rec', label: t.hubParksTitle, meta: t.menuParksMeta, href: '#parks-rec' },
+    { key: 'business', label: t.hubBusinessTitle, meta: t.menuBusinessMeta, href: '#business' },
+    { key: 'alerts', label: t.hubAlertsTitle, meta: t.menuAlertsMeta, href: '#alerts' },
+    { key: 'voting', label: t.hubVotingTitle, meta: t.menuVotingMeta, href: '#voting' },
+    { key: 'government', label: t.navGovernment, meta: t.menuGovMeta, href: '#government-hub' },
   ];
 
   const portalLinks: { key?: ActiveNavKey; label: string; href: string }[] = [
@@ -146,14 +146,14 @@ export function MobileNavSheet({
               >
                 Montgomery County
               </h2>
-              <p className="text-xs text-muted-ink truncate">Resident Portal Navigation</p>
+              <p className="text-xs text-muted-ink truncate">{t.menuSubtitle}</p>
             </div>
           </div>
 
           <button
             ref={closeBtnRef}
             type="button"
-            aria-label="Close navigation menu"
+            aria-label={t.menuClose}
             onClick={onClose}
             className="min-w-[44px] min-h-[44px] -mr-2 rounded-xl flex items-center justify-center text-secondary-ink hover:text-primary-ink surface-subtle cursor-pointer shrink-0"
           >
@@ -166,7 +166,7 @@ export function MobileNavSheet({
           {/* Quick Portal Search */}
           <form onSubmit={handleSearchSubmit} role="search">
             <label htmlFor="mobile-drawer-search" className="sr-only">
-              Search Montgomery County services, departments, and documents
+              {t.menuSearchLabel}
             </label>
             <div className="relative flex items-center gap-2">
               <Search
@@ -178,14 +178,14 @@ export function MobileNavSheet({
                 type="search"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search services, permits, forms..."
+                placeholder={t.menuSearchPlaceholder}
                 className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-xl surface-canvas border border-hairline text-sm text-primary-ink"
               />
               <button
                 type="submit"
                 className="btn-civic-primary min-h-[46px] px-4 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Go
+                {t.menuSearchGo}
               </button>
             </div>
           </form>
@@ -200,14 +200,14 @@ export function MobileNavSheet({
               }}
               className="btn-civic-primary min-h-[48px] px-3.5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <span>Request via MC311</span>
+              <span>{t.menuRequestMc311}</span>
             </button>
             <a
               href="tel:311"
               className="btn-civic-secondary min-h-[48px] px-3.5 py-2.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 tabular-nums"
             >
               <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>Call 311</span>
+              <span>{t.menuCall311}</span>
             </a>
           </div>
 
@@ -250,10 +250,10 @@ export function MobileNavSheet({
               id="mobile-explore-heading"
               className="text-xs font-semibold text-muted-ink tracking-wide"
             >
-              Explore Portal
+              {t.menuExplore}
             </h3>
             <nav
-              aria-label="Portal sections"
+              aria-label={t.menuSections}
               className="rounded-xl border border-hairline surface-canvas divide-y divide-[var(--border-hairline)] overflow-hidden"
             >
               {savedCount > 0 && (
@@ -338,7 +338,7 @@ export function MobileNavSheet({
                       <button
                         key={scale.value}
                         type="button"
-                        aria-label={scale.aria}
+                        aria-label={t[scale.ariaKey]}
                         aria-pressed={active}
                         onClick={() => onUpdatePrefs({ fontScale: scale.value })}
                         className={`px-3.5 py-2 min-h-[42px] min-w-[44px] text-xs font-semibold transition-colors cursor-pointer ${

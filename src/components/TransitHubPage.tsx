@@ -116,10 +116,10 @@ export function TransitHubPage({
     {
       title: 'Ride On Bus, Flex & Call-n-Ride',
       meta: '80+ routes · Accessible low-floor fleet',
-      desc: 'Every Ride On bus is wheelchair accessible with kneeling ramps and audio-visual stop announcements. Youth 18 and under ride free with a Youth Cruiser card; seniors 65+ and riders with disabilities ride free with a Senior SmarTrip or MetroAccess ID.',
+      desc: 'Every Ride On bus is wheelchair accessible with kneeling ramps and audio-visual stop announcements. Ride On, Flex, and Flash are free for everyone, with no card needed. Metrobus still charges a fare, but youth, seniors 65+, and riders with disabilities can ride select Metrobus routes free with an eligible SmarTrip card.',
       image: COUNTY_MEDIA_MAP.transitBus.src,
       imageAlt: COUNTY_MEDIA_MAP.transitBus.defaultAlt,
-      actionLabel: 'Request Youth/Senior pass or Call-n-Ride info',
+      actionLabel: 'Ask about SmarTrip cards or Call-n-Ride',
       mc311Topic: 'Ride On Bus & Transit Assistance',
     },
     {
@@ -198,12 +198,12 @@ export function TransitHubPage({
               {/* Operational Fare & Fleet Ribbon */}
               <dl className="pt-2 border-t border-hairline grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <dt className="text-xs text-muted-ink">Standard fare</dt>
-                  <dd className="text-lg font-semibold text-primary-ink tabular-nums">$1.00</dd>
+                  <dt className="text-xs text-muted-ink">Ride On &amp; Flash fare</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">Free</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-ink">Youth &amp; Seniors</dt>
-                  <dd className="text-lg font-semibold text-primary-ink">Free</dd>
+                  <dt className="text-xs text-muted-ink">Who rides free</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">Everyone</dd>
                 </div>
                 <div>
                   <dt className="text-xs text-muted-ink">Accessible routes</dt>
@@ -365,8 +365,7 @@ export function TransitHubPage({
 
           <p className="text-xs text-muted-ink pt-1 border-t border-hairline">
             Orange Line serves Silver Spring ↔ Briggs Chaney daily; Blue Line extends peak service
-            to Burtonsville Park &amp; Ride. Standard $1 fare (free for youth 18 &amp; under and
-            seniors 65+).
+            to Burtonsville Park &amp; Ride. Flash is free for all riders.
           </p>
         </section>
 

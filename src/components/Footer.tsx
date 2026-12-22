@@ -199,7 +199,7 @@ export function Footer({
                   }}
                   className={linkClass}
                 >
-                  Transit, Ride On &amp; Roads
+                  {t.hubTransitTitle}
                 </a>
               </li>
               <li>
@@ -211,7 +211,7 @@ export function Footer({
                   }}
                   className={linkClass}
                 >
-                  Libraries, Parks &amp; Recreation
+                  {t.hubParksTitle}
                 </a>
               </li>
               <li>
@@ -278,7 +278,7 @@ export function Footer({
                   }}
                   className={linkClass}
                 >
-                  Elections &amp; Voting
+                  {t.hubVotingTitle}
                 </a>
               </li>
               <li>

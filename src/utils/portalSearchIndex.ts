@@ -99,10 +99,10 @@ const HUB_DOCUMENTS: Omit<UnifiedSearchDocument, 'searchText'>[] = [
     typeLabel: 'Hub & Guide',
     title: 'Trash, Recycling & Holiday Slide Schedule',
     summary:
-      'Look up your weekly pickup day by ZIP code, check yard trim and recycling rules, and verify holiday collection slides.',
+      'Look up your weekly pickup day by street address, check yard trim and recycling rules, and verify holiday collection slides.',
     departmentId: 'dep',
     departmentName: 'Environmental Protection (DEP)',
-    metaLine: 'Tool · ZIP code schedule lookup',
+    metaLine: 'Tool · Pickup day lookup',
     sortDate: 20261201,
     onlineAvailable: true,
     audiences: ['residents'],
@@ -144,7 +144,7 @@ const HUB_DOCUMENTS: Omit<UnifiedSearchDocument, 'searchText'>[] = [
     typeLabel: 'Hub & Guide',
     title: 'Transit, Ride On Bus & Roads Hub',
     summary:
-      'Ride On bus routes, Zero-Fare Youth & Senior passes, Flash BRT, public parking garages, Vision Zero, and pothole/streetlight/snow reporting.',
+      'Ride On bus routes, zero-fare rides for everyone, Flash BRT, public parking garages, Vision Zero, and pothole/streetlight/snow reporting.',
     departmentId: 'dot',
     departmentName: 'Department of Transportation (MCDOT)',
     metaLine: 'Hub · Ride On, parking & road repairs',

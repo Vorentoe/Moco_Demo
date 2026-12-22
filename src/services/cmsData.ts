@@ -1,5 +1,12 @@
 import { handleDataError, OperationType } from '../lib/firebase';
-import { commitWrites, deleteRecord, listRecords, saveRecord, type DataWrite } from '../lib/dataClient';
+import {
+  commitWrites,
+  deleteRecord,
+  listContent,
+  listRecords,
+  saveRecord,
+  type DataWrite,
+} from '../lib/dataClient';
 import type {
   CMSAlert,
   CMSContentStore,
@@ -431,7 +438,13 @@ function mapDepartmentDoc(
   };
 }
 
-function mergeById<T extends { id: string }>(defaults: T[], overrides: T[]): T[] {
+/** Stored items replace built-in ones with the same id. Archived built-in items are dropped. */
+function mergeById<T extends { id: string }>(
+  builtIn: T[],
+  overrides: T[],
+  archivedIds?: ReadonlySet<string>,
+): T[] {
+  const defaults = archivedIds ? builtIn.filter((item) => !archivedIds.has(item.id)) : builtIn;
   const byId = new Map<string, T>();
   for (const item of defaults) byId.set(item.id, item);
   for (const item of overrides) byId.set(item.id, item);
@@ -458,9 +471,15 @@ export async function loadPortalCMSContent(
     pageLayouts: Set<string>;
   };
 }> {
+  const archived: Record<string, ReadonlySet<string>> = {};
   const readCol = async (colName: string, maxDocs: number) => {
     try {
-      return await listRecords(colName, { all: includeUnpublished, limit: maxDocs });
+      const { records, archivedIds } = await listContent(colName, {
+        all: includeUnpublished,
+        limit: maxDocs,
+      });
+      archived[colName] = new Set(archivedIds);
+      return records;
     } catch (err) {
       handleDataError(err, OperationType.LIST, colName);
     }
@@ -545,12 +564,13 @@ export async function loadPortalCMSContent(
     persistedCount,
     persistedIds,
     store: {
-      alerts: mergeById(defaults.alerts, remoteAlerts),
-      news: mergeById(defaults.news, remoteNews),
-      events: mergeById(defaults.events, remoteEvents),
-      services: mergeById(defaults.services, remoteServices),
+      alerts: mergeById(defaults.alerts, remoteAlerts, archived.cms_alerts),
+      news: mergeById(defaults.news, remoteNews, archived.cms_news),
+      events: mergeById(defaults.events, remoteEvents, archived.cms_events),
+      services: mergeById(defaults.services, remoteServices, archived.cms_services),
+      // Built-in departments stay: pages and links across the site open them by id.
       departments: mergeById(defaults.departments, remoteDepts),
-      documents: mergeById(defaults.documents, remoteDocs),
+      documents: mergeById(defaults.documents, remoteDocs, archived.cms_documents),
       hubMedia: mergeById(defaults.hubMedia, remoteHubMedia),
       pageLayouts: mergeById(defaults.pageLayouts, remotePageLayouts),
       revisions,

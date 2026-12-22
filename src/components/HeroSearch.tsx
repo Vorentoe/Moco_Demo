@@ -31,7 +31,6 @@ import type {
 } from '../types/county';
 import type { CMSDocument, CMSPageHeroOverride, CMSPageLayout } from '../types/cms';
 import type { TranslationPack } from '../data/translations';
-import type { MC311PrefillDraft } from './CountyAssistant';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
@@ -53,7 +52,6 @@ interface HeroSearchProps {
   onSelectDepartment: (id: string) => void;
   onNavigate: (hash: string) => void;
   onOpenMC311: (topic?: string) => void;
-  onPrefillMC311: (draft: MC311PrefillDraft) => void;
 }
 
 export function HeroSearch({
@@ -73,7 +71,6 @@ export function HeroSearch({
   onSelectDepartment,
   onNavigate,
   onOpenMC311,
-  onPrefillMC311,
 }: HeroSearchProps) {
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
@@ -520,14 +517,11 @@ export function HeroSearch({
                             type="button"
                             onClick={() => {
                               setOpen(false);
-                              onPrefillMC311({
-                                topic: aiResult.suggestedMc311.topic,
-                                description: aiResult.suggestedMc311.description,
-                              });
+                              onOpenMC311(aiResult.suggestedMc311.topic || query.trim());
                             }}
                             className="btn-civic-secondary min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                           >
-                            <span>Start pre-filled MC311 request</span>
+                            <span>How to ask the county for this</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>
@@ -668,7 +662,7 @@ export function HeroSearch({
                       }}
                       className="text-secondary-ink hover:text-primary-ink underline underline-offset-4 cursor-pointer"
                     >
-                      Need help? Submit via MC311
+                      Need help? Contact MC311
                     </button>
                     <button
                       type="button"

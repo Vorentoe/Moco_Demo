@@ -113,9 +113,9 @@ const HUB_DOCUMENTS: Omit<UnifiedSearchDocument, 'searchText'>[] = [
     id: 'hub-mc311',
     type: 'hub',
     typeLabel: 'Hub & Guide',
-    title: 'MC311 Service Center & Request Tracker',
+    title: 'MC311: Report a Problem or Ask for Help',
     summary:
-      'Submit non-emergency service requests online, such as potholes, or call 311 / 240-777-0311 (TTY 301-251-4850). Report missed trash pickup by phone.',
+      'Find the county’s online request pages, such as potholes and streetlights, check the status of a service request, or call 311 / 240-777-0311 (TTY 301-251-4850). Report missed trash pickup by phone.',
     departmentId: 'mc311',
     departmentName: 'MC311 Customer Service Center',
     metaLine: '24/7 online · 150+ languages',

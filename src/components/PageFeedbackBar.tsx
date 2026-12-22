@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, MessageSquare, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { CheckCircle2, ThumbsDown, ThumbsUp } from 'lucide-react';
 import type { TranslationPack } from '../data/translations';
 
 interface PageFeedbackBarProps {
   pageKey: string;
   pageLabel: string;
   t: TranslationPack;
-  onOpenMC311: (topic?: string) => void;
 }
 
 interface StoredFeedbackMap {
@@ -33,7 +32,6 @@ export function PageFeedbackBar({
   pageKey,
   pageLabel,
   t,
-  onOpenMC311,
 }: PageFeedbackBarProps) {
   const [vote, setVote] = useState<'yes' | 'no' | null>(null);
   const [submittedNo, setSubmittedNo] = useState(false);
@@ -144,14 +142,6 @@ export function PageFeedbackBar({
               >
                 {t.feedbackSubmit}
               </button>
-              <button
-                type="button"
-                onClick={() => onOpenMC311(`Website feedback (${pageLabel})`)}
-                className="btn-civic-secondary inline-flex items-center gap-1.5 min-h-[40px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
-              >
-                <MessageSquare className="w-4 h-4" aria-hidden="true" />
-                <span>{t.feedbackReportMc311}</span>
-              </button>
             </div>
           </form>
         )}
@@ -166,13 +156,6 @@ export function PageFeedbackBar({
               <CheckCircle2 className="w-4 h-4 accent-text shrink-0" aria-hidden="true" />
               <span className="font-medium">{t.feedbackThanksNo}</span>
             </div>
-            <button
-              type="button"
-              onClick={() => onOpenMC311(`Website feedback (${pageLabel})`)}
-              className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer self-start sm:self-auto"
-            >
-              {t.feedbackReportMc311}
-            </button>
           </div>
         )}
       </div>

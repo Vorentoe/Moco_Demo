@@ -132,19 +132,6 @@ export interface CountyAlert {
   targetSection: string;
 }
 
-export interface MC311Request {
-  id: string;
-  topic: string;
-  location: string;
-  description: string;
-  contact: string;
-  submittedAt: string;
-  status: string;
-  needsAccommodation: boolean;
-  photoName?: string;
-  photoPreviewUrl?: string;
-}
-
 export interface AccessibilityPrefs {
   language: LanguageCode;
   fontScale: FontScale;

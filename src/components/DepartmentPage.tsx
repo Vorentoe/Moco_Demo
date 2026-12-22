@@ -29,7 +29,7 @@ interface DepartmentPageProps {
   onGoHome: () => void;
   onSelectDepartment: (id: string) => void;
   onSelectService: (service: CountyService) => void;
-  onOpenMC311: (topic?: string) => void;
+  onOpenMC311: (topic?: string, departmentId?: string) => void;
   onOpenHousing?: () => void;
   onOpenHHS?: () => void;
 }
@@ -172,11 +172,11 @@ export function DepartmentPage({
                 <button
                   type="button"
                   onClick={() =>
-                    onOpenMC311(department.mc311Topic || `${department.name} Inquiry`)
+                    onOpenMC311(department.name, department.id)
                   }
                   className="btn-civic-primary min-h-[48px] px-6 py-2.5 rounded-lg text-sm font-semibold cursor-pointer whitespace-nowrap"
                 >
-                  Contact {department.abbreviation} via MC311
+                  How to contact {department.abbreviation}
                 </button>
                 {(department.id === 'dhca' || department.id === 'dhhs') && onOpenHousing && (
                   <button
@@ -390,7 +390,7 @@ export function DepartmentPage({
                     {prog.actionLabel && (
                       <button
                         type="button"
-                        onClick={() => onOpenMC311(prog.mc311Topic || department.mc311Topic)}
+                        onClick={() => onOpenMC311(prog.mc311Topic || department.mc311Topic || department.name, department.id)}
                         className="btn-civic-secondary self-start min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         {prog.actionLabel}

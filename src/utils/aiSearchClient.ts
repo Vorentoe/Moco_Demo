@@ -13,7 +13,6 @@ export interface AiSiteSearchResponse {
   suggestedMc311: {
     shouldOffer: boolean;
     topic: string;
-    description: string;
   };
 }
 
@@ -82,7 +81,6 @@ export async function runAiSiteSearch(params: {
     suggestedMc311: {
       shouldOffer: Boolean(data.suggestedMc311?.shouldOffer),
       topic: data.suggestedMc311?.topic || '',
-      description: data.suggestedMc311?.description || '',
     },
   };
 }

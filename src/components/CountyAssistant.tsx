@@ -15,12 +15,6 @@ import {
   type RagKnowledgeChunk,
 } from '../utils/countyKnowledgeBuilder';
 
-export interface MC311PrefillDraft {
-  topic?: string;
-  location?: string;
-  description?: string;
-}
-
 interface Citation {
   label: string;
   href: string;
@@ -30,8 +24,6 @@ interface Citation {
 interface SuggestedMC311 {
   shouldOffer: boolean;
   topic: string;
-  location: string;
-  description: string;
 }
 
 interface GuideMessage {
@@ -48,7 +40,7 @@ interface GuideMessage {
 interface CountyAssistantProps {
   ragChunks: RagKnowledgeChunk[];
   onNavigate: (hash: string) => void;
-  onPrefillMC311: (draft: MC311PrefillDraft) => void;
+  onOpenMC311: (topic?: string) => void;
 }
 
 const STARTER_PROMPTS = [
@@ -61,7 +53,7 @@ const STARTER_PROMPTS = [
 export function CountyAssistant({
   ragChunks,
   onNavigate,
-  onPrefillMC311,
+  onOpenMC311,
 }: CountyAssistantProps) {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<GuideMessage[]>([]);
@@ -257,8 +249,8 @@ export function CountyAssistant({
                     </p>
                     <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
                       I answer strictly from live Montgomery County services, schedules, housing,
-                      HHS, and office guides—and I can pre-fill an MC311 request when you need
-                      follow-up.
+                      HHS, and office guides. I can also point you to the right MC311 page or phone
+                      number.
                     </p>
                   </div>
                   <div className="space-y-2">
@@ -344,22 +336,18 @@ export function CountyAssistant({
                         </div>
                       )}
 
-                      {/* One-click MC311 Pre-fill Handoff */}
+                      {/* Hand off to the MC311 page */}
                       {msg.suggestedMc311?.shouldOffer && (
                         <div className="pt-2 border-t border-hairline">
                           <button
                             type="button"
                             onClick={() => {
-                              onPrefillMC311({
-                                topic: msg.suggestedMc311?.topic,
-                                location: msg.suggestedMc311?.location,
-                                description: msg.suggestedMc311?.description,
-                              });
+                              onOpenMC311(msg.suggestedMc311?.topic || undefined);
                               setOpen(false);
                             }}
                             className="btn-civic-secondary w-full min-h-[40px] px-3.5 py-2 rounded-lg text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
                           >
-                            <span>Pre-fill MC311 request</span>
+                            <span>How to ask the county for this</span>
                             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         </div>

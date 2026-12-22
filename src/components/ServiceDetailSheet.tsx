@@ -8,7 +8,7 @@ interface ServiceDetailSheetProps {
   isSaved: boolean;
   onClose: () => void;
   onToggleSave: (id: string) => void;
-  onStartMC311: (topic: string) => void;
+  onStartMC311: (topic: string, departmentId: string) => void;
   onOpenDepartment?: (departmentId: string) => void;
 }
 
@@ -229,7 +229,7 @@ export function ServiceDetailSheet({
                 onClick={() => {
                   const topic = service.mc311Topic || service.title;
                   onClose();
-                  onStartMC311(topic);
+                  onStartMC311(topic, service.departmentId);
                 }}
                 className={`${officialLink ? 'btn-civic-secondary' : 'btn-civic-primary'} flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer`}
               >

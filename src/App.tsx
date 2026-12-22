@@ -9,7 +9,7 @@ import {
 import { isUpcomingEvent } from './utils/upcomingEvents';
 import { ALL_DEPARTMENTS } from './data/departmentDetails';
 import { TRANSLATIONS } from './data/translations';
-import type { AccessibilityPrefs, CountyService, MC311Request } from './types/county';
+import type { AccessibilityPrefs, CountyService } from './types/county';
 import {
   buildDefaultCMSStore,
   createStarterPageBlock,
@@ -62,7 +62,7 @@ import { StaffCMSPage } from './components/StaffCMSPage';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileNavSheet } from './components/MobileNavSheet';
 import { Footer } from './components/Footer';
-import { CountyAssistant, type MC311PrefillDraft } from './components/CountyAssistant';
+import { CountyAssistant } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
 import { CivicPolicyModal, type CivicPolicyType } from './components/CivicPolicyModal';
 import { PageFeedbackBar } from './components/PageFeedbackBar';
@@ -137,15 +137,12 @@ export default function App() {
   const [savedServiceIds, setSavedServiceIds] = useState<string[]>(() =>
     readStorage('moco_saved_services_v1', []),
   );
-  const [mc311Requests, setMc311Requests] = useState<MC311Request[]>(() =>
-    readStorage('moco_mc311_requests_v1', []),
-  );
 
   const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>([]);
   const weather = useWeatherAlerts();
   const [selectedService, setSelectedService] = useState<CountyService | null>(null);
   const [mc311Topic, setMc311Topic] = useState<string | undefined>(undefined);
-  const [mc311Draft, setMc311Draft] = useState<MC311PrefillDraft | undefined>(undefined);
+  const [mc311DepartmentId, setMc311DepartmentId] = useState<string | undefined>(undefined);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState('home');
@@ -270,6 +267,8 @@ export default function App() {
       }
       if (h === '#mc311') {
         clearPages();
+        setMc311Topic(undefined);
+        setMc311DepartmentId(undefined);
         setMc311PageActive(true);
         setActiveMobileTab('mc311');
         return;
@@ -366,11 +365,12 @@ export default function App() {
 
   useEffect(() => {
     try {
-      window.localStorage.setItem('moco_mc311_requests_v1', JSON.stringify(mc311Requests));
+      // An earlier version saved practice requests, with addresses, contact details and photos.
+      window.localStorage.removeItem('moco_mc311_requests_v1');
     } catch {
-      // Ignore storage quota errors
+      // Storage may be blocked
     }
-  }, [mc311Requests]);
+  }, []);
 
   const refreshCMSFromCloud = useCallback(async () => {
     setCmsSyncing(true);
@@ -572,6 +572,8 @@ export default function App() {
       }
       if (hash === '#mc311') {
         resetSubpages();
+        setMc311Topic(undefined);
+        setMc311DepartmentId(undefined);
         setMc311PageActive(true);
         setActiveMobileTab('mc311');
         window.history.pushState(null, '', '#mc311');
@@ -700,22 +702,10 @@ export default function App() {
   );
 
   const handleOpenMC311 = useCallback(
-    (topic?: string) => {
+    (topic?: string, departmentId?: string) => {
       resetSubpages();
       setMc311Topic(topic);
-      setMc311Draft(undefined);
-      setMc311PageActive(true);
-      setActiveMobileTab('mc311');
-      window.history.pushState(null, '', '#mc311');
-    },
-    [resetSubpages],
-  );
-
-  const handlePrefillMC311 = useCallback(
-    (draft: MC311PrefillDraft) => {
-      resetSubpages();
-      setMc311Topic(draft.topic);
-      setMc311Draft(draft);
+      setMc311DepartmentId(departmentId);
       setMc311PageActive(true);
       setActiveMobileTab('mc311');
       window.history.pushState(null, '', '#mc311');
@@ -826,14 +816,6 @@ export default function App() {
     setSavedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
-  }, []);
-
-  const handleSubmitMC311 = useCallback((req: MC311Request) => {
-    setMc311Requests((prev) => [req, ...prev]);
-  }, []);
-
-  const handleDeleteMC311 = useCallback((id: string) => {
-    setMc311Requests((prev) => prev.filter((item) => item.id !== id));
   }, []);
 
   const visibleAlerts = cmsStore.alerts.filter((a) => previewDrafts || isPublished(a));
@@ -1702,7 +1684,6 @@ export default function App() {
                   onOpenDepartment={handleSelectDepartment}
                   onNavigate={handleNavigate}
                   onOpenMC311={handleOpenMC311}
-                  onPrefillMC311={handlePrefillMC311}
                   onGoHome={() => handleNavigate('#top')}
                 />
               ) : businessPageActive ? (
@@ -1814,18 +1795,13 @@ export default function App() {
                 />
               ) : mc311PageActive ? (
                 <MC311Page
-                  initialTopic={mc311Topic}
-                  initialDraft={mc311Draft}
-                  requests={mc311Requests}
+                  topic={mc311Topic}
+                  department={visibleDepartments.find((d) => d.id === mc311DepartmentId)}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}
                   onEditHero={handleFocusHeroInspector}
-                  onSubmitRequest={handleSubmitMC311}
-                  onDeleteRequest={handleDeleteMC311}
                   onGoHome={() => handleNavigate('#top')}
                   onOpenDepartment={handleSelectDepartment}
-                  onSelectService={handleSelectService}
-                  onNavigate={handleNavigate}
                 />
               ) : activeDepartmentId ? (
                 (() => {
@@ -1868,7 +1844,6 @@ export default function App() {
                     onSelectDepartment={handleSelectDepartment}
                     onNavigate={handleNavigate}
                     onOpenMC311={handleOpenMC311}
-                    onPrefillMC311={handlePrefillMC311}
                   />
 
                   {renderBlocksSlot('top')}
@@ -2014,7 +1989,6 @@ export default function App() {
           pageKey={currentPageMeta.key}
           pageLabel={currentPageMeta.label}
           t={t}
-          onOpenMC311={handleOpenMC311}
         />
       )}
 
@@ -2068,7 +2042,7 @@ export default function App() {
           isSaved={selectedService ? savedServiceIds.includes(selectedService.id) : false}
           onClose={() => handleSelectService(null)}
           onToggleSave={handleToggleSaveService}
-          onStartMC311={(topic) => handleOpenMC311(topic)}
+          onStartMC311={handleOpenMC311}
           onOpenDepartment={handleSelectDepartment}
         />
       </div>
@@ -2077,7 +2051,7 @@ export default function App() {
         <CountyAssistant
           ragChunks={ragChunks}
           onNavigate={handleNavigate}
-          onPrefillMC311={handlePrefillMC311}
+          onOpenMC311={handleOpenMC311}
         />
       )}
     </div>

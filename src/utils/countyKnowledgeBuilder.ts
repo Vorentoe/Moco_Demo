@@ -130,9 +130,9 @@ export function buildCountyRagChunks(data: {
     },
     {
       id: 'hub-mc311',
-      title: 'MC311 Service Request Hub',
+      title: 'How to contact MC311',
       route: '#mc311',
-      text: 'Route #mc311 — MC311 Service Request form (26 categories, direct routing, ADA/ASL/language accommodation requests, 311 / 240-777-0311 / TTY 301-251-4850).',
+      text: 'Route #mc311 — How to contact MC311: links to the county’s own online request pages (potholes, streetlights, trees, bulk trash, housing complaints and more), the county’s request status page, and phone numbers (311 / 240-777-0311 / TTY 301-251-4850). This site cannot send a request to the county. Missed trash pickup is reported by phone.',
     },
     {
       id: 'hub-alerts',

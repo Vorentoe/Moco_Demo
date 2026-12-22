@@ -99,7 +99,8 @@ export const COUNTY_SERVICES: CountyService[] = [
     steps: [
       'Look up your collection day by street address on the county site.',
       'Set carts at the curb by 7:00 AM on collection day with lids closed.',
-      'Request missed collection follow-up or free scrap metal pickup through MC311.',
+      'Call 311 or 240-777-0311 to report a missed collection, no later than two business days after your pickup day.',
+      'Schedule bulk trash or scrap metal pickup online or by calling 311.',
     ],
     requiredDocs: ['Street address or ZIP code', 'Item description for bulk or scrap metal'],
     phone: '240-777-0311',

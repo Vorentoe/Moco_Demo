@@ -22,6 +22,7 @@ import type {
 } from '../types/county';
 import type { RagKnowledgeChunk } from '../utils/countyKnowledgeBuilder';
 import { runAiSiteSearch, type AiSiteSearchResponse } from '../utils/aiSearchClient';
+import { OfficialSourceLink } from './OfficialSourceLink';
 import type { SiteAnswer } from '../utils/answerFinder';
 import { findQuickAnswers, isBenefitAnswer } from '../utils/quickAnswers';
 import {
@@ -205,6 +206,7 @@ export function SearchPage({
       <p className="text-xs font-medium text-muted-ink">Quick site answer · {ans.sourceLabel}</p>
       <h2 className="text-base sm:text-lg font-semibold text-primary-ink">{ans.question}</h2>
       <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
+      <OfficialSourceLink href={ans.officialLink?.url} label={ans.officialLink?.label ?? ''} />
       <button
         type="button"
         onClick={() => {

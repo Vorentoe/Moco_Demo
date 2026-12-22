@@ -1,4 +1,14 @@
 import { COUNTY_EVENTS, COUNTY_SERVICES, NEWS_ITEMS } from '../data/countyData';
+import {
+  MEDICAID_ADULT_LIMITS,
+  SNAP_LIMITS,
+  type IncomeLimitTable,
+} from '../data/benefitLimits';
+import {
+  FOOD_ASSISTANCE_LINK,
+  OFFICIAL_LOCATION_LINKS,
+  type OfficialLink,
+} from '../data/officialLinks';
 import { isUpcomingEvent } from './upcomingEvents';
 import { ALL_DEPARTMENTS } from '../data/departmentDetails';
 import type { CountyService } from '../types/county';
@@ -9,6 +19,8 @@ export interface SiteAnswer {
   answer: string;
   sourceLabel: string;
   actionLabel: string;
+  /** Official page to open for this answer, shown beside it. */
+  officialLink?: OfficialLink;
   target:
     | { kind: 'service'; service: CountyService }
     | { kind: 'department'; id: string }
@@ -33,21 +45,92 @@ interface IndexedEntry {
   answer: string;
   sourceLabel: string;
   actionLabel: string;
+  officialLink?: OfficialLink;
   searchText: string;
   target: SiteAnswer['target'];
   boost?: number;
   /** Set when the answer is true for only one of these programs. */
   program?: BenefitProgram;
+  /** Set when the answer fits only some questions, whatever words they share. */
+  onlyWhen?: (query: string) => boolean;
+  /** Set when passing `onlyWhen` is enough, even if the question shares few words. */
+  sureMatch?: boolean;
 }
 
 type BenefitProgram = 'snap' | 'medicaid';
 
-/** The program a question is about, when it names exactly one. */
-function namedProgram(query: string): BenefitProgram | null {
-  const snap = /\b(snap|food\s*stamps?|ebt)\b/i.test(query);
-  const medicaid = /\bmedicaid\b/i.test(query);
-  if (snap === medicaid) return null;
-  return snap ? 'snap' : 'medicaid';
+const PROGRAM_NAMES: Record<BenefitProgram, RegExp> = {
+  snap: /\b(snap|food\s*stamps?|ebt|cupones\s+de\s+(alimentos|comida)|estampillas|(coupons|bons)\s+alimentaires)\b|食品券|粮食券|糧食券/i,
+  medicaid: /\bmedicaid\b/i,
+};
+
+function programsIn(text: string): BenefitProgram[] {
+  return (['snap', 'medicaid'] as const).filter((name) => PROGRAM_NAMES[name].test(text));
+}
+
+const INCOME_WORDS = /\b(income|earn\w*|eligib\w*|qualif\w*|ingresos?|revenus?)\b|收入/i;
+
+const FOOD_HELP_WORDS =
+  /\b(hungry|hunger|starving|groceries|soup kitchens?|(free|hot) meals?|food\s*(pantry|pantries|banks?|help|assistance|distributions?|giveaways?|resources?|near|now|today|tonight)|(free|need|emergency|find|get|no|afford|want|for|out of|some)\s+(\w+\s+)?food)\b|^food$/i;
+/** Food topics that are not about getting food: business rules, compost, giving, and work rules. */
+const OTHER_FOOD_TOPICS =
+  /\b(licen[sc]\w*|permits?|trucks?|business\w*|restaurants?|vendors?|handlers?|inspect\w*|safety|service|scraps?|compost\w*|waste|recycl\w*|donat\w*|volunteer\w*|work\s+(rules?|requirements?|hours)|income|energy|appl(y|ying|ication))\b/i;
+
+/** Whether someone is looking for food itself, not for SNAP or Medicaid rules. */
+function isFoodHelpQuestion(query: string): boolean {
+  return (
+    FOOD_HELP_WORDS.test(query) && !OTHER_FOOD_TOPICS.test(query) && programsIn(query).length === 0
+  );
+}
+
+/** Words that leave an income-limit question without a topic of its own. */
+const GENERIC_INCOME_QUESTION =
+  /^(what|is|are|the|an?|my|for|to|of|do|i|we|how|much|can|me|and|still|get|qualify|income|limits?|maximum|max|monthly|benefits?|earn|make|family|household|people|person|\d+)$/i;
+
+function asksIncomeLimit(query: string): boolean {
+  if (!INCOME_WORDS.test(query)) return false;
+  return (
+    programsIn(query).length > 0 ||
+    (query.match(/\w+/g) ?? []).every((word) => GENERIC_INCOME_QUESTION.test(word))
+  );
+}
+
+const asksBusFare = (query: string) =>
+  /\b(bus|buses|metro|metrobus|metrorail|ride on|smartrip|trains?)\b/i.test(query) &&
+  /\b(fares?|costs?|prices?|how much|free|pay|pass|passes|tickets?|smartrip)\b/i.test(query) &&
+  !/\bparking\b/i.test(query);
+
+/** Keeps the work-rule answers out of searches such as "volunteer" or "jobs". */
+const asksWorkRules = (query: string) =>
+  programsIn(query).length > 0 ||
+  /\b(work|hours?|rules?|requirements?|exempt\w*|benefits?|coverage|insurance)\b/i.test(query);
+
+const asksLibraryHours = (query: string) =>
+  /\blibrar(y|ies)\b/i.test(query) &&
+  /\b(hours?|open|opens|close|closed|closes|times?)\b/i.test(query);
+
+const OTHER_SCRIPT =
+  /[¿¡]|[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Ethiopic}\p{Script=Arabic}\p{Script=Cyrillic}]/u;
+/** Accents are removed before these are compared. One is enough to tell. */
+const SPANISH_FRENCH_WORDS = new Set(
+  'necesito donde cuando cuanto cual cuales que como puedo quiero ayuda basura impuestos comida alimentos permiso trabajo beneficios ingresos renta reglas perder pagar escuela biblioteca vivienda salud quand quel quelle quels quelles pourquoi combien payer impots regles ordures dechets bibliotheque nourriture logement loyer travail revenu revenus perdre puis je suis'.split(
+    ' ',
+  ),
+);
+/** Short words that also appear in English names such as El Salvador, so two are needed. */
+const SPANISH_FRENCH_SMALL_WORDS = new Set(
+  'de la el los las del mi mis para con una un en por y es le les des du et est mes mon ma pour ou sur une dans au aux'.split(
+    ' ',
+  ),
+);
+
+function isOtherLanguage(query: string): boolean {
+  if (OTHER_SCRIPT.test(query)) return true;
+  const words = splitWords(query);
+  return (
+    words.some((word) => SPANISH_FRENCH_WORDS.has(word)) ||
+    words.filter((word) => SPANISH_FRENCH_SMALL_WORDS.has(word)).length >= 2
+  );
 }
 
 const STOP_WORDS = new Set([
@@ -105,29 +188,129 @@ const STOP_WORDS = new Set([
   'please',
   'county',
   'montgomery',
+  'my',
+  'is',
+  'it',
+  'of',
+  'in',
+  'on',
+  'at',
+  'if',
+  'we',
+  'an',
+  'or',
+  'by',
+  'be',
+  'am',
+  'as',
+  'so',
 ]);
 
-function tokenize(input: string): string[] {
+function splitWords(input: string): string[] {
   return input
     .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
     .replace(/[^a-z0-9\s]/g, ' ')
     .split(/\s+/)
-    .filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok));
+    .filter(Boolean);
 }
 
-let cachedIndex: IndexedEntry[] | null = null;
+function tokenize(input: string): string[] {
+  return splitWords(input).filter((tok) => tok.length >= 2 && !STOP_WORDS.has(tok));
+}
 
-function buildIndex(): IndexedEntry[] {
+/** Words whose ending is part of their meaning: parking is not about parks. */
+const FIXED_WORDS = new Set(['news', 'parking', 'housing', 'building']);
+
+function singular(word: string): string {
+  if (FIXED_WORDS.has(word) || word.length < 4) return word;
+  if (word.endsWith('ies')) return `${word.slice(0, -3)}y`;
+  if (/(ss|x|z|ch|sh)es$/.test(word)) return word.slice(0, -2);
+  return /[^sui]s$/.test(word) ? word.slice(0, -1) : word;
+}
+
+/** The word itself plus what is left without a plural, -ed or -ing ending. */
+function baseForms(word: string): string[] {
+  const forms = [word, singular(word)];
+  if (word.endsWith('buses')) forms.push(word.slice(0, -2));
+  const verb = FIXED_WORDS.has(word) ? undefined : word.match(/^(.{3,})(ed|ing)$/)?.[1];
+  if (verb) {
+    forms.push(verb, `${verb}e`);
+    if (/([^aeiou])\1$/.test(verb)) forms.push(verb.slice(0, -1));
+  }
+  return forms;
+}
+
+const WORD_ENDINGS = /^(rs?|ers?|ors?|als?|ions?|ations?|ments?|ances?|ages?|ables?|ly)$/;
+
+/** Rent and rental, or recycle and recyclables, but not bus and business. */
+function isWordWithEnding(short: string, long: string): boolean {
+  if (short.length < 4 || long.length <= short.length) return false;
+  if (long.startsWith(short)) return WORD_ENDINGS.test(long.slice(short.length));
+  const stem = short.slice(0, -1);
+  return (
+    short.endsWith('e') &&
+    stem.length >= 4 &&
+    long.startsWith(stem) &&
+    WORD_ENDINGS.test(long.slice(stem.length))
+  );
+}
+
+function isSameWord(a: string, b: string): boolean {
+  const formsA = baseForms(a);
+  const formsB = baseForms(b);
+  return formsA.some((x) =>
+    formsB.some((y) => x === y || isWordWithEnding(x, y) || isWordWithEnding(y, x)),
+  );
+}
+
+interface SearchIndex {
+  entries: (IndexedEntry & {
+    titleWords: Set<string>;
+    allWords: Set<string>;
+    phrases: { exact: string; singular: string };
+  })[];
+  vocabulary: string[];
+}
+
+/** Every word on the site that a search word stands for. */
+function matchingWords(token: string, vocabulary: string[]): string[] {
+  const same = vocabulary.filter((word) => isSameWord(token, word));
+  if (same.length > 0 || token.length < 4) return same;
+  // Not a word the site uses, so it may be half typed.
+  return vocabulary.filter((word) => word.startsWith(token));
+}
+
+function asPhrases(text: string): { exact: string; singular: string } {
+  const words = splitWords(text);
+  return { exact: ` ${words.join(' ')} `, singular: ` ${words.map(singular).join(' ')} ` };
+}
+
+const formatDollars = (amount: number) => `$${amount.toLocaleString('en-US')}`;
+
+function listLimits(table: IncomeLimitTable): string {
+  const sizes = table.bySize.map(
+    (limit, i) => `${i + 1} ${i === 0 ? 'person' : 'people'} ${formatDollars(limit)}`,
+  );
+  return `${sizes.join('; ')}. Add ${formatDollars(table.perExtraPerson)} for each person after ${table.bySize.length}.`;
+}
+
+let cachedIndex: SearchIndex | null = null;
+
+function buildIndex(): SearchIndex {
   if (cachedIndex) return cachedIndex;
   const entries: IndexedEntry[] = [];
 
   // 1. High-value interactive Housing & Rent tools
   entries.push(
+    // Checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/department-housing-community-affairs/rent-stabilization/rent-stabilization-increases-limitations
     {
       id: 'tool-rent-cap',
       title: 'Is my rent increase allowed? (5.2% Rent Stabilization cap)',
       answer:
-        'Most licensed rentals 23+ years old are rent-stabilized and capped at a 5.2% increase from July 1, 2026 to June 30, 2027 (never more than 6%). Newer/exempt units follow the 3.3% Voluntary Rent Guideline.',
+        'Most licensed rentals 23+ years old are rent-stabilized and capped at a 5.2% increase from July 1, 2026 to June 30, 2027 (never more than 6%). For most exempt units, such as newer buildings, the 3.3% rent guideline is voluntary, and landlords are strongly encouraged to follow it. It is required for MPDUs and units under other regulatory agreements.',
       sourceLabel: 'Housing Support · Rent Calculator',
       actionLabel: 'Check my rent increase',
       searchText:
@@ -155,7 +338,7 @@ function buildIndex(): IndexedEntry[] {
       sourceLabel: 'Housing Support · Complaint Finder',
       actionLabel: 'Find where to file',
       searchText:
-        'landlord repair no heat mold pests roaches mice leak deposit security lease complaint rockville gaithersburg takoma park code violation',
+        'landlord repair no heat mold pests roaches mice leak deposit security lease complaint rockville gaithersburg takoma code violation',
       target: { kind: 'route', hash: '#housing' },
       boost: 5,
     },
@@ -176,13 +359,14 @@ function buildIndex(): IndexedEntry[] {
       program: 'medicaid',
       title: 'Do the new 2027 Medicaid work rules apply to me?',
       answer:
-        'Maryland announced that adults will not lose or be denied Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Other changes begin Jan 1, 2027—use the Stay Covered Check on the HHS page to check exemptions.',
+        'Maryland announced that adults will not lose or be denied Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Maryland will still ask you to verify, so answer any letter you get. Other changes begin Jan 1, 2027—use the Stay Covered Check on the HHS page to check exemptions.',
       sourceLabel: 'HHS · Food, Health & Bills',
       actionLabel: 'Open Stay Covered check',
       searchText:
-        'medicaid work rules requirements 2027 reporting 80 hours hours exempt exemptions lose coverage health insurance renewal',
+        'medicaid work rules requirements 2027 reporting 80 hours hours exempt exemptions lose losing coverage benefits health insurance renewal',
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
+      onlyWhen: asksWorkRules,
     },
     // Medicaid and SNAP have separate work rules. Checked Dec 22, 2026:
     // https://www.marylandhealthconnection.gov/checkin/
@@ -195,26 +379,101 @@ function buildIndex(): IndexedEntry[] {
       program: 'medicaid',
       title: 'What counts toward 80 monthly hours for Medicaid?',
       answer:
-        'Any mix of paid work, school, job training and volunteering counts. Earning at least $580 a month from a job or attending school at least half-time also meets the rule. The rules start January 1, 2027 for some adults ages 19 to 64, but no one will lose or be denied Medicaid through June 30, 2027 for not meeting them. You may be exempt if you are pregnant, care for a child under 14 or a person with a disability, or have a health condition that limits work.',
+        'Any mix of paid work, school, job training and volunteering counts. Earning at least $580 a month from a job or attending school at least half-time also meets the rule. The rules start January 1, 2027 for some adults ages 19 to 64, but no one will lose or be denied Medicaid through June 30, 2027 for not meeting them. Maryland will still ask you to verify, so answer any letter you get. You may be exempt if you are pregnant, care for a child under 14 or a person with a disability, or have a health condition that limits work.',
       sourceLabel: 'HHS · Medicaid Work Rules',
       actionLabel: 'Open Stay Covered check',
       searchText:
         '80 hours medicaid health insurance volunteer volunteering work training school job benefits count',
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
+      onlyWhen: asksWorkRules,
     },
     {
       id: 'hhs-snap-hours',
       program: 'snap',
       title: 'SNAP work rules: what counts toward 80 monthly hours?',
       answer:
-        'Paid work, volunteering, and job search or job training programs count. You need 20 hours a week (80 a month), or earnings of at least $217.50 a week. These rules have applied since November 1, 2025 to some adults ages 18 to 64. If they apply to you and you do not meet them, you can get SNAP for only three months. You may be exempt if you are pregnant, live with a child under 14, care for someone who cannot care for themselves, have a disability, or are in school at least half-time. College students must also meet separate SNAP student rules.',
+        'Paid work, volunteering, and job search or job training programs count. You need 20 hours a week (80 a month), or earnings of at least $217.50 a week. These rules have applied since November 1, 2025 to some adults ages 18 to 64. If you already got SNAP before then, they apply from your next recertification. If they apply to you and you do not meet them, you can get SNAP for only three months. You may be exempt if you are pregnant, live with a child under 14, care for someone who cannot care for themselves, have a disability, or are in school at least half-time. College students must also meet separate SNAP student rules.',
       sourceLabel: 'HHS · SNAP Work Rules',
       actionLabel: 'Open HHS Benefits page',
       searchText:
-        '80 hours snap food stamps ebt requirements exempt exemptions volunteer volunteering lost snap get it back work training school benefits count',
+        '80 hours snap food stamps ebt requirements exempt exemptions volunteer volunteering lost lose losing snap get it back work training school benefits count',
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
+      onlyWhen: asksWorkRules,
+    },
+    {
+      id: 'hhs-snap-income',
+      program: 'snap',
+      title: 'What is the income limit for SNAP?',
+      answer: `For most Maryland households, monthly income before taxes can be up to: ${listLimits(SNAP_LIMITS)} These limits apply ${SNAP_LIMITS.period}. Households with someone who is 60 or older or has a disability may qualify with more. Your benefit amount also depends on costs such as housing.`,
+      sourceLabel: 'HHS · SNAP Income Limits',
+      actionLabel: 'Check your household on the HHS page',
+      officialLink: { label: 'Official SNAP income limits', url: SNAP_LIMITS.sourceUrl },
+      searchText: 'snap food stamps ebt income limit limits qualify eligible eligibility earn household family people',
+      target: { kind: 'route', hash: '#hhs' },
+      boost: 8,
+      onlyWhen: asksIncomeLimit,
+      sureMatch: true,
+    },
+    {
+      id: 'hhs-medicaid-income',
+      program: 'medicaid',
+      title: 'What is the income limit for Medicaid?',
+      answer: `For adults ages 19 to 64, monthly income before taxes can be up to: ${listLimits(MEDICAID_ADULT_LIMITS)} These limits are ${MEDICAID_ADULT_LIMITS.period}. Limits are higher for children and during pregnancy. People who are 65 or older, blind or disabled have different income and asset limits.`,
+      sourceLabel: 'HHS · Medicaid Income Limits',
+      actionLabel: 'Check your household on the HHS page',
+      officialLink: { label: 'Official Medicaid income limits', url: MEDICAID_ADULT_LIMITS.sourceUrl },
+      searchText: 'medicaid health insurance income limit limits qualify eligible eligibility earn household family people adult',
+      target: { kind: 'route', hash: '#hhs' },
+      boost: 8,
+      onlyWhen: asksIncomeLimit,
+      sureMatch: true,
+    },
+    // Checked Dec 22, 2026:
+    // https://www.montgomerycountymd.gov/office-food-systems-resilience/food-assistance
+    // 311 phone and hours: https://www.montgomerycountymd.gov/mc311-contact-center
+    {
+      id: 'hhs-food-help',
+      title: 'Where to get food near you',
+      answer:
+        'The county lists walk-in food sites that need no appointment, a map of food providers, hot meals, and groups that can deliver. Many other sites need an appointment, so check before you go. To talk to a person, call 311 or 240-777-0311, Monday to Friday, 7 AM to 7 PM.',
+      sourceLabel: 'Montgomery County · Food Assistance',
+      actionLabel: 'See food and health benefits',
+      officialLink: FOOD_ASSISTANCE_LINK,
+      searchText: 'food pantry bank hungry groceries free meals',
+      target: { kind: 'route', hash: '#hhs' },
+      boost: 40,
+      onlyWhen: isFoodHelpQuestion,
+      sureMatch: true,
+    },
+    // Same facts as the Ride On service in countyData.ts and the Transit page.
+    {
+      id: 'bus-fare',
+      title: 'How much is the bus?',
+      answer:
+        'Ride On, Flex and Flash buses are free for everyone, with no card needed. Metrobus and Metrorail charge a fare, so bring a SmarTrip card if you transfer. Youth, seniors 65+ and riders with disabilities can ride select Metrobus routes free with an eligible SmarTrip card.',
+      sourceLabel: 'Transportation · Bus Fares',
+      actionLabel: 'Open Transportation page',
+      searchText: 'bus fare cost price pay free pass ticket ride flash flex metro metrobus metrorail train smartrip card',
+      target: { kind: 'department', id: 'dot' },
+      boost: 6,
+      onlyWhen: asksBusFare,
+      sureMatch: true,
+    },
+    {
+      id: 'library-hours',
+      title: 'When is my library open?',
+      answer:
+        'Hours are different at each branch. The Libraries page lists hours for some branches, and the county site lists hours for all of them.',
+      sourceLabel: 'Public Libraries · Hours',
+      actionLabel: 'Open Libraries page',
+      officialLink: OFFICIAL_LOCATION_LINKS.mcpl,
+      searchText: 'library libraries hours open closed branch',
+      target: { kind: 'department', id: 'mcpl' },
+      boost: 6,
+      onlyWhen: asksLibraryHours,
+      sureMatch: true,
     },
     {
       id: 'biz-bids-grants',
@@ -349,25 +608,71 @@ function buildIndex(): IndexedEntry[] {
     });
   }
 
-  cachedIndex = entries;
-  return entries;
+  const indexed = entries.map((entry) => {
+    const titleWords = tokenize(entry.title);
+    return {
+      ...entry,
+      titleWords: new Set(titleWords),
+      allWords: new Set([...titleWords, ...tokenize(entry.searchText)]),
+      phrases: asPhrases(entry.title),
+    };
+  });
+  cachedIndex = {
+    entries: indexed,
+    vocabulary: [...new Set(indexed.flatMap((entry) => [...entry.allWords]))],
+  };
+  return cachedIndex;
+}
+
+function toAnswer(entry: IndexedEntry, score: number): SiteAnswer {
+  return {
+    id: entry.id,
+    question: entry.title,
+    answer: entry.answer,
+    sourceLabel: entry.sourceLabel,
+    actionLabel: entry.actionLabel,
+    officialLink: entry.officialLink,
+    target: entry.target,
+    score,
+  };
 }
 
 export function findSiteAnswers(query: string, limit = 3): SiteAnswer[] {
   const trimmed = query.trim();
   if (trimmed.length < 3) return [];
 
-  const qLower = trimmed.toLowerCase();
-  const tokens = tokenize(trimmed);
-  const isBareZip = /^20\d{3}$/.test(trimmed);
-  const program = namedProgram(trimmed);
+  const { entries, vocabulary } = buildIndex();
+  const programs = programsIn(trimmed);
 
-  const entries = buildIndex();
+  // The answers are in English, so word matching would only find chance hits in another language.
+  // A program name is clear in any language.
+  if (isOtherLanguage(trimmed)) {
+    const asksIncome = INCOME_WORDS.test(trimmed);
+    return entries
+      .filter(({ program }) => program && programs.includes(program))
+      .map((entry) => toAnswer(entry, (entry.onlyWhen === asksIncomeLimit) === asksIncome ? 20 : 10))
+      .sort((a, b) => b.score - a.score)
+      .slice(0, limit);
+  }
+
+  const phrases = asPhrases(trimmed);
+  const tokenWords = tokenize(trimmed).map((tok) => matchingWords(tok, vocabulary));
+  const isBareZip = /^20\d{3}$/.test(trimmed);
+  const wantsFood = isFoodHelpQuestion(trimmed);
   const scored: SiteAnswer[] = [];
 
   for (const entry of entries) {
-    // SNAP and Medicaid rules differ, so never answer a question about one with the other.
-    if (program && entry.program && entry.program !== program) continue;
+    if (entry.onlyWhen && !entry.onlyWhen(trimmed)) continue;
+    // Someone looking for food gets places to find it, not work rules.
+    if (wantsFood && entry.program) continue;
+    // SNAP and Medicaid rules differ, so never answer a question about one with the other,
+    // or with an answer that mentions neither.
+    if (programs.length > 0) {
+      const covered = entry.program
+        ? [entry.program]
+        : programsIn(`${entry.title} ${entry.searchText}`);
+      if (!covered.some((name) => programs.includes(name))) continue;
+    }
 
     let score = 0;
 
@@ -376,39 +681,37 @@ export function findSiteAnswers(query: string, limit = 3): SiteAnswer[] {
       score += 40;
     }
 
+    // Help with applying comes before the program's rules
+    if (
+      programs.length > 0 &&
+      entry.id === 'svc-health-assistance' &&
+      /\bappl(y|ying)\s+for\b/i.test(trimmed)
+    ) {
+      score += 10;
+    }
+
     // Phrase match in title
-    if (entry.title.toLowerCase().includes(qLower)) {
-      score += 18;
+    if (phrases.exact.trim()) {
+      if (entry.phrases.exact.includes(phrases.exact)) score += 18;
+      else if (entry.phrases.singular.includes(phrases.singular)) score += 16;
     }
 
     // Token matches
     let matchedCount = 0;
-    const titleLower = entry.title.toLowerCase();
-    for (const tok of tokens) {
-      if (titleLower.includes(tok)) {
+    for (const words of tokenWords) {
+      if (words.some((word) => entry.titleWords.has(word))) {
         score += 6;
         matchedCount++;
-      } else if (entry.searchText.toLowerCase().includes(tok)) {
+      } else if (words.some((word) => entry.allWords.has(word))) {
         score += 3;
         matchedCount++;
       }
     }
 
-    if (tokens.length > 0 && matchedCount === 0 && score === 0) continue;
-    if (tokens.length >= 2 && matchedCount === 1 && score < 8) continue;
+    if (score === 0 && !entry.sureMatch) continue;
+    if (tokenWords.length >= 2 && matchedCount === 1 && score < 8 && !entry.sureMatch) continue;
 
-    if (score > 0) {
-      score += entry.boost || 0;
-      scored.push({
-        id: entry.id,
-        question: entry.title,
-        answer: entry.answer,
-        sourceLabel: entry.sourceLabel,
-        actionLabel: entry.actionLabel,
-        target: entry.target,
-        score,
-      });
-    }
+    scored.push(toAnswer(entry, score + (entry.boost || 0)));
   }
 
   scored.sort((a, b) => b.score - a.score);

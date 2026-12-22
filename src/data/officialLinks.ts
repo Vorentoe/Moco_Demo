@@ -21,6 +21,29 @@ export const WEATHER_ALERTS_URL = 'https://forecast.weather.gov/MapClick.php?zon
 export const COLLECTION_DAY_LOOKUP_URL =
   'https://apps.montgomerycountymd.gov/depcollectionday/default.aspx';
 
+/** County form for bulk trash and scrap metal pickups. Checked Dec 22, 2026. */
+export const BULK_PICKUP_REQUEST_URL = 'https://www.montgomerycountymd.gov/bulk-trash-pick-request';
+
+/**
+ * The county takes missed pickup reports by phone. Checked Dec 22, 2026:
+ * https://www.montgomerycountymd.gov/department-environmental-protection/trash-recycling-yard-trim/waste-reduction-reuse-recycling-programs/recycle-home/how-report-recyclingtrash-service-complaints
+ */
+export const MISSED_PICKUP_PHONE = '240-777-0311';
+
+/** Services whose main request is made by phone, keyed by service id. */
+export const OFFICIAL_SERVICE_PHONES: Record<string, { label: string; phone: string }> = {
+  'trash-recycling': {
+    label: `Report missed pickup: ${MISSED_PICKUP_PHONE}`,
+    phone: MISSED_PICKUP_PHONE,
+  },
+};
+
+/** Walk-in food sites, provider map, hot meals and home delivery. Checked Dec 22, 2026. */
+export const FOOD_ASSISTANCE_LINK: OfficialLink = {
+  label: 'Find food on the county site',
+  url: 'https://www.montgomerycountymd.gov/office-food-systems-resilience/food-assistance',
+};
+
 /**
  * Where residents complete each service, keyed by service id.
  * Kept apart from the service records so the links also apply to services loaded from the CMS.

@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { COUNTY_IMAGES } from '../data/countyData';
+import { OfficialSourceLink } from './OfficialSourceLink';
 import type { SiteAnswer } from '../utils/answerFinder';
 import { findQuickAnswers, isBenefitAnswer } from '../utils/quickAnswers';
 import {
@@ -199,6 +200,7 @@ export function HeroSearch({
       <p className="text-xs font-medium text-muted-ink">Quick site match · {ans.sourceLabel}</p>
       <h2 className="text-sm font-semibold text-primary-ink">{ans.question}</h2>
       <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
+      <OfficialSourceLink href={ans.officialLink?.url} label={ans.officialLink?.label ?? ''} />
       <button
         type="button"
         onClick={() => openAnswerTarget(ans)}

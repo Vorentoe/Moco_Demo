@@ -134,9 +134,6 @@ export default function App() {
   const [savedServiceIds, setSavedServiceIds] = useState<string[]>(() =>
     readStorage('moco_saved_services_v1', []),
   );
-  const [reminderZip, setReminderZip] = useState<string | null>(() =>
-    readStorage('moco_reminder_zip_v1', null),
-  );
   const [mc311Requests, setMc311Requests] = useState<MC311Request[]>(() =>
     readStorage('moco_mc311_requests_v1', []),
   );
@@ -362,14 +359,6 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [savedServiceIds]);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem('moco_reminder_zip_v1', JSON.stringify(reminderZip));
-    } catch {
-      // Ignore storage quota errors
-    }
-  }, [reminderZip]);
 
   useEffect(() => {
     try {
@@ -833,10 +822,6 @@ export default function App() {
     setSavedServiceIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
-  }, []);
-
-  const handleToggleReminderZip = useCallback((zip: string) => {
-    setReminderZip((prev) => (prev === zip ? null : zip));
   }, []);
 
   const handleSubmitMC311 = useCallback((req: MC311Request) => {
@@ -1874,7 +1859,7 @@ export default function App() {
                           },
                           {
                             label: 'Transit, Ride On & Roads',
-                            meta: 'Bus fares · Parking · Potholes',
+                            meta: 'Free buses · Parking · Potholes',
                             onClick: handleOpenTransit,
                           },
                           {
@@ -1929,8 +1914,6 @@ export default function App() {
 
                   <ScheduleLookup
                     t={t}
-                    savedReminderZip={reminderZip}
-                    onToggleReminder={handleToggleReminderZip}
                     onOpenMC311={handleOpenMC311}
                   />
 

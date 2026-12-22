@@ -57,9 +57,13 @@ export interface TranslationPack {
   filterJobs: string;
   scheduleHeading: string;
   scheduleSubheading: string;
-  scheduleInputLabel: string;
-  schedulePlaceholder: string;
-  scheduleLookupBtn: string;
+  scheduleOfficialBtn: string;
+  scheduleGoodToKnow: string;
+  scheduleCityNote: string;
+  scheduleSetOutNote: string;
+  scheduleDropOffNote: string;
+  scheduleReportMissed: string;
+  scheduleBulk: string;
   departmentsHeading: string;
   departmentsSubheading: string;
   departmentsSearchPlaceholder: string;
@@ -153,7 +157,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     ribbonMc311Sub: '150+ languages · 240-777-0311',
     ribbonTrashTitle: 'Trash & Recycling',
     ribbonTrashValue: 'Check day',
-    ribbonTrashSub: 'By ZIP code or community',
+    ribbonTrashSub: 'By street address',
     ribbonTransitTitle: 'Ride On Transit',
     ribbonTransitValue: 'Accessible fleet',
     ribbonTransitSub: 'Low-floor buses & route alerts',
@@ -173,10 +177,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: 'Jobs & Careers',
     scheduleHeading: 'Check Your Collection Schedule',
     scheduleSubheading:
-      'Select your community or enter a Montgomery County ZIP code to view trash, recycling, yard trim, and bulk pickup guidance.',
-    scheduleInputLabel: 'ZIP code or community',
-    schedulePlaceholder: 'Enter ZIP (e.g. 20850, 20910)',
-    scheduleLookupBtn: 'Look up',
+      'Your pickup day depends on your street address. Use the county lookup to get your exact day and services.',
+    scheduleOfficialBtn: 'Find my day by address',
+    scheduleGoodToKnow: 'Good to know',
+    scheduleCityNote: 'Rockville, Gaithersburg, and Takoma Park run their own collection. If you live in one of these cities, check with your city.',
+    scheduleSetOutNote: 'Set carts and bins at the curb by 7:00 AM on your collection day.',
+    scheduleDropOffNote: 'You can also drop items off at the Shady Grove Transfer Station, 16101 Frederick Road.',
+    scheduleReportMissed: 'Report missed pickup',
+    scheduleBulk: 'Schedule bulk pickup',
     departmentsHeading: 'Departments & Agencies',
     departmentsSubheading:
       'Direct phone numbers, TTY lines, addresses, and office hours for Montgomery County departments.',
@@ -272,7 +280,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     ribbonMc311Sub: '150+ idiomas · 240-777-0311',
     ribbonTrashTitle: 'Basura y Reciclaje',
     ribbonTrashValue: 'Ver día',
-    ribbonTrashSub: 'Por código postal o comunidad',
+    ribbonTrashSub: 'Por dirección',
     ribbonTransitTitle: 'Transporte Ride On',
     ribbonTransitValue: 'Flota accesible',
     ribbonTransitSub: 'Autobuses con rampa y rutas',
@@ -292,10 +300,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: 'Empleos',
     scheduleHeading: 'Consulte su Horario de Recolección',
     scheduleSubheading:
-      'Elija su comunidad o ingrese su código postal para ver los días de basura, reciclaje y residuos de jardín.',
-    scheduleInputLabel: 'Código postal o comunidad',
-    schedulePlaceholder: 'Ej. 20850, 20910',
-    scheduleLookupBtn: 'Consultar',
+      'Su día de recolección depende de su dirección. Use la búsqueda del condado para ver su día exacto y sus servicios.',
+    scheduleOfficialBtn: 'Buscar mi día por dirección',
+    scheduleGoodToKnow: 'Información útil',
+    scheduleCityNote: 'Rockville, Gaithersburg y Takoma Park tienen su propio servicio de recolección. Si vive en una de estas ciudades, consulte con su ciudad.',
+    scheduleSetOutNote: 'Coloque los contenedores en la acera antes de las 7:00 a. m. el día de recolección.',
+    scheduleDropOffNote: 'También puede llevar artículos a la estación Shady Grove Transfer Station, 16101 Frederick Road.',
+    scheduleReportMissed: 'Reportar recolección omitida',
+    scheduleBulk: 'Programar recolección de objetos grandes',
     departmentsHeading: 'Departamentos y Agencias',
     departmentsSubheading:
       'Teléfonos directos, líneas TTY, direcciones y horarios de los departamentos del condado.',
@@ -391,7 +403,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     ribbonMc311Sub: '150+ langues · 240-777-0311',
     ribbonTrashTitle: 'Déchets et Recyclage',
     ribbonTrashValue: 'Voir le jour',
-    ribbonTrashSub: 'Par code postal ou quartier',
+    ribbonTrashSub: 'Par adresse',
     ribbonTransitTitle: 'Bus Ride On',
     ribbonTransitValue: 'Flotte accessible',
     ribbonTransitSub: 'Autobus accessibles et alertes',
@@ -411,10 +423,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterJobs: 'Emplois',
     scheduleHeading: 'Vérifier Votre Jour de Collecte',
     scheduleSubheading:
-      'Sélectionnez votre ville ou entrez un code postal pour connaître les jours de collecte des déchets et du recyclage.',
-    scheduleInputLabel: 'Code postal ou ville',
-    schedulePlaceholder: 'Ex. 20850, 20910',
-    scheduleLookupBtn: 'Rechercher',
+      'Votre jour de collecte dépend de votre adresse. Utilisez la recherche du comté pour connaître votre jour exact et vos services.',
+    scheduleOfficialBtn: 'Trouver mon jour par adresse',
+    scheduleGoodToKnow: 'Bon à savoir',
+    scheduleCityNote: 'Rockville, Gaithersburg et Takoma Park gèrent leur propre collecte. Si vous habitez l’une de ces villes, renseignez-vous auprès de votre ville.',
+    scheduleSetOutNote: 'Placez les bacs au bord du trottoir avant 7 h le jour de la collecte.',
+    scheduleDropOffNote: 'Vous pouvez aussi déposer des objets à la Shady Grove Transfer Station, 16101 Frederick Road.',
+    scheduleReportMissed: 'Signaler une collecte manquée',
+    scheduleBulk: 'Planifier la collecte des encombrants',
     departmentsHeading: 'Départements et Agences',
     departmentsSubheading:
       'Numéros de téléphone, lignes TTY, adresses et horaires d’ouverture officiels.',
@@ -510,7 +526,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     ribbonMc311Sub: '150+ 种语言 · 240-777-0311',
     ribbonTrashTitle: '垃圾与回收',
     ribbonTrashValue: '查询日期',
-    ribbonTrashSub: '按邮编或社区查询',
+    ribbonTrashSub: '按街道地址查询',
     ribbonTransitTitle: 'Ride On 公交',
     ribbonTransitValue: '无障碍车辆',
     ribbonTransitSub: '低地板巴士与实时提醒',
@@ -528,10 +544,15 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     filterBusiness: '商业与许可',
     filterJobs: '职位招聘',
     scheduleHeading: '查询垃圾与回收时间表',
-    scheduleSubheading: '选择社区或输入邮政编码，查看垃圾、回收、园林废弃物与大件清运指南。',
-    scheduleInputLabel: '邮政编码或社区',
-    schedulePlaceholder: '例如 20850、20910',
-    scheduleLookupBtn: '查询',
+    scheduleSubheading:
+      '收运日期取决于您的街道地址。请使用县政府查询工具确认您的确切收运日和服务。',
+    scheduleOfficialBtn: '按地址查询收运日',
+    scheduleGoodToKnow: '须知',
+    scheduleCityNote: 'Rockville、Gaithersburg 和 Takoma Park 自行负责垃圾收运。如果您住在这些城市，请向市政府查询。',
+    scheduleSetOutNote: '请在收运日早上 7:00 前将垃圾桶放到路边。',
+    scheduleDropOffNote: '您也可以将物品送至 Shady Grove Transfer Station，地址：16101 Frederick Road。',
+    scheduleReportMissed: '报告漏收',
+    scheduleBulk: '预约大件清运',
     departmentsHeading: '县政府部门名录',
     departmentsSubheading: '查看各部门联系电话、TTY 听障专线、办公地址与服务时间。',
     departmentsSearchPlaceholder: '按名称或关键词筛选部门',

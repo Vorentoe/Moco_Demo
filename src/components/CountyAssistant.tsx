@@ -54,7 +54,7 @@ interface CountyAssistantProps {
 const STARTER_PROMPTS = [
   "I'm losing my job and behind on rent in Silver Spring — what should I apply for first?",
   '¿Cuál es el límite de aumento de renta este año?',
-  'When is trash and recycling pickup in 20910?',
+  'How do I find my trash and recycling pickup day?',
   'Medicaid 갱신에 대해 알려주세요',
 ];
 

@@ -91,17 +91,6 @@ export interface CountyDepartment {
   relatedIds?: string[];
 }
 
-export interface CollectionSchedule {
-  zip: string;
-  community: string;
-  trashDay: string;
-  recyclingDay: string;
-  yardTrimDay: string;
-  bulkPickupInfo: string;
-  dropOffCenter: string;
-  notes: string;
-}
-
 export interface NewsItem {
   id: string;
   title: string;

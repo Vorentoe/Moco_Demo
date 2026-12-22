@@ -1,4 +1,4 @@
-import { COLLECTION_SCHEDULES, COUNTY_EVENTS, COUNTY_SERVICES, NEWS_ITEMS } from '../data/countyData';
+import { COUNTY_EVENTS, COUNTY_SERVICES, NEWS_ITEMS } from '../data/countyData';
 import { ALL_DEPARTMENTS } from '../data/departmentDetails';
 import type { CountyService } from '../types/county';
 
@@ -229,19 +229,19 @@ function buildIndex(): IndexedEntry[] {
     },
   );
 
-  // 2. Collection Schedules (exact ZIP + community lookup!)
-  for (const sched of COLLECTION_SCHEDULES) {
-    entries.push({
-      id: `sched-${sched.zip}`,
-      title: `Trash & recycling schedule for ${sched.community} (${sched.zip})`,
-      answer: `Recycling: ${sched.recyclingDay}. Trash: ${sched.trashDay}. Yard trim: ${sched.yardTrimDay}. ${sched.bulkPickupInfo}.`,
-      sourceLabel: 'Collection Schedule Lookup',
-      actionLabel: 'View full schedule',
-      searchText: `${sched.zip} ${sched.community} trash recycling garbage yard trim bulk pickup collection day schedule bin curb`,
-      target: { kind: 'route', hash: '#schedule' },
-      boost: 3,
-    });
-  }
+  // 2. Collection day lookup
+  entries.push({
+    id: 'collection-day',
+    title: 'Find your trash & recycling pickup day',
+    answer:
+      'Pickup days depend on your street address. Use the county address lookup to get your exact day. Rockville, Gaithersburg, and Takoma Park run their own collection.',
+    sourceLabel: 'Collection Day Lookup',
+    actionLabel: 'Look up your address',
+    searchText:
+      'trash recycling garbage yard trim pickup collection day schedule bin curb zip code address',
+    target: { kind: 'route', hash: '#schedule' },
+    boost: 5,
+  });
 
   // 3. All Department FAQs (exact answers!)
   for (const dept of ALL_DEPARTMENTS) {
@@ -322,7 +322,7 @@ export function findSiteAnswers(query: string, limit = 3): SiteAnswer[] {
 
   const qLower = trimmed.toLowerCase();
   const tokens = tokenize(trimmed);
-  const zipMatch = trimmed.match(/\b(20\d{3})\b/);
+  const isBareZip = /^20\d{3}$/.test(trimmed);
 
   const entries = buildIndex();
   const scored: SiteAnswer[] = [];
@@ -330,8 +330,8 @@ export function findSiteAnswers(query: string, limit = 3): SiteAnswer[] {
   for (const entry of entries) {
     let score = 0;
 
-    // Exact ZIP code match gets huge priority
-    if (zipMatch && entry.id === `sched-${zipMatch[1]}`) {
+    // A ZIP code on its own is almost always a pickup day question
+    if (isBareZip && entry.id === 'collection-day') {
       score += 40;
     }
 

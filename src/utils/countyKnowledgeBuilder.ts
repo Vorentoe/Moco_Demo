@@ -1,4 +1,3 @@
-import { COLLECTION_SCHEDULES } from '../data/countyData';
 import type { CMSDocument, CMSPageLayout } from '../types/cms';
 import type {
   CountyAlert,
@@ -82,7 +81,7 @@ export function buildCountyRagChunks(data: {
       id: 'hub-schedule',
       title: 'Trash & Recycling Schedule Hub',
       route: '#schedule',
-      text: 'Route #schedule — Trash, Recycling, Yard Trim & Bulk Pickup Schedule lookup by ZIP code and holiday slide schedule.',
+      text: 'Route #schedule — Trash, Recycling, Yard Trim & Bulk Pickup Schedule. Pickup days depend on street address; the page links to the official county address lookup. Never state a pickup day for a ZIP code or neighborhood; send the resident to the address lookup. Rockville, Gaithersburg, and Takoma Park run their own collection.',
     },
     {
       id: 'hub-mc311',
@@ -100,7 +99,7 @@ export function buildCountyRagChunks(data: {
       id: 'hub-transit',
       title: 'Transit, Ride On & Roads Hub',
       route: '#transit',
-      text: 'Route #transit — Transit, Ride On & Roads (MCDOT): Ride On bus routes, free Youth Cruiser and Senior/Disability SmarTrip fares, Flash BRT on US 29, Ride On Flex & Call-n-Ride, Bethesda/Silver Spring/Wheaton public parking garages (free Sundays & county holidays), pothole, streetlight, sidewalk, and snow plowing requests.',
+      text: 'Route #transit — Transit, Ride On & Roads (MCDOT): Ride On, Ride On extRa, Flex, and Flash buses are free for everyone with no card needed; Metrobus still charges a fare, with free rides on select routes for youth, seniors 65+, and riders with disabilities using an eligible SmarTrip card. Ride On bus routes, Flash BRT on US 29, Ride On Flex & Call-n-Ride, Bethesda/Silver Spring/Wheaton public parking garages (free Sundays & county holidays), pothole, streetlight, sidewalk, and snow plowing requests.',
     },
     {
       id: 'hub-parks-rec',
@@ -138,18 +137,6 @@ export function buildCountyRagChunks(data: {
       text,
       searchTokens: text.toLowerCase(),
       alwaysInclude: true,
-    });
-  }
-
-  for (const s of COLLECTION_SCHEDULES) {
-    const text = `ZIP ${s.zip} (${s.community}) Trash & Recycling Schedule: Trash ${s.trashDay}, Recycling ${s.recyclingDay}, Yard trim ${s.yardTrimDay}. Bulk pickup: ${s.bulkPickupInfo}. Drop-off: ${s.dropOffCenter}. Route: #schedule`;
-    chunks.push({
-      id: `sched-${s.zip}`,
-      kind: 'schedule',
-      title: `Collection Schedule ZIP ${s.zip} (${s.community})`,
-      route: '#schedule',
-      text,
-      searchTokens: text.toLowerCase(),
     });
   }
 
@@ -282,9 +269,6 @@ export function retrieveCountyKnowledgeForQuery(
       let score = 0;
       const titleLower = chunk.title.toLowerCase();
       for (const token of tokens) {
-        if (/^\d{5}$/.test(token) && chunk.id === `sched-${token}`) {
-          score += 80;
-        }
         if (titleLower.includes(token)) score += 12;
         else if (chunk.searchTokens.includes(token)) score += 4;
       }

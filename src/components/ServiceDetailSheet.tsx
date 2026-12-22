@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Bookmark, Check, CheckCircle2, Clock, FileText, Link2, Phone, X } from 'lucide-react';
+import { Bookmark, Check, CheckCircle2, Clock, ExternalLink, FileText, Link2, Phone, X } from 'lucide-react';
+import { OFFICIAL_SERVICE_LINKS } from '../data/officialLinks';
 import type { CountyService } from '../types/county';
 
 interface ServiceDetailSheetProps {
@@ -56,6 +57,7 @@ export function ServiceDetailSheet({
     }
   };
 
+  const officialLink = OFFICIAL_SERVICE_LINKS[service.id];
   const phoneDigits = service.phone.replace(/[^0-9]/g, '');
   const ttyDigits = service.tty ? service.tty.replace(/[^0-9]/g, '') : '';
 
@@ -199,45 +201,59 @@ export function ServiceDetailSheet({
         </div>
 
         {/* Sheet Footer */}
-        <div className="px-5 sm:px-6 py-4 border-t border-hairline surface-card flex flex-col sm:flex-row gap-2.5 shrink-0 pb-safe">
-          <button
-            type="button"
-            onClick={() => {
-              const topic = service.mc311Topic || service.title;
-              onClose();
-              onStartMC311(topic);
-            }}
-            className="btn-civic-primary flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
-          >
-            {service.actionLabel}
-          </button>
-          <div className="flex items-center gap-2">
+        <div className="px-5 sm:px-6 py-4 border-t border-hairline surface-card flex flex-col gap-2.5 shrink-0 pb-safe">
+          {officialLink && (
+            <a
+              href={officialLink.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-civic-primary min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2"
+            >
+              <span>{officialLink.label}</span>
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+          <div className="flex flex-col sm:flex-row gap-2.5">
             <button
               type="button"
-              aria-pressed={isSaved}
-              onClick={() => onToggleSave(service.id)}
-              className="btn-civic-secondary flex-1 sm:flex-initial min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              onClick={() => {
+                const topic = service.mc311Topic || service.title;
+                onClose();
+                onStartMC311(topic);
+              }}
+              className={`${officialLink ? 'btn-civic-secondary' : 'btn-civic-primary'} flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer`}
             >
-              <Bookmark
-                className="w-4 h-4"
-                fill={isSaved ? 'currentColor' : 'none'}
-                aria-hidden="true"
-              />
-              <span>{isSaved ? 'Saved' : 'Save'}</span>
+              {service.actionLabel}
             </button>
-            <button
-              type="button"
-              onClick={() => void handleCopyServiceLink()}
-              aria-label={`Copy direct link to ${service.title}`}
-              className="btn-civic-secondary min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
-            >
-              {copiedLink ? (
-                <Check className="w-4 h-4 accent-text" aria-hidden="true" />
-              ) : (
-                <Link2 className="w-4 h-4" aria-hidden="true" />
-              )}
-              <span>{copiedLink ? 'Copied' : 'Share'}</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-pressed={isSaved}
+                onClick={() => onToggleSave(service.id)}
+                className="btn-civic-secondary flex-1 sm:flex-initial min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                <Bookmark
+                  className="w-4 h-4"
+                  fill={isSaved ? 'currentColor' : 'none'}
+                  aria-hidden="true"
+                />
+                <span>{isSaved ? 'Saved' : 'Save'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleCopyServiceLink()}
+                aria-label={`Copy direct link to ${service.title}`}
+                className="btn-civic-secondary min-h-[46px] px-3.5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer whitespace-nowrap"
+              >
+                {copiedLink ? (
+                  <Check className="w-4 h-4 accent-text" aria-hidden="true" />
+                ) : (
+                  <Link2 className="w-4 h-4" aria-hidden="true" />
+                )}
+                <span>{copiedLink ? 'Copied' : 'Share'}</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

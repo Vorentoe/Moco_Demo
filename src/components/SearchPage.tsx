@@ -32,7 +32,6 @@ import {
   type SearchResultType,
   type UnifiedSearchDocument,
 } from '../utils/portalSearchIndex';
-import type { MC311PrefillDraft } from './CountyAssistant';
 
 interface SearchPageProps {
   initialQuery?: string;
@@ -51,7 +50,6 @@ interface SearchPageProps {
   onOpenDepartment: (id: string) => void;
   onNavigate: (hash: string) => void;
   onOpenMC311: (topic?: string) => void;
-  onPrefillMC311: (draft: MC311PrefillDraft) => void;
   onGoHome: () => void;
 }
 
@@ -87,7 +85,6 @@ export function SearchPage({
   onOpenDepartment,
   onNavigate,
   onOpenMC311,
-  onPrefillMC311,
   onGoHome,
 }: SearchPageProps) {
   const [query, setQuery] = useState(initialQuery);
@@ -559,7 +556,7 @@ export function SearchPage({
                 onClick={() => onOpenMC311(query.trim() || undefined)}
                 className="text-xs font-semibold accent-text hover:underline cursor-pointer text-left"
               >
-                Can&apos;t find a page? Request help via MC311
+                Can&apos;t find a page? Contact MC311
               </button>
             </div>
           </aside>
@@ -616,14 +613,11 @@ export function SearchPage({
                     <button
                       type="button"
                       onClick={() =>
-                        onPrefillMC311({
-                          topic: aiResult.suggestedMc311.topic,
-                          description: aiResult.suggestedMc311.description,
-                        })
+                        onOpenMC311(aiResult.suggestedMc311.topic || query.trim())
                       }
                       className="btn-civic-secondary min-h-[40px] px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                     >
-                      <span>Pre-fill MC311 request</span>
+                      <span>How to ask the county for this</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
@@ -723,7 +717,7 @@ export function SearchPage({
                     onClick={() => onOpenMC311(query.trim() || undefined)}
                     className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
-                    Ask MC311 to locate this
+                    Contact MC311
                   </button>
                 </div>
               </div>

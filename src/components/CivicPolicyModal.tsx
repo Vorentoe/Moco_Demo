@@ -225,7 +225,7 @@ export function CivicPolicyModal({
                     are free under Maryland law).
                   </li>
                   <li>
-                    Departments generally respond within 10 to 30 calendar days.
+                    Agencies are normally expected to respond within 30 days. Some requests take longer.
                   </li>
                 </ol>
               </div>
@@ -238,7 +238,7 @@ export function CivicPolicyModal({
                   }}
                   className="btn-civic-primary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                 >
-                  Submit an MPIA inquiry via MC311
+                  How to request records
                 </button>
                 <button
                   type="button"

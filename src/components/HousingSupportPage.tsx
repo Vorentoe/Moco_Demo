@@ -585,7 +585,7 @@ export function HousingSupportPage({
                             onClick={() => onOpenMC311(step.mc311Topic)}
                             className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer"
                           >
-                            Start this request on MC311
+                            How to contact the county about this
                           </button>
                         </div>
                       )}

@@ -320,7 +320,7 @@ export function GovernmentPage({
                       onClick={() => onOpenMC311(tool.topic)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer min-h-[36px]"
                     >
-                      <span>Ask via MC311</span>
+                      <span>How to ask about this</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}

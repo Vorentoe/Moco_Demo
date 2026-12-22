@@ -185,7 +185,7 @@ export function createStarterPageBlock(
         title: 'Important program update or deadline',
         body: 'Share a plain-language update, seasonal deadline, or office hours notice directly on this page.',
         tone: 'notice',
-        ctaLabel: 'Request help via MC311',
+        ctaLabel: 'Contact MC311',
         ctaTarget: '#mc311',
       };
     case 'photo-story':
@@ -228,8 +228,8 @@ export function createStarterPageBlock(
         title: 'Helpful links and next steps',
         links: [
           {
-            title: 'Submit an MC311 request',
-            description: 'Report an issue or request county assistance online in under two minutes.',
+            title: 'Report a problem or ask for help',
+            description: 'Find the right county request page or phone number.',
             actionLabel: 'Open MC311',
             target: '#mc311',
           },

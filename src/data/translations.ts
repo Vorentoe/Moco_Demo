@@ -226,7 +226,6 @@ export interface TranslationPack {
   feedbackPromptNo: string;
   feedbackPlaceholder: string;
   feedbackSubmit: string;
-  feedbackReportMc311: string;
   feedbackThanksNo: string;
   mobileHome: string;
   mobileServices: string;
@@ -522,7 +521,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     feedbackPromptNo: 'Tell us what was missing or unclear (optional):',
     feedbackPlaceholder: 'Example: broken link, missing form, or unclear instructions',
     feedbackSubmit: 'Send feedback',
-    feedbackReportMc311: 'Report issue via MC311',
     feedbackThanksNo: 'Thank you — your note has been recorded for our content team.',
     mobileHome: 'Home',
     mobileServices: 'Services',
@@ -533,7 +531,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuSearchLabel: 'Search Montgomery County services, departments, and documents',
     menuSearchPlaceholder: 'Search services, permits, forms...',
     menuSearchGo: 'Go',
-    menuRequestMc311: 'Request via MC311',
+    menuRequestMc311: 'Contact MC311',
     menuCall311: 'Call 311',
     menuExplore: 'Explore Portal',
     menuSections: 'Portal sections',
@@ -816,7 +814,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     feedbackPromptNo: 'Cuéntenos qué faltó o no quedó claro (opcional):',
     feedbackPlaceholder: 'Ejemplo: enlace roto, formulario faltante o instrucciones poco claras',
     feedbackSubmit: 'Enviar comentario',
-    feedbackReportMc311: 'Reportar por MC311',
     feedbackThanksNo: 'Gracias — hemos registrado su comentario para nuestro equipo editorial.',
     mobileHome: 'Inicio',
     mobileServices: 'Servicios',
@@ -827,7 +824,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuSearchLabel: 'Buscar servicios, departamentos y documentos del Condado de Montgomery',
     menuSearchPlaceholder: 'Buscar servicios, permisos...',
     menuSearchGo: 'Ir',
-    menuRequestMc311: 'Solicitar por MC311',
+    menuRequestMc311: 'Contactar al MC311',
     menuCall311: 'Llamar al 311',
     menuExplore: 'Explorar el portal',
     menuSections: 'Secciones del portal',
@@ -1110,7 +1107,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     feedbackPromptNo: 'Dites-nous ce qui manquait ou n’était pas clair (facultatif) :',
     feedbackPlaceholder: 'Exemple : lien brisé, formulaire manquant ou instructions peu claires',
     feedbackSubmit: 'Envoyer',
-    feedbackReportMc311: 'Signaler via MC311',
     feedbackThanksNo: 'Merci — votre remarque a été enregistrée pour notre équipe.',
     mobileHome: 'Accueil',
     mobileServices: 'Services',
@@ -1121,7 +1117,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuSearchLabel: 'Rechercher des services, départements et documents du comté de Montgomery',
     menuSearchPlaceholder: 'Services, permis, formulaires...',
     menuSearchGo: 'OK',
-    menuRequestMc311: 'Demande via MC311',
+    menuRequestMc311: 'Contacter MC311',
     menuCall311: 'Appeler le 311',
     menuExplore: 'Explorer le portail',
     menuSections: 'Sections du portail',
@@ -1399,7 +1395,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     feedbackPromptNo: '请告诉我们缺少或不清楚的内容（选填）：',
     feedbackPlaceholder: '例如：链接失效、缺少表格或说明不够清晰',
     feedbackSubmit: '提交反馈',
-    feedbackReportMc311: '通过 MC311 反馈问题',
     feedbackThanksNo: '感谢反馈，我们已记录您的意见供内容团队改进。',
     mobileHome: '首页',
     mobileServices: '服务',
@@ -1410,7 +1405,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuSearchLabel: '搜索蒙哥马利县的服务、部门和文件',
     menuSearchPlaceholder: '搜索服务、许可、表格...',
     menuSearchGo: '搜索',
-    menuRequestMc311: '通过 MC311 提交请求',
+    menuRequestMc311: '联系 MC311',
     menuCall311: '拨打 311',
     menuExplore: '浏览门户',
     menuSections: '门户栏目',

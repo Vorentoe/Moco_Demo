@@ -67,8 +67,8 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
     url: COLLECTION_DAY_LOOKUP_URL,
   },
   'pothole-road': {
-    label: 'Report it on the county MC311 site',
-    url: 'https://www.montgomerycountymd.gov/mc311-contact-center',
+    label: 'Report a pothole on the county site',
+    url: 'https://www3.montgomerycountymd.gov/311/SolutionView.aspx?SolutionId=1-234ONR',
   },
   'ride-on-transit': {
     label: 'See routes and schedules',

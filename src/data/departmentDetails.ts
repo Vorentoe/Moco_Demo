@@ -61,14 +61,14 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         title: 'Maryland Energy Assistance Program',
         description: 'Helps income-eligible households reduce winter heating and electric utility bills.',
         eligibility: 'Based on household size and income',
-        actionLabel: 'Request energy aid intake',
+        actionLabel: 'Ask about energy help',
         mc311Topic: 'Health & Energy Assistance Referral',
       },
       {
         title: 'Food Assistance & SNAP Navigation',
         description: 'Bilingual staff help families enroll in SNAP, WIC, and local neighborhood food hubs.',
         eligibility: 'Open to Montgomery County residents',
-        actionLabel: 'Ask for food support callback',
+        actionLabel: 'Ask about food help',
         mc311Topic: 'Health & Energy Assistance Referral',
       },
       {
@@ -908,7 +908,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         title: 'Inclusive Hiring Accommodations',
         description: 'Provides interview interpreters, adjusted formats, and testing accommodations for applicants with disabilities.',
         eligibility: 'All job applicants',
-        actionLabel: 'Request hiring accommodation',
+        actionLabel: 'Ask about county jobs',
         mc311Topic: 'Employment & Application Help',
       },
     ],
@@ -1025,7 +1025,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         title: 'File a Consumer Complaint',
         description: 'Neutral investigators review documentation and contact merchants to resolve billing or contract disputes.',
         eligibility: 'Transactions involving Montgomery County residents or businesses',
-        actionLabel: 'Start consumer complaint',
+        actionLabel: 'How to file a complaint',
         mc311Topic: 'General County Question',
       },
       {
@@ -1179,7 +1179,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
     ],
     accessibilityNote: 'To report an access barrier or ask for an accommodation, call the ADA office at 240-777-6197 or email adacompliance@montgomerycountymd.gov. Allow 2 weeks for Braille and 1 week for large print.',
-    languagesNote: 'Accommodation requests can be filed in any language through MC311.',
+    languagesNote: 'MC311 can connect you with an interpreter by phone.',
     mc311Topic: 'ADA / ASL / Translation Accommodation',
     responseNote: 'Accessibility barrier reports are logged and routed directly to the ADA Title II team.',
     relatedIds: ['dep', 'dot', 'cupf'],
@@ -1505,7 +1505,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         title: 'Maryland Public Information Act (MPIA) Legal Guidance',
         description: 'Coordinates countywide legal standards for public records requests and statutory timelines.',
-        actionLabel: 'Submit an MPIA request',
+        actionLabel: 'How to request records',
         mc311Topic: 'Maryland Public Information Act (MPIA) Records Request',
       },
       {
@@ -1529,7 +1529,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         question: 'How do I request public records under the MPIA?',
-        answer: 'Submit your request directly to the department holding the records or start through MC311. Agencies are normally expected to respond within 30 days, and some requests take longer.',
+        answer: 'Send your request to the department that has the records. If you don’t know which one, call 311. Agencies are normally expected to respond within 30 days, and some requests take longer.',
       },
     ],
     mc311Topic: 'General County Question',
@@ -1568,13 +1568,13 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         title: 'Fraud, Waste & Abuse Hotline',
         description: 'Residents, vendors, and employees can report suspected misuse of county resources at 240-777-7644 or ig@montgomerycountymd.gov.',
-        actionLabel: 'Contact OIG via MC311',
+        actionLabel: 'How to contact OIG',
         mc311Topic: 'General County Question',
       },
       {
         title: 'Public Inspection & Audit Reports',
         description: 'Published findings and corrective-action tracking across county departments, MCPS, Montgomery College, and the Housing Opportunities Commission.',
-        actionLabel: 'Request an OIG report',
+        actionLabel: 'Ask for an OIG report',
         mc311Topic: 'General County Question',
       },
     ],
@@ -1811,7 +1811,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         title: 'Free Legal Clinics & Pro Bono Referrals',
         description: 'Free legal clinics in Wheaton and Gaithersburg, run by the Montgomery Bar Foundation. Call 240-777-4940 to ask about dates.',
-        actionLabel: 'Request legal clinic schedule',
+        actionLabel: 'Ask about legal clinics',
         mc311Topic: 'General County Question',
       },
       {

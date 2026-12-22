@@ -55,14 +55,12 @@ const RESPONSE_SCHEMA = {
     suggestedMc311: {
       type: 'object',
       description:
-        'Optional handoff to pre-fill the MC311 service request form when the resident needs follow-up, a repair, complaint, inspection, or help not fully resolved here.',
+        'Optional link to the page that shows how to contact MC311, for when the resident needs follow-up, a repair, complaint, inspection, or help not fully resolved here.',
       properties: {
         shouldOffer: { type: 'boolean' },
         topic: { type: 'string', description: 'Short matching MC311 topic label.' },
-        location: { type: 'string', description: 'Address, neighborhood, or ZIP mentioned by the resident, or empty string.' },
-        description: { type: 'string', description: 'Clear English summary ready to drop into the MC311 description field.' },
       },
-      required: ['shouldOffer', 'topic', 'location', 'description'],
+      required: ['shouldOffer', 'topic'],
     },
   },
   required: ['reply', 'languageDetected', 'confidence', 'isEmergency', 'citations', 'suggestedMc311'],
@@ -73,12 +71,12 @@ const SYSTEM_INSTRUCTION = `You are the Montgomery County Maryland Resident Guid
 STRICT RULES:
 1. Answer ONLY using facts inside the <county_knowledge> packet supplied in the request. Do NOT invent deadlines, dollar amounts, fees, URLs, addresses, or phone numbers.
 2. Reply in the EXACT same language the resident used in their latest message (English, Spanish, French, Chinese, Amharic, Korean, Vietnamese, Tagalog, or any other language they write in).
-3. If the packet does not clearly answer the question, say honestly that you do not have that exact detail on hand, set confidence to "low", and direct the resident to MC311 (311 inside the county, 240-777-0311, TTY 301-251-4850) or offer to pre-fill the MC311 request form.
+3. If the packet does not clearly answer the question, say honestly that you do not have that exact detail on hand, set confidence to "low", and direct the resident to MC311 (311 inside the county, 240-777-0311, TTY 301-251-4850) or offer the MC311 page (#mc311).
 4. Keep answers concise, clear, and action-oriented (2 to 5 short sentences or clean bullet steps). Use plain language at roughly an 8th-grade reading level.
 5. For immediate danger, medical emergencies, fire, crime in progress, or urgent mental health crisis, set isEmergency to true and tell them right away to call 911 (or Crisis Center 240-777-4000 / 988 for mental health support).
 6. Only include internal hash routes (#housing, #hhs, #mc311, #schedule, #business, #government-hub, #news-events, #alerts, #transit, #parks-rec, #voting, #services, #department/<id>) that appear in the knowledge packet. Never fabricate external URLs.
 7. Never ask for or echo back sensitive personal information (SSN, bank accounts, passwords, credit card numbers).
-8. When the resident describes a service issue, repair, complaint, benefits case follow-up, or multi-step help request, set suggestedMc311.shouldOffer to true with a crisp English description so they can open the MC311 form pre-filled in one click.
+8. When the resident describes a service issue, repair, complaint, benefits case follow-up, or multi-step help request, set suggestedMc311.shouldOffer to true with a short English topic. The button opens a page with the right county link or phone number. This site cannot send requests to the county, so never say that a request was sent, started or filled in.
 9. SNAP (food stamps, EBT) and Medicaid are different programs with different work rules, dates, ages and income limits. Never use one program's facts to answer about the other. If the resident names both programs, or asks about work rules, hours or losing benefits without naming a program, answer for each program separately under its own name. Never tell a resident that they are eligible, exempt, or safe from losing benefits: say what the rule is and that the state decides. For SNAP cases give Maryland DHS, 1-800-332-6347. For Medicaid cases give Maryland Health Connection, 1-855-642-8572.
 10. Use today's date, given at the start of the request, to say whether something has started, ended or closed.`;
 
@@ -114,16 +112,12 @@ const SEARCH_RESPONSE_SCHEMA = {
     suggestedMc311: {
       type: 'object',
       description:
-        'Offer a one-click MC311 pre-fill when the resident wants to report a problem, request service, or when site content does not fully resolve their need.',
+        'Offer a link to the page that shows how to contact MC311 when the resident wants to report a problem, request service, or when site content does not fully resolve their need.',
       properties: {
         shouldOffer: { type: 'boolean' },
         topic: { type: 'string', description: 'Short matching MC311 topic label.' },
-        description: {
-          type: 'string',
-          description: 'Clear English summary ready for the MC311 description field.',
-        },
       },
-      required: ['shouldOffer', 'topic', 'description'],
+      required: ['shouldOffer', 'topic'],
     },
   },
   required: [
@@ -337,7 +331,6 @@ async function startServer() {
         suggestedMc311?: {
           shouldOffer?: boolean;
           topic?: string;
-          description?: string;
         };
       }>(raw);
 
@@ -372,7 +365,6 @@ async function startServer() {
         suggestedMc311: {
           shouldOffer: Boolean(parsed.suggestedMc311?.shouldOffer),
           topic: String(parsed.suggestedMc311?.topic || '').slice(0, 120),
-          description: String(parsed.suggestedMc311?.description || '').slice(0, 800),
         },
       });
     } catch (err) {
@@ -473,8 +465,6 @@ async function startServer() {
         suggestedMc311?: {
           shouldOffer?: boolean;
           topic?: string;
-          location?: string;
-          description?: string;
         };
       }>(raw);
 
@@ -496,8 +486,6 @@ async function startServer() {
         suggestedMc311: {
           shouldOffer: Boolean(parsed.suggestedMc311?.shouldOffer),
           topic: String(parsed.suggestedMc311?.topic || '').slice(0, 120),
-          location: String(parsed.suggestedMc311?.location || '').slice(0, 160),
-          description: String(parsed.suggestedMc311?.description || '').slice(0, 800),
         },
       });
     } catch (err) {

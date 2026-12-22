@@ -72,12 +72,12 @@ const ROAD_REPORT_ACTIONS = [
   },
   {
     title: 'Sidewalk Repair & ADA Curb Ramp',
-    detail: 'Request trip-hazard grinding, concrete panel replacement, or accessible curb cuts.',
+    detail: 'Report a broken sidewalk or ask about a curb ramp.',
     topic: 'Sidewalk Repair or ADA Curb Ramp',
   },
   {
     title: 'Snow Plowing & Residential Street Clearing',
-    detail: 'Check neighborhood snow plow progress or report a missed residential court after storms.',
+    detail: 'Ask about a county road that has not been plowed after a storm.',
     topic: 'Snow Plowing & Winter Road Clearing',
   },
 ];
@@ -403,7 +403,7 @@ export function TransitHubPage({
           </div>
         </section>
 
-        {/* Road Maintenance & Photo-Assisted Safety Reports */}
+        {/* Road problems */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -412,8 +412,7 @@ export function TransitHubPage({
                 <span>Report Street, Sidewalk &amp; Signal Issues</span>
               </h2>
               <p className="mt-1.5 text-sm text-secondary-ink">
-                Every request routes directly to MCDOT Highway Services with a trackable MC311
-                ticket. Attach a photo on the next step to help road crews locate the issue faster.
+                Choose a problem to find the county’s own request page or the number to call.
               </p>
             </div>
           </div>
@@ -435,8 +434,7 @@ export function TransitHubPage({
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold accent-text">
-                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Report &amp; attach photo</span>
+                  <span>How to report it</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
               </button>

@@ -181,8 +181,79 @@ function getAiClient() {
   }
   return new GoogleGenAI({
     apiKey,
-    httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    httpOptions: {
+      headers: { 'User-Agent': 'aistudio-build' },
+      timeout: 20000,
+    },
   });
+}
+
+function isTransientQuotaOrCapacityError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err)).toLowerCase();
+  const status = (err as { status?: number })?.status;
+  return (
+    status === 429 ||
+    status === 503 ||
+    msg.includes('429') ||
+    msg.includes('503') ||
+    msg.includes('resource_exhausted') ||
+    msg.includes('rate limit')
+  );
+}
+
+async function createGroundedJsonInteraction(
+  ai: GoogleGenAI,
+  params: {
+    input: string;
+    systemInstruction: string;
+    schema: Record<string, unknown>;
+  },
+) {
+  const models: Array<{ model: string; thinkingLevel?: 'low' | 'minimal' }> = [
+    { model: 'gemini-3.5-flash-lite' },
+    { model: 'gemini-helium', thinkingLevel: 'low' },
+  ];
+
+  let lastErr: unknown = null;
+  for (const candidate of models) {
+    try {
+      return await ai.interactions.create(
+        {
+          model: candidate.model,
+          input: params.input,
+          system_instruction: params.systemInstruction,
+          ...(candidate.thinkingLevel
+            ? { generation_config: { thinking_level: candidate.thinkingLevel } }
+            : {}),
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: params.schema,
+          },
+          store: false,
+        },
+        { maxRetries: 0, timeout: 18000 },
+      );
+    } catch (err) {
+      lastErr = err;
+      if (!isTransientQuotaOrCapacityError(err)) {
+        throw err;
+      }
+      console.warn(
+        `Model ${candidate.model} temporarily unavailable (${err instanceof Error ? err.message : String(err)}), trying fallback...`,
+      );
+    }
+  }
+  throw lastErr;
+}
+
+function parseModelJson<T>(raw: string): T {
+  const trimmed = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(trimmed) as T;
 }
 
 async function startServer() {
@@ -241,17 +312,10 @@ async function startServer() {
     const promptText = `<site_catalog>\n${catalogLines}\n</site_catalog>\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nResident search query: "${query}"\n\nFind the best matching Montgomery County site items first from <site_catalog>, then write a concise, accurate answer grounded strictly in the provided content.`;
 
     try {
-      const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
+      const interaction = await createGroundedJsonInteraction(ai, {
         input: promptText,
-        system_instruction: SEARCH_SYSTEM_INSTRUCTION,
-        generation_config: { thinking_level: 'low' },
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: SEARCH_RESPONSE_SCHEMA,
-        },
-        store: false,
+        systemInstruction: SEARCH_SYSTEM_INSTRUCTION,
+        schema: SEARCH_RESPONSE_SCHEMA,
       });
 
       const raw = interaction.output_text?.trim() || '';
@@ -262,7 +326,7 @@ async function startServer() {
         return;
       }
 
-      const parsed = JSON.parse(raw) as {
+      const parsed = parseModelJson<{
         answer?: string;
         matchedIds?: unknown[];
         followUpSuggestions?: unknown[];
@@ -273,7 +337,7 @@ async function startServer() {
           topic?: string;
           description?: string;
         };
-      };
+      }>(raw);
 
       const matchedIds = Array.isArray(parsed.matchedIds)
         ? Array.from(
@@ -384,17 +448,10 @@ async function startServer() {
     const promptText = `<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nConversation so far:\n${transcriptText}\n\nRespond to the resident's latest message using strictly the <county_knowledge> packet above.`;
 
     try {
-      const interaction = await ai.interactions.create({
-        model: 'gemini-helium',
+      const interaction = await createGroundedJsonInteraction(ai, {
         input: promptText,
-        system_instruction: SYSTEM_INSTRUCTION,
-        generation_config: { thinking_level: 'low' },
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: RESPONSE_SCHEMA,
-        },
-        store: false,
+        systemInstruction: SYSTEM_INSTRUCTION,
+        schema: RESPONSE_SCHEMA,
       });
 
       const raw = interaction.output_text?.trim() || '';
@@ -405,7 +462,7 @@ async function startServer() {
         return;
       }
 
-      const parsed = JSON.parse(raw) as {
+      const parsed = parseModelJson<{
         reply?: string;
         languageDetected?: string;
         confidence?: 'high' | 'medium' | 'low';
@@ -417,7 +474,7 @@ async function startServer() {
           location?: string;
           description?: string;
         };
-      };
+      }>(raw);
 
       res.json({
         reply: String(parsed.reply || '').trim(),

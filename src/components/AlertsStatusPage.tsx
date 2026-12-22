@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
   Bell,
   CheckCircle2,
-  Mail,
+  ExternalLink,
   Phone,
   ShieldAlert,
   Zap,
@@ -14,7 +14,11 @@ import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, DEFAULT_HUB_MEDIA_CONFIGS, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
-import { COUNTY_HOLIDAY_SOURCES } from '../data/officialLinks';
+import {
+  ALERT_MONTGOMERY_TRANSLATIONS_URL,
+  ALERT_MONTGOMERY_URL,
+  COUNTY_HOLIDAY_SOURCES,
+} from '../data/officialLinks';
 import { alertTerm, type TranslationPack } from '../data/translations';
 import { countyToday } from '../utils/collectionSlide';
 import { plannedServices } from '../utils/serviceStatus';
@@ -53,13 +57,16 @@ export function AlertsStatusPage({
   onOpenMC311,
 }: AlertsStatusPageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [contact, setContact] = useState('');
-  const [zip, setZip] = useState('');
-  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     headingRef.current?.focus();
+    try {
+      // An earlier version saved the resident's email or phone number here.
+      window.localStorage.removeItem('moco_alert_pref_v1');
+    } catch {
+      // Storage may be blocked
+    }
   }, []);
 
   const hasAdvisory = alerts.some((a) => a.level === 'Advisory');
@@ -73,28 +80,6 @@ export function AlertsStatusPage({
   const stockAlt = COUNTY_MEDIA_MAP.heroCivic.defaultAlt;
   const customAlt = hubMedia?.imageAlt && hubMedia.imageAlt !== stockAlt ? hubMedia.imageAlt : undefined;
   const showStaffCaption = hubMedia?.caption && (language === 'en' || hubMedia.caption !== STOCK_CAPTION);
-
-  const [savedBefore, savedAfter] = (zip ? t.alertsSavedForZip.replace('{zip}', zip) : t.alertsSavedFor).split(
-    '{contact}',
-  );
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contact.trim()) return;
-    try {
-      window.localStorage.setItem(
-        'moco_alert_pref_v1',
-        JSON.stringify({
-          contact: contact.trim(),
-          zip: zip.trim(),
-          savedAt: new Date().toISOString(),
-        }),
-      );
-    } catch {
-      // Ignore storage quota errors
-    }
-    setSubmitted(true);
-  };
 
   return (
     <div className="surface-canvas">
@@ -308,98 +293,36 @@ export function AlertsStatusPage({
           )}
         </section>
 
-        {/* Alert Montgomery Signup */}
-        <section className="surface-card border border-hairline rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-6 space-y-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wide accent-text">
-              {t.alertsSignupKicker}
-            </p>
+        {/* Alert Montgomery sign-up, on the county site */}
+        <section className="surface-card border border-hairline rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+          <div className="lg:col-span-7 space-y-2.5">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink tracking-tight">
               {t.alertsSignupHeading}
             </h2>
-            <p className="text-sm sm:text-base text-secondary-ink leading-relaxed">
-              {t.alertsSignupText}
-            </p>
+            <p className="text-base text-secondary-ink leading-relaxed">{t.alertsSignupText}</p>
           </div>
-
-          <div className="lg:col-span-6">
-            {submitted ? (
-              <div
-                role="status"
-                aria-live="polite"
-                className="surface-canvas border border-hairline rounded-xl p-5 flex items-start gap-3"
-              >
-                <CheckCircle2 className="w-5 h-5 accent-text shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold text-primary-ink">
-                    {t.alertsSavedHeading}
-                  </p>
-                  <p className="text-xs text-secondary-ink leading-relaxed">
-                    {savedBefore}
-                    <strong>{contact}</strong>
-                    {savedAfter} {t.alertsSavedNote}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSubmitted(false)}
-                    className="text-xs font-semibold accent-text underline underline-offset-4 pt-1 cursor-pointer"
-                  >
-                    {t.alertsUpdateContact}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="space-y-3">
-                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                  <div className="sm:col-span-8">
-                    <label htmlFor="alerts-page-contact" className="sr-only">
-                      {t.alertsContactLabel}
-                    </label>
-                    <div className="relative">
-                      <Mail
-                        className="w-4 h-4 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-                        aria-hidden="true"
-                      />
-                      <input
-                        id="alerts-page-contact"
-                        type="text"
-                        required
-                        value={contact}
-                        onChange={(e) => setContact(e.target.value)}
-                        placeholder={t.alertsContactPlaceholder}
-                        className="w-full min-h-[46px] pl-10 pr-4 py-2 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
-                      />
-                    </div>
-                  </div>
-                  <div className="sm:col-span-4">
-                    <label htmlFor="alerts-page-zip" className="sr-only">
-                      {t.alertsZipLabel}
-                    </label>
-                    <input
-                      id="alerts-page-zip"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={5}
-                      value={zip}
-                      onChange={(e) => setZip(e.target.value.replace(/[^0-9]/g, ''))}
-                      placeholder={t.alertsZipPlaceholder}
-                      className="w-full min-h-[46px] px-3.5 py-2 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink tabular-nums"
-                    />
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-xs text-muted-ink">
-                    {t.alertsSignupFormats}
-                  </p>
-                  <button
-                    type="submit"
-                    className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
-                  >
-                    {t.alertsSignupSubmit}
-                  </button>
-                </div>
-              </form>
-            )}
+          <div className="lg:col-span-5 space-y-3">
+            <a
+              href={ALERT_MONTGOMERY_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-civic-primary w-full min-h-[48px] px-5 py-2.5 rounded-lg text-base font-semibold inline-flex items-center justify-center gap-2 text-center"
+            >
+              <span>{t.alertsSignupAction}</span>
+              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="sr-only">{t.alertsNewTab}</span>
+            </a>
+            <p className="text-sm text-secondary-ink">{t.alertsSignupHelp}</p>
+            <a
+              href={ALERT_MONTGOMERY_TRANSLATIONS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] text-sm font-semibold accent-text underline underline-offset-4 inline-flex items-center gap-2"
+            >
+              <span>{t.alertsSignupTranslations}</span>
+              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="sr-only">{t.alertsNewTab}</span>
+            </a>
           </div>
         </section>
 

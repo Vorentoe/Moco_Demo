@@ -152,20 +152,11 @@ export interface TranslationPack {
   alertsLevelAdvisory: string;
   alertsNoticeRegion: string;
   alertsNoticeDismiss: string;
-  alertsSignupKicker: string;
   alertsSignupHeading: string;
   alertsSignupText: string;
-  alertsContactLabel: string;
-  alertsContactPlaceholder: string;
-  alertsZipLabel: string;
-  alertsZipPlaceholder: string;
-  alertsSignupFormats: string;
-  alertsSignupSubmit: string;
-  alertsSavedHeading: string;
-  alertsSavedFor: string;
-  alertsSavedForZip: string;
-  alertsSavedNote: string;
-  alertsUpdateContact: string;
+  alertsSignupAction: string;
+  alertsSignupHelp: string;
+  alertsSignupTranslations: string;
   alertsNumbersHeading: string;
   alertsNumber911: string;
   alertsNumberPolice: string;
@@ -410,20 +401,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsLevelAdvisory: 'Advisory',
     alertsNoticeRegion: 'County service notice',
     alertsNoticeDismiss: 'Dismiss county notice',
-    alertsSignupKicker: 'Free Local Notifications',
-    alertsSignupHeading: 'Subscribe to Alert Montgomery',
-    alertsSignupText: 'Receive free text, email, or voice alerts for severe weather, traffic closures, holiday trash shifts, and emergency shelter openings in your ZIP code.',
-    alertsContactLabel: 'Email address or mobile number',
-    alertsContactPlaceholder: 'Email or mobile number',
-    alertsZipLabel: 'ZIP code (optional)',
-    alertsZipPlaceholder: 'ZIP (e.g. 20850)',
-    alertsSignupFormats: 'Free SMS, email, and TTY-compatible alerts',
-    alertsSignupSubmit: 'Save alert preference',
-    alertsSavedHeading: 'Alert preference saved on this device',
-    alertsSavedFor: 'Recorded for {contact}.',
-    alertsSavedForZip: 'Recorded for {contact} (ZIP {zip}).',
-    alertsSavedNote: 'In production, this links directly to the live Alert Montgomery notification gateway.',
-    alertsUpdateContact: 'Update contact',
+    alertsSignupHeading: 'Sign up for Alert Montgomery',
+    alertsSignupText: 'Get emergency alerts from the county by text, email or voice message. Choose places such as home, work or your child’s school, and topics such as severe weather, power and water outages, road closures, and government and school closures.',
+    alertsSignupAction: 'Sign up on the county site',
+    alertsSignupHelp: 'Need help signing up? Call 311 or 240-777-0311.',
+    alertsSignupTranslations: 'Read current county emergency alerts in other languages',
     alertsNumbersHeading: 'Emergency & 24/7 Crisis Numbers',
     alertsNumber911: 'Fire, Police & Medical Emergency',
     alertsNumberPolice: 'Police Non-Emergency',
@@ -703,20 +685,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsLevelAdvisory: 'Advertencia',
     alertsNoticeRegion: 'Aviso de servicio del condado',
     alertsNoticeDismiss: 'Cerrar el aviso del condado',
-    alertsSignupKicker: 'Notificaciones locales gratuitas',
     alertsSignupHeading: 'Suscríbase a Alert Montgomery',
-    alertsSignupText: 'Reciba alertas gratuitas por mensaje de texto, correo electrónico o voz sobre clima severo, cierres de calles, cambios en la recolección de basura por feriados y apertura de refugios de emergencia en su código postal.',
-    alertsContactLabel: 'Correo electrónico o número de celular',
-    alertsContactPlaceholder: 'Correo o número de celular',
-    alertsZipLabel: 'Código postal (opcional)',
-    alertsZipPlaceholder: 'Ej.: 20850',
-    alertsSignupFormats: 'Alertas gratuitas por SMS, correo electrónico y compatibles con TTY',
-    alertsSignupSubmit: 'Guardar preferencia de alertas',
-    alertsSavedHeading: 'Preferencia de alertas guardada en este dispositivo',
-    alertsSavedFor: 'Registrada para {contact}.',
-    alertsSavedForZip: 'Registrada para {contact} (código postal {zip}).',
-    alertsSavedNote: 'En la versión definitiva, esto se conectará directamente con el sistema de notificaciones de Alert Montgomery.',
-    alertsUpdateContact: 'Actualizar contacto',
+    alertsSignupText: 'Reciba alertas de emergencia del condado por mensaje de texto, correo electrónico o mensaje de voz. Elija lugares, como su casa, su trabajo o la escuela de sus hijos, y temas, como clima severo, cortes de luz y agua, cierres de calles y cierres de oficinas públicas y escuelas.',
+    alertsSignupAction: 'Inscribirse en el sitio del condado',
+    alertsSignupHelp: '¿Necesita ayuda para inscribirse? Llame al 311 o al 240-777-0311.',
+    alertsSignupTranslations: 'Leer en español las alertas de emergencia actuales del condado',
     alertsNumbersHeading: 'Teléfonos de emergencia y crisis 24/7',
     alertsNumber911: 'Emergencias: bomberos, policía y atención médica',
     alertsNumberPolice: 'Policía (no emergencia)',
@@ -996,20 +969,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsLevelAdvisory: 'Mise en garde',
     alertsNoticeRegion: 'Avis de service du comté',
     alertsNoticeDismiss: 'Fermer l’avis du comté',
-    alertsSignupKicker: 'Notifications locales gratuites',
-    alertsSignupHeading: 'Abonnez-vous à Alert Montgomery',
-    alertsSignupText: 'Recevez des alertes gratuites par SMS, e-mail ou message vocal en cas de météo dangereuse, de routes fermées, de changement de collecte lié à un jour férié et d’ouverture d’abris d’urgence dans votre code postal.',
-    alertsContactLabel: 'Adresse e-mail ou numéro de portable',
-    alertsContactPlaceholder: 'E-mail ou numéro de portable',
-    alertsZipLabel: 'Code postal (facultatif)',
-    alertsZipPlaceholder: 'Ex. : 20850',
-    alertsSignupFormats: 'Alertes gratuites par SMS, e-mail et compatibles TTY',
-    alertsSignupSubmit: 'Enregistrer la préférence d’alerte',
-    alertsSavedHeading: 'Préférence d’alerte enregistrée sur cet appareil',
-    alertsSavedFor: 'Enregistrée pour {contact}.',
-    alertsSavedForZip: 'Enregistrée pour {contact} (code postal {zip}).',
-    alertsSavedNote: 'Dans la version définitive, ceci sera relié directement au système de notification d’Alert Montgomery.',
-    alertsUpdateContact: 'Modifier le contact',
+    alertsSignupHeading: 'Inscrivez-vous à Alert Montgomery',
+    alertsSignupText: 'Recevez les alertes d’urgence du comté par SMS, e-mail ou message vocal. Choisissez des lieux, comme votre domicile, votre travail ou l’école de vos enfants, et des sujets, comme la météo dangereuse, les coupures d’électricité et d’eau, les routes fermées et les fermetures de bureaux publics et d’écoles.',
+    alertsSignupAction: 'S’inscrire sur le site du comté',
+    alertsSignupHelp: 'Besoin d’aide pour vous inscrire ? Appelez le 311 ou le 240-777-0311.',
+    alertsSignupTranslations: 'Lire en français les alertes d’urgence en cours du comté',
     alertsNumbersHeading: 'Numéros d’urgence et de crise 24 h/24, 7 j/7',
     alertsNumber911: 'Urgences : pompiers, police et secours médicaux',
     alertsNumberPolice: 'Police (non-urgence)',
@@ -1288,20 +1252,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsLevelAdvisory: '警示',
     alertsNoticeRegion: '县政府服务通知',
     alertsNoticeDismiss: '关闭县政府通知',
-    alertsSignupKicker: '免费本地通知',
     alertsSignupHeading: '订阅 Alert Montgomery',
-    alertsSignupText: '免费接收短信、电子邮件或语音警报，了解您所在邮政编码区域的恶劣天气、道路封闭、节假日垃圾收运调整和紧急避难所开放信息。',
-    alertsContactLabel: '电子邮件地址或手机号码',
-    alertsContactPlaceholder: '电子邮件或手机号码',
-    alertsZipLabel: '邮政编码（选填）',
-    alertsZipPlaceholder: '例如：20850',
-    alertsSignupFormats: '免费短信、电子邮件和兼容 TTY 的警报',
-    alertsSignupSubmit: '保存警报偏好',
-    alertsSavedHeading: '警报偏好已保存在此设备上',
-    alertsSavedFor: '已记录：{contact}。',
-    alertsSavedForZip: '已记录：{contact}（邮政编码 {zip}）。',
-    alertsSavedNote: '正式上线后，此功能将直接连接 Alert Montgomery 通知系统。',
-    alertsUpdateContact: '更新联系方式',
+    alertsSignupText: '通过短信、电子邮件或语音留言接收县政府的紧急警报。您可以选择关注的地点（如住家、工作地点或孩子的学校）和警报类型（如恶劣天气、停电停水、道路封闭，以及政府机构和学校关闭）。',
+    alertsSignupAction: '前往县政府网站注册',
+    alertsSignupHelp: '注册时需要帮助？请拨打 311 或 240-777-0311。',
+    alertsSignupTranslations: '用中文阅读县政府当前的紧急警报',
     alertsNumbersHeading: '紧急电话与 24 小时危机热线',
     alertsNumber911: '火警、报警和医疗急救',
     alertsNumberPolice: '警方非紧急热线',

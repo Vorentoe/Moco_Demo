@@ -7,6 +7,7 @@ import {
 import {
   FOOD_ASSISTANCE_LINK,
   OFFICIAL_LOCATION_LINKS,
+  OFFICIAL_SERVICE_LINKS,
   type OfficialLink,
 } from '../data/officialLinks';
 import { isUpcomingEvent } from './upcomingEvents';
@@ -515,9 +516,10 @@ function buildIndex(): SearchIndex {
       id: 'alert-montgomery-faq',
       title: 'How to sign up for Alert Montgomery emergency text & weather alerts',
       answer:
-        'Subscribe to free text, email, or voice alerts for severe weather, traffic closures, and public safety advisories tailored to your ZIP code through Alert Montgomery (OEMHS).',
+        'Register on the county site to get emergency alerts by text, email or voice message. You can choose places, such as home, work or school, and topics, such as severe weather, outages and closures. For help, call 311 or 240-777-0311.',
       sourceLabel: 'Alerts & Updates',
       actionLabel: 'Open Alerts & Updates',
+      officialLink: OFFICIAL_SERVICE_LINKS['alert-montgomery'],
       searchText:
         'alert montgomery emergency weather snow traffic text email subscribe newsletter esubscription updates',
       target: { kind: 'route', hash: '#alerts' },

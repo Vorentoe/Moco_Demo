@@ -36,9 +36,24 @@ interface IndexedEntry {
   searchText: string;
   target: SiteAnswer['target'];
   boost?: number;
+  /** Set when the answer is true for only one of these programs. */
+  program?: BenefitProgram;
+}
+
+type BenefitProgram = 'snap' | 'medicaid';
+
+/** The program a question is about, when it names exactly one. */
+function namedProgram(query: string): BenefitProgram | null {
+  const snap = /\b(snap|food\s*stamps?|ebt)\b/i.test(query);
+  const medicaid = /\bmedicaid\b/i.test(query);
+  if (snap === medicaid) return null;
+  return snap ? 'snap' : 'medicaid';
 }
 
 const STOP_WORDS = new Set([
+  'do',
+  'to',
+  'me',
   'the',
   'and',
   'for',
@@ -158,24 +173,29 @@ function buildIndex(): IndexedEntry[] {
     },
     {
       id: 'hhs-medicaid-rules',
+      program: 'medicaid',
       title: 'Do the new 2027 Medicaid work rules apply to me?',
       answer:
         'Maryland announced that adults will not lose or be denied Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Other changes begin Jan 1, 2027—use the Stay Covered Check on the HHS page to check exemptions.',
       sourceLabel: 'HHS · Food, Health & Bills',
       actionLabel: 'Open Stay Covered check',
       searchText:
-        'medicaid work rules 2027 reporting 80 hours hours exempt exemptions lose coverage health insurance renewal',
+        'medicaid work rules requirements 2027 reporting 80 hours hours exempt exemptions lose coverage health insurance renewal',
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
     },
     // Medicaid and SNAP have separate work rules. Checked Dec 22, 2026:
     // https://www.marylandhealthconnection.gov/checkin/
     // https://dhs.maryland.gov/important-changes-snap-benefits/
+    // SNAP pregnancy and student exemptions: Maryland DHS Action Transmittal 26-09, page 7,
+    // https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2026/26-09%20AT%20H.R.%201%202025%20Modifications%20to%20SNAP%20Work%20Requirements%20for%20ABAWD%20combined%20new.pdf
+    // and https://www.fns.usda.gov/snap/work-requirements (parts of that page show older rules).
     {
       id: 'hhs-medicaid-hours',
+      program: 'medicaid',
       title: 'What counts toward 80 monthly hours for Medicaid?',
       answer:
-        'Any mix of paid work, school, job training and volunteering counts. Earning at least $580 a month from a job or attending school at least half-time also meets the rule. The rules start January 1, 2027 for some adults ages 19 to 64. You may be exempt if you are pregnant, care for a child under 14 or a person with a disability, or have a health condition that limits work.',
+        'Any mix of paid work, school, job training and volunteering counts. Earning at least $580 a month from a job or attending school at least half-time also meets the rule. The rules start January 1, 2027 for some adults ages 19 to 64, but no one will lose or be denied Medicaid through June 30, 2027 for not meeting them. You may be exempt if you are pregnant, care for a child under 14 or a person with a disability, or have a health condition that limits work.',
       sourceLabel: 'HHS · Medicaid Work Rules',
       actionLabel: 'Open Stay Covered check',
       searchText:
@@ -185,13 +205,14 @@ function buildIndex(): IndexedEntry[] {
     },
     {
       id: 'hhs-snap-hours',
-      title: 'What counts toward 80 monthly hours for SNAP?',
+      program: 'snap',
+      title: 'SNAP work rules: what counts toward 80 monthly hours?',
       answer:
-        'Paid work, volunteering, and job search or job training programs count. You need 20 hours a week (80 a month), or earnings of at least $217.50 a week. These rules have applied since November 1, 2025 to some adults ages 18 to 64. If they apply to you and you do not meet them, you can get SNAP for only three months. You may be exempt if you are pregnant, live with a child under 14, care for someone who cannot care for themselves, have a disability, or are in school at least half-time.',
+        'Paid work, volunteering, and job search or job training programs count. You need 20 hours a week (80 a month), or earnings of at least $217.50 a week. These rules have applied since November 1, 2025 to some adults ages 18 to 64. If they apply to you and you do not meet them, you can get SNAP for only three months. You may be exempt if you are pregnant, live with a child under 14, care for someone who cannot care for themselves, have a disability, or are in school at least half-time. College students must also meet separate SNAP student rules.',
       sourceLabel: 'HHS · SNAP Work Rules',
       actionLabel: 'Open HHS Benefits page',
       searchText:
-        '80 hours snap food stamps volunteer volunteering lost snap get it back work training school benefits count',
+        '80 hours snap food stamps ebt requirements exempt exemptions volunteer volunteering lost snap get it back work training school benefits count',
       target: { kind: 'route', hash: '#hhs' },
       boost: 6,
     },
@@ -339,11 +360,15 @@ export function findSiteAnswers(query: string, limit = 3): SiteAnswer[] {
   const qLower = trimmed.toLowerCase();
   const tokens = tokenize(trimmed);
   const isBareZip = /^20\d{3}$/.test(trimmed);
+  const program = namedProgram(trimmed);
 
   const entries = buildIndex();
   const scored: SiteAnswer[] = [];
 
   for (const entry of entries) {
+    // SNAP and Medicaid rules differ, so never answer a question about one with the other.
+    if (program && entry.program && entry.program !== program) continue;
+
     let score = 0;
 
     // A ZIP code on its own is almost always a pickup day question

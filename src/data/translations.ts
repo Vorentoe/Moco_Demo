@@ -191,7 +191,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       'Montgomery County is committed to ensuring every resident can access information, buildings, and public meetings equally.',
     requestAccommodation: 'Request accommodation',
     footerAddress: '101 Monroe Street, Rockville, MD 20850',
-    footerNote: 'Official resident portal concept for Montgomery County, Maryland.',
+    footerNote: 'Unofficial resident portal concept for Montgomery County, Maryland.',
     footerPopularHubs: 'Popular Hubs',
     footerGovernment: 'Government & Resources',
     footerSafetyPolicies: 'Safety & Policies',

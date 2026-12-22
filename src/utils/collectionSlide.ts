@@ -21,11 +21,19 @@ const SCHEDULE_ENDS = '2027-12-31';
 const DAY_INDEX: Record<Weekday, number> = { monday: 0, tuesday: 1, wednesday: 2, thursday: 3, friday: 4 };
 
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const addDays = (date: string, days: number) => iso(new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000));
+export const addDays = (date: string, days: number) => iso(new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000));
 
 /** Today's date in the county, whatever the visitor's own time zone. */
 export function countyToday(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(now);
+}
+
+const mondayOf = (date: string) => addDays(date, -((new Date(`${date}T00:00:00Z`).getUTCDay() + 6) % 7));
+
+/** The holiday that delays pickups in the Monday to Sunday week containing this date, if any. */
+export function slideHolidayInWeek(date: string): string | null {
+  const monday = mondayOf(date);
+  return SLIDE_HOLIDAYS.find((h) => h >= monday && h <= addDays(monday, 4)) ?? null;
 }
 
 export interface NextPickup {
@@ -34,9 +42,8 @@ export interface NextPickup {
 }
 
 export function nextPickup(day: Weekday, today = countyToday()): NextPickup | null {
-  const mondayOffset = (new Date(`${today}T00:00:00Z`).getUTCDay() + 6) % 7;
   for (let week = 0; week < 2; week += 1) {
-    const monday = addDays(today, week * 7 - mondayOffset);
+    const monday = addDays(mondayOf(today), week * 7);
     const usual = addDays(monday, DAY_INDEX[day]);
     const movedByHoliday = SLIDE_HOLIDAYS.some((h) => h >= monday && h <= usual);
     const date = movedByHoliday ? addDays(usual, 1) : usual;

@@ -1,7 +1,18 @@
+import { LIBRARY_HOLIDAYS_URL, RIDE_ON_HOLIDAYS_URL } from './countyHolidays';
+
 export interface OfficialLink {
   label: string;
   url: string;
 }
+
+export const COUNTY_HOLIDAY_SOURCES: OfficialLink[] = [
+  { label: 'Libraries', url: LIBRARY_HOLIDAYS_URL },
+  { label: 'Ride On', url: RIDE_ON_HOLIDAYS_URL },
+  {
+    label: 'Trash and recycling',
+    url: 'https://www.montgomerycountymd.gov/department-environmental-protection/trash-recycling-yard-trim/holiday-slide-schedule-residential-recycling-trash-collections-shady-grove-transfer-station-recycling-center',
+  },
+];
 
 /** National Weather Service forecast and hazards for central and southeast Montgomery County. */
 export const WEATHER_ALERTS_URL = 'https://forecast.weather.gov/MapClick.php?zoneid=MDZ504';

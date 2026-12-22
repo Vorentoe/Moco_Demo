@@ -14,6 +14,9 @@ import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
+import { COUNTY_HOLIDAY_SOURCES } from '../data/officialLinks';
+import { countyToday } from '../utils/collectionSlide';
+import { plannedServices } from '../utils/serviceStatus';
 import { WeatherAlertsSection } from './WeatherAlertsSection';
 import type { WeatherAlertsState } from '../services/useWeatherAlerts';
 
@@ -54,32 +57,7 @@ export function AlertsStatusPage({
 
   const hasAdvisory = alerts.some((a) => a.level === 'Advisory');
 
-  const operatingStatuses = [
-    {
-      service: 'County Government Offices',
-      status: 'Open · Normal Schedule',
-      detail: 'Mon–Fri, 8:30 AM – 5:00 PM · Online services available 24/7',
-      route: '#departments',
-    },
-    {
-      service: 'Ride On Bus & Flash BRT',
-      status: hasAdvisory ? 'Operating · Check Active Advisories' : 'Normal Service',
-      detail: 'Low-floor accessible buses on regular weekday/weekend schedules',
-      route: '#transit',
-    },
-    {
-      service: 'Public Libraries & Rec Centers',
-      status: 'Open · Regular Branch Hours',
-      detail: '21 MCPL branches and county recreation/aquatic centers open',
-      route: '#parks-rec',
-    },
-    {
-      service: 'Trash, Recycling & Transfer Station',
-      status: 'Check Holiday Slide Calendar',
-      detail: 'County holidays shift remaining weekly pickup days forward by one day',
-      route: '#schedule',
-    },
-  ];
+  const services = plannedServices(countyToday());
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,7 +129,7 @@ export function AlertsStatusPage({
               </h1>
               <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
                 {heroOverride?.subtitle?.trim() ||
-                  'Check current Montgomery County operating status, active weather and service advisories, emergency hotlines, and Alert Montgomery notification sign-up.'}
+                  'Check today’s planned county schedule, live weather alerts, service notices, emergency hotlines, and Alert Montgomery notification sign-up.'}
               </p>
             </div>
 
@@ -170,7 +148,7 @@ export function AlertsStatusPage({
               </div>
               <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
                 {hubMedia?.caption ||
-                  'Official operating status for facilities, Ride On transit, courts, and trash pickup.'}
+                  'Planned schedules for county offices, Ride On, libraries, and trash pickup.'}
               </figcaption>
             </figure>
           </div>
@@ -184,7 +162,7 @@ export function AlertsStatusPage({
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Current Operating Status
+              Today’s planned schedule
             </h2>
             <button
               type="button"
@@ -195,29 +173,62 @@ export function AlertsStatusPage({
             </button>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {operatingStatuses.map((item) => (
+          <p className="text-base text-secondary-ink leading-relaxed max-w-[70ch]">
+            {hasAdvisory
+              ? 'A county advisory is in effect and may change these hours. See the county notices below or call 311.'
+              : 'Weather or an emergency can change these hours. Call 311 to confirm before you go.'}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {services.map((item) => (
               <div
                 key={item.service}
                 className="surface-card border border-hairline rounded-xl p-5 flex flex-col justify-between gap-3"
               >
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-ink">
-                    {item.service}
-                  </p>
-                  <p className="text-base font-semibold text-primary-ink">{item.status}</p>
-                  <p className="text-xs text-secondary-ink leading-relaxed">{item.detail}</p>
+                <div className="space-y-2">
+                  <h3 className="text-base font-semibold text-secondary-ink">{item.service}</h3>
+                  <p className="text-lg font-semibold text-primary-ink">{item.today}</p>
+                  {item.upcoming.length > 0 && (
+                    <div>
+                      <p className="text-sm font-semibold text-primary-ink">Coming up</p>
+                      <ul className="mt-1 space-y-1 text-base text-primary-ink">
+                        {item.upcoming.map((change) => (
+                          <li key={change}>{change}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <p className="text-sm text-secondary-ink leading-relaxed">{item.detail}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => onNavigate(item.route)}
-                  className="text-xs font-semibold accent-text underline underline-offset-4 self-start cursor-pointer min-h-[32px]"
+                  className="text-sm font-semibold accent-text underline underline-offset-4 self-start cursor-pointer min-h-[44px]"
                 >
                   View details
+                  <span className="sr-only"> for {item.service}</span>
                 </button>
               </div>
             ))}
           </div>
+
+          <p className="text-sm text-secondary-ink">
+            Official holiday schedules:{' '}
+            {COUNTY_HOLIDAY_SOURCES.map((source, i) => (
+              <span key={source.url}>
+                {i > 0 && ', '}
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold accent-text underline underline-offset-4"
+                >
+                  {source.label}
+                  <span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              </span>
+            ))}
+          </p>
         </section>
 
         {/* Active CMS Notices & Advisories */}

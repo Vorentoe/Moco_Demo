@@ -17,6 +17,11 @@ export const COUNTY_HOLIDAY_SOURCES: OfficialLink[] = [
 /** National Weather Service forecast and hazards for central and southeast Montgomery County. */
 export const WEATHER_ALERTS_URL = 'https://forecast.weather.gov/MapClick.php?zoneid=MDZ504';
 
+/** County emergency alerts: register or log in, and read current alerts in other languages. Checked Dec 22, 2026. */
+export const ALERT_MONTGOMERY_URL =
+  'https://www.montgomerycountymd.gov/office-emergency-management-homeland-security/get-emergency-alerts';
+export const ALERT_MONTGOMERY_TRANSLATIONS_URL = `${ALERT_MONTGOMERY_URL}/alert-montgomery-translations`;
+
 /** Official county lookup. Pickup days depend on the street address, not the ZIP code. */
 export const COLLECTION_DAY_LOOKUP_URL =
   'https://apps.montgomerycountymd.gov/depcollectionday/default.aspx';
@@ -99,7 +104,7 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
   },
   'alert-montgomery': {
     label: 'Sign up for emergency alerts',
-    url: 'https://www.montgomerycountymd.gov/office-emergency-management-homeland-security/get-emergency-alerts',
+    url: ALERT_MONTGOMERY_URL,
   },
   'gilchrist-center': {
     label: 'Visit the Gilchrist Center site',

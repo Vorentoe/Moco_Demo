@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Bookmark, Check, CheckCircle2, Clock, ExternalLink, FileText, Link2, Phone, X } from 'lucide-react';
-import { OFFICIAL_SERVICE_LINKS } from '../data/officialLinks';
+import { OFFICIAL_SERVICE_LINKS, OFFICIAL_SERVICE_PHONES } from '../data/officialLinks';
 import type { CountyService } from '../types/county';
 
 interface ServiceDetailSheetProps {
@@ -58,6 +58,7 @@ export function ServiceDetailSheet({
   };
 
   const officialLink = OFFICIAL_SERVICE_LINKS[service.id];
+  const officialPhone = OFFICIAL_SERVICE_PHONES[service.id];
   const phoneDigits = service.phone.replace(/[^0-9]/g, '');
   const ttyDigits = service.tty ? service.tty.replace(/[^0-9]/g, '') : '';
 
@@ -215,17 +216,26 @@ export function ServiceDetailSheet({
             </a>
           )}
           <div className="flex flex-col sm:flex-row gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                const topic = service.mc311Topic || service.title;
-                onClose();
-                onStartMC311(topic);
-              }}
-              className={`${officialLink ? 'btn-civic-secondary' : 'btn-civic-primary'} flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer`}
-            >
-              {service.actionLabel}
-            </button>
+            {officialPhone ? (
+              <a
+                href={`tel:${officialPhone.phone.replace(/-/g, '')}`}
+                className="btn-civic-secondary flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center text-center tabular-nums"
+              >
+                {officialPhone.label}
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => {
+                  const topic = service.mc311Topic || service.title;
+                  onClose();
+                  onStartMC311(topic);
+                }}
+                className={`${officialLink ? 'btn-civic-secondary' : 'btn-civic-primary'} flex-1 min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold cursor-pointer`}
+              >
+                {service.actionLabel}
+              </button>
+            )}
             <div className="flex items-center gap-2">
               <button
                 type="button"

@@ -25,10 +25,10 @@ const LANGUAGES: { code: LanguageCode; label: string }[] = [
   { code: 'zh', label: '中文' },
 ];
 
-const SCALES: { value: FontScale; label: string; aria: string }[] = [
-  { value: 'normal', label: 'A', aria: 'Default text size' },
-  { value: 'large', label: 'A+', aria: 'Large text size' },
-  { value: 'xlarge', label: 'A++', aria: 'Extra large text size' },
+const SCALES: { value: FontScale; label: string; ariaKey: 'textSizeDefault' | 'textSizeLarge' | 'textSizeXlarge' }[] = [
+  { value: 'normal', label: 'A', ariaKey: 'textSizeDefault' },
+  { value: 'large', label: 'A+', ariaKey: 'textSizeLarge' },
+  { value: 'xlarge', label: 'A++', ariaKey: 'textSizeXlarge' },
 ];
 
 export function AccessibilityStrip({
@@ -100,7 +100,7 @@ export function AccessibilityStrip({
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>
-                Display{activeA11yCount > 0 ? ` (${activeA11yCount})` : ''}
+                {t.displayButton}{activeA11yCount > 0 ? ` (${activeA11yCount})` : ''}
               </span>
               {mobileToolsOpen ? (
                 <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -123,7 +123,7 @@ export function AccessibilityStrip({
                   <button
                     key={scale.value}
                     type="button"
-                    aria-label={scale.aria}
+                    aria-label={t[scale.ariaKey]}
                     aria-pressed={active}
                     onClick={() => onUpdatePrefs({ fontScale: scale.value })}
                     className={`px-2.5 py-1.5 min-h-[36px] min-w-[36px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
@@ -198,7 +198,7 @@ export function AccessibilityStrip({
                     <button
                       key={scale.value}
                       type="button"
-                      aria-label={scale.aria}
+                      aria-label={t[scale.ariaKey]}
                       aria-pressed={active}
                       onClick={() => onUpdatePrefs({ fontScale: scale.value })}
                       className={`px-3.5 py-2 min-h-[42px] min-w-[44px] text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${

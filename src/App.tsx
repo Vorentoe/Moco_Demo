@@ -1417,16 +1417,16 @@ export default function App() {
       {/* Unofficial Concept Prototype Notice (non-sticky, always visible at top) */}
       <div
         role="region"
-        aria-label="Concept prototype notice"
+        aria-label={t.conceptRegion}
         className="no-print border-b border-hairline bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
       >
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs leading-snug">
           <p className="font-medium">
             <strong className="font-semibold uppercase tracking-wide mr-1.5">
-              Concept Prototype:
+              {t.conceptLabel}
             </strong>
             <span>
-              Unofficial redesign demo — not the official Montgomery County website.
+              {t.conceptNotice}
             </span>
           </p>
           <a
@@ -1435,7 +1435,7 @@ export default function App() {
             rel="noopener noreferrer"
             className="font-semibold underline underline-offset-4 hover:opacity-85 whitespace-nowrap text-current"
           >
-            Visit official montgomerycountymd.gov ↗
+            {t.conceptVisitOfficial} ↗
           </a>
         </div>
       </div>
@@ -1639,6 +1639,9 @@ export default function App() {
           !mc311PageActive &&
           !activeDepartmentId;
 
+        // Only the home and alerts pages are translated so far.
+        const isEnglishOnlyPage = !isHomePage && !alertsPageActive;
+
         const stageWidthClass = isLiveWixStage
           ? wixViewport === 'mobile'
             ? 'max-w-[390px] mx-auto my-5 rounded-2xl border border-hairline shadow-md overflow-hidden surface-canvas'
@@ -1648,7 +1651,20 @@ export default function App() {
           : '';
 
         const mainEl = (
-          <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+          <main
+            id="main-content"
+            tabIndex={-1}
+            lang={isEnglishOnlyPage ? 'en' : undefined}
+            className="flex-1 focus:outline-none"
+          >
+            {isEnglishOnlyPage && !staffCmsActive && prefs.language !== 'en' && (
+              <p
+                lang={prefs.language}
+                className="surface-subtle border-b border-hairline px-4 py-3 text-center text-base font-semibold text-primary-ink"
+              >
+                {t.pageInEnglish}
+              </p>
+            )}
             <div className={stageWidthClass}>
               {!isHomePage && renderBlocksSlot('top')}
               {staffCmsActive ? (
@@ -2010,12 +2026,14 @@ export default function App() {
         onOpenPolicy={setActivePolicy}
       />
 
-      <CivicPolicyModal
-        policy={activePolicy}
-        onClose={() => setActivePolicy(null)}
-        onOpenMC311={handleOpenMC311}
-        onNavigate={handleNavigate}
-      />
+      <div lang="en">
+        <CivicPolicyModal
+          policy={activePolicy}
+          onClose={() => setActivePolicy(null)}
+          onOpenMC311={handleOpenMC311}
+          onNavigate={handleNavigate}
+        />
+      </div>
 
       {!wixEditMode && (
         <MobileBottomNav
@@ -2044,14 +2062,16 @@ export default function App() {
         onUpdatePrefs={handleUpdatePrefs}
       />
 
-      <ServiceDetailSheet
-        service={selectedService}
-        isSaved={selectedService ? savedServiceIds.includes(selectedService.id) : false}
-        onClose={() => handleSelectService(null)}
-        onToggleSave={handleToggleSaveService}
-        onStartMC311={(topic) => handleOpenMC311(topic)}
-        onOpenDepartment={handleSelectDepartment}
-      />
+      <div lang="en">
+        <ServiceDetailSheet
+          service={selectedService}
+          isSaved={selectedService ? savedServiceIds.includes(selectedService.id) : false}
+          onClose={() => handleSelectService(null)}
+          onToggleSave={handleToggleSaveService}
+          onStartMC311={(topic) => handleOpenMC311(topic)}
+          onOpenDepartment={handleSelectDepartment}
+        />
+      </div>
 
       {!staffCmsActive && (
         <CountyAssistant

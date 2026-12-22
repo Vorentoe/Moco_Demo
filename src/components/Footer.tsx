@@ -49,6 +49,8 @@ export function Footer({
   const linkClass =
     'inline-flex items-center gap-1.5 min-h-[32px] hover:text-primary-ink hover:underline underline-offset-4 cursor-pointer text-left';
 
+  const [disclaimerStart, disclaimerEnd] = t.footerDisclaimer.split('{site}');
+
   const handleBackToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -73,7 +75,7 @@ export function Footer({
                   Montgomery County
                 </p>
                 <p className="text-xs font-medium text-secondary-ink">
-                  Maryland · Redesign Concept
+                  Maryland · {t.footerConcept}
                 </p>
               </div>
             </div>
@@ -121,7 +123,7 @@ export function Footer({
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Montgomery County on ${social.name} (opens in a new tab)`}
+                    aria-label={`${t.footerSocialLabel.replace('{name}', social.name)} ${t.alertsNewTab}`}
                     className="w-10 h-10 rounded-lg surface-subtle border border-hairline inline-flex items-center justify-center text-secondary-ink hover:text-primary-ink hover:border-[var(--border-strong)] transition-colors"
                   >
                     <svg
@@ -371,7 +373,7 @@ export function Footer({
                 >
                   <span>{t.footerFindCouncilmember}</span>
                   <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
-                  <span className="sr-only"> (opens in a new tab)</span>
+                  <span className="sr-only"> {t.alertsNewTab}</span>
                 </a>
               </li>
             </ul>
@@ -403,7 +405,7 @@ export function Footer({
               <li>
                 <a href="tel:988" className={linkClass}>
                   <span>
-                    {t.footerSuicideLifeline}: <strong className="text-primary-ink">988</strong>
+                    {t.alertsNumber988}: <strong className="text-primary-ink">988</strong>
                   </span>
                 </a>
               </li>
@@ -459,9 +461,7 @@ export function Footer({
         <div className="pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-muted-ink">
           <div className="space-y-1.5 max-w-2xl">
             <p className="text-primary-ink font-medium">
-              Unofficial Redesign Concept: This site is an interactive prototype created for design
-              demonstration and is not the official Montgomery County Government website. For
-              official services and filings, visit{' '}
+              {disclaimerStart}
               <a
                 href="https://www.montgomerycountymd.gov"
                 target="_blank"
@@ -470,9 +470,11 @@ export function Footer({
               >
                 montgomerycountymd.gov
               </a>
-              .
+              {disclaimerEnd}
             </p>
-            <p>{t.footerNote} · WCAG 2.2 AA design system concept</p>
+            <p>
+              {t.footerNote} · <span lang="en">WCAG 2.2 AA design system concept</span>
+            </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a

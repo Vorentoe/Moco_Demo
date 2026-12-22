@@ -1,4 +1,6 @@
 import { COUNTY_HOLIDAYS, HOLIDAYS_KNOWN_THROUGH, type CountyHoliday } from '../data/countyHolidays.ts';
+import { alertTerm, TRANSLATIONS, type TranslationPack } from '../data/translations.ts';
+import type { LanguageCode } from '../types/county';
 import { addDays, slideHolidayInWeek } from './collectionSlide.ts';
 
 export interface ServiceStatus {
@@ -11,72 +13,91 @@ export interface ServiceStatus {
   route: string;
 }
 
-const UNKNOWN = 'Check today’s hours';
-
 const weekday = (date: string) => new Date(`${date}T00:00:00Z`).getUTCDay();
-const format = (date: string, options: Intl.DateTimeFormatOptions) =>
-  new Intl.DateTimeFormat('en-US', { ...options, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
-const longDate = (date: string) => format(date, { weekday: 'long', month: 'long', day: 'numeric' });
 
-function offices(date: string, holiday?: CountyHoliday): string {
-  if (holiday?.officesClosed) return `Closed for ${holiday.name}`;
-  return [0, 6].includes(weekday(date)) ? 'Closed for the weekend' : 'Normal hours, 8:30 AM to 5 PM';
-}
+type Describe = (t: TranslationPack, date: string, holiday?: CountyHoliday) => string;
 
-function libraries(date: string, holiday?: CountyHoliday): string {
-  if (holiday?.libraries === 'closed') return `Closed for ${holiday.name}`;
-  if (holiday?.libraries === 'early') return 'All branches close by 6 PM';
-  return weekday(date) === 0 ? 'Some branches open' : 'Normal branch hours';
-}
+const closedFor = (t: TranslationPack, holiday: CountyHoliday) =>
+  t.alertsClosedFor.replace('{holiday}', alertTerm(t, holiday.name));
 
-function rideOn(date: string, holiday?: CountyHoliday): string {
-  if (holiday?.rideOn) return holiday.rideOn;
-  return { 0: 'Sunday schedule', 6: 'Saturday schedule' }[weekday(date)] ?? 'Weekday schedule';
-}
+const offices: Describe = (t, date, holiday) => {
+  if (holiday?.officesClosed) return closedFor(t, holiday);
+  return [0, 6].includes(weekday(date)) ? t.alertsClosedWeekend : t.alertsOfficeHours;
+};
 
-export function plannedServices(today: string): ServiceStatus[] {
+const libraries: Describe = (t, date, holiday) => {
+  if (holiday?.libraries === 'closed') return closedFor(t, holiday);
+  if (holiday?.libraries === 'early') return t.alertsLibrariesEarly;
+  return weekday(date) === 0 ? t.alertsLibrariesSome : t.alertsLibrariesNormal;
+};
+
+const rideOn: Describe = (t, date, holiday) =>
+  alertTerm(
+    t,
+    holiday?.rideOn ?? { 0: 'Sunday schedule', 6: 'Saturday schedule' }[weekday(date)] ?? 'Weekday schedule',
+  );
+
+export function plannedServices(
+  today: string,
+  t: TranslationPack = TRANSLATIONS.en,
+  language: LanguageCode = 'en',
+): ServiceStatus[] {
+  const format = (date: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(language, { ...options, timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+  const longDate = (date: string) => format(date, { weekday: 'long', month: 'long', day: 'numeric' });
+
   const known = today <= HOLIDAYS_KNOWN_THROUGH;
-  const now = (describe: typeof offices) => (known ? describe(today, COUNTY_HOLIDAYS[today]) : UNKNOWN);
-  const upcoming = (describe: typeof offices, changes: (h: CountyHoliday) => unknown) =>
+  const now = (describe: Describe) => (known ? describe(t, today, COUNTY_HOLIDAYS[today]) : t.alertsCheckHours);
+  const upcoming = (describe: Describe, changes: (h: CountyHoliday) => unknown) =>
     [1, 2, 3, 4, 5, 6, 7]
       .map((n) => addDays(today, n))
       .filter((date) => COUNTY_HOLIDAYS[date] && changes(COUNTY_HOLIDAYS[date]))
-      .map((date) => `${longDate(date)}: ${describe(date, COUNTY_HOLIDAYS[date])}`);
+      .map((date) =>
+        t.alertsUpcoming
+          .replace('{date}', longDate(date))
+          .replace('{change}', describe(t, date, COUNTY_HOLIDAYS[date])),
+      );
 
   const slide = slideHolidayInWeek(today);
   const nextSlide = slide ? null : slideHolidayInWeek(addDays(today, 7));
-  const slideText = (holiday: string) => {
-    const day = format(holiday, { weekday: 'long' });
-    return day === 'Friday' ? 'Friday pickups move to Saturday' : `Pickups from ${day} on move one day later`;
-  };
+  const slideText = (holiday: string) =>
+    weekday(holiday) === 5
+      ? t.alertsTrashFriday
+      : t.alertsTrashFrom.replace('{day}', format(holiday, { weekday: 'long' }));
 
   return [
     {
-      service: 'County government offices',
+      service: t.alertsOffices,
       today: now(offices),
-      detail: 'Some offices keep different hours. Check the department before you go.',
+      detail: t.alertsOfficesDetail,
       upcoming: upcoming(offices, (h) => h.officesClosed),
       route: '#departments',
     },
     {
-      service: 'Ride On and Flash buses',
+      service: t.alertsRideOn,
       today: now(rideOn),
-      detail: 'Ride On Flex, extRa, and Flash Blue may not run on holidays.',
+      detail: t.alertsRideOnDetail,
       upcoming: upcoming(rideOn, (h) => h.rideOn),
       route: '#transit',
     },
     {
-      service: 'Public libraries',
+      service: t.alertsLibraries,
       today: now(libraries),
-      detail: 'Hours vary by branch. Recreation centers have their own holiday hours.',
+      detail: t.alertsLibrariesDetail,
       upcoming: upcoming(libraries, (h) => h.libraries),
       route: '#parks-rec',
     },
     {
-      service: 'Trash and recycling pickup',
-      today: !known ? 'Check your pickup day' : slide ? `${slideText(slide)} this week` : 'Normal schedule this week',
-      detail: 'County pickup only. Some cities and towns run their own collection.',
-      upcoming: nextSlide ? [`Week of ${longDate(nextSlide)}: ${slideText(nextSlide)}`] : [],
+      service: t.alertsTrash,
+      today: !known
+        ? t.alertsTrashCheck
+        : slide
+          ? t.alertsThisWeek.replace('{change}', slideText(slide))
+          : t.alertsTrashNormal,
+      detail: t.alertsTrashDetail,
+      upcoming: nextSlide
+        ? [t.alertsWeekOf.replace('{date}', longDate(nextSlide)).replace('{change}', slideText(nextSlide))]
+        : [],
       route: '#schedule',
     },
   ];

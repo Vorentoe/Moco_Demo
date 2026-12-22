@@ -173,6 +173,34 @@ test('12. only admins can reopen archived content', async () => {
   await commit('boss', update('cms_news', 'old', { status: 'archived' }));
 });
 
+test('archiving tells the public the id only, and restoring brings the record back', async () => {
+  const ids = (res: any) => res.body.records.map((r: any) => r.id);
+  await commit('boss',
+    create('cms_news', 'arch-1', news({ title: 'Archived secret' })),
+    create('cms_news', 'arch-draft', news({ status: 'draft', title: 'Draft secret' })),
+    create('cms_news', 'arch-review', news({ status: 'review', title: 'Review secret' })));
+  let pub = await call(null, '/cms_news');
+  assert.ok(ids(pub).includes('arch-1'));
+  assert.ok(!pub.body.archivedIds.includes('arch-1'));
+
+  await commit('boss', update('cms_news', 'arch-1', { status: 'archived' }));
+  pub = await call(null, '/cms_news');
+  assert.ok(!ids(pub).includes('arch-1'));
+  assert.deepEqual(pub.body.archivedIds, ['arch-1', 'old']);
+  assert.doesNotMatch(JSON.stringify(pub.body), /secret|arch-draft|arch-review|draft1/);
+
+  const all = await call('dotReviewer', '/cms_news?all=1');
+  assert.equal(all.body.records.find((r: any) => r.id === 'arch-1').title, 'Archived secret');
+
+  await commit('boss', update('cms_news', 'arch-1', { status: 'published' }));
+  pub = await call(null, '/cms_news');
+  assert.ok(ids(pub).includes('arch-1'));
+  assert.deepEqual(pub.body.archivedIds, ['old']);
+
+  assert.equal((await call(null, '/cms_redirects')).body.archivedIds, undefined);
+  await commit('boss', ...['arch-1', 'arch-draft', 'arch-review'].map((id) => remove('cms_news', id)));
+});
+
 test('editors edit, reviewers change status only, admins delete', async () => {
   assert.equal((await commit('dotEditor', update('cms_news', 'n1', { title: 'Edited' }))).status, 200);
   // The form resends every field, so unchanged ones must not count as edits.

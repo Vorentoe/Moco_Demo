@@ -1304,7 +1304,7 @@ export default function App() {
       return { key: `search:${searchInitialType}`, label, title: `${label} | Montgomery County, MD` };
     }
     if (alertsPageActive) {
-      return { key: 'alerts', label: 'County Status & Emergency Alerts', title: 'County Status & Emergency Alerts | Montgomery County, MD' };
+      return { key: 'alerts', label: 'County Status & Emergency Alerts', title: `${t.alertsTitle} | Montgomery County, MD` };
     }
     if (transitPageActive) {
       return { key: 'transit', label: 'Transit, Ride On & Roads', title: 'Transit, Ride On & Roads | Montgomery County, MD' };
@@ -1376,6 +1376,7 @@ export default function App() {
     activeDepartmentId,
     visibleNews,
     visibleDepartments,
+    t,
   ]);
 
   useEffect(() => {
@@ -1474,7 +1475,7 @@ export default function App() {
         <div
           key={alert.id}
           role="region"
-          aria-label="County service notice"
+          aria-label={t.alertsNoticeRegion}
           className="border-b border-hairline"
           style={{
             backgroundColor: 'var(--accent-gold-bg)',
@@ -1485,10 +1486,14 @@ export default function App() {
             <div className="flex items-start sm:items-center gap-2.5 text-sm min-w-0">
               <Info className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
               <p className="leading-snug text-primary-ink">
-                <strong className="font-semibold">{alert.level}:</strong> {alert.title}
-                <span className="hidden md:inline text-secondary-ink"> — {alert.detail}</span>{' '}
+                <strong className="font-semibold">
+                  {alert.level === 'Advisory' ? t.alertsLevelAdvisory : t.alertsLevelNotice}:
+                </strong>{' '}
+                <span lang="en">{alert.title}</span>
+                <span lang="en" className="hidden md:inline text-secondary-ink"> — {alert.detail}</span>{' '}
                 <button
                   type="button"
+                  lang="en"
                   onClick={() => handleNavigate(alert.targetSection)}
                   className="underline font-semibold cursor-pointer whitespace-nowrap"
                 >
@@ -1498,7 +1503,7 @@ export default function App() {
             </div>
             <button
               type="button"
-              aria-label="Dismiss county notice"
+              aria-label={t.alertsNoticeDismiss}
               onClick={() => setDismissedAlertIds((prev) => [...prev, alert.id])}
               className="min-w-[36px] min-h-[36px] -mr-2 rounded-md flex items-center justify-center text-primary-ink hover:bg-black/10 cursor-pointer shrink-0"
             >
@@ -1732,6 +1737,8 @@ export default function App() {
                 />
               ) : alertsPageActive ? (
                 <AlertsStatusPage
+                  t={t}
+                  language={prefs.language}
                   alerts={visibleAlerts}
                   weather={weather}
                   hubMedia={getMergedHubMedia('alerts')}

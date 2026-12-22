@@ -1911,7 +1911,7 @@ export function StaffCMSPage({
                     <input
                       type="email"
                       maxLength={160}
-                      value={editingDept.email}
+                      value={editingDept.email ?? ''}
                       onChange={(e) => setEditingDept({ ...editingDept, email: e.target.value })}
                       className="w-full min-h-[42px] px-3 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
                     />

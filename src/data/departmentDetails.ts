@@ -127,7 +127,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/department-transportation/about-mcdot/divisions/transit-services/accessibility-mcdot-transit-services-montgomery-county-md
     phone: '240-777-7170',
     tty: '301-251-4850',
-    email: 'mcdot.director@montgomerycountymd.gov',
     address: '101 Monroe Street, 10th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
     servicesCount: 28,
@@ -220,7 +219,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     mission: '21 public branches providing free reading materials, computers, Wi-Fi, and lifelong learning.',
     phone: '240-777-0002',
     tty: '301-251-4850',
-    email: 'library@montgomerycountymd.gov',
     address: '21 Maryland Avenue, Suite 310, Rockville, MD 20850',
     // Hours, checked Dec 22, 2026: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/library-locations
     // Accessibility: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/accessibility-inclusion-library
@@ -320,7 +318,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/department-permitting-services/all-permits/residential-permits/esolar-residential-rooftop-solar-panels
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'dps.info@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 7th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 7:30 AM – 4:00 PM',
     servicesCount: 24,
@@ -356,7 +353,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       },
       {
         title: 'Design for Life Accessibility Tax Credit',
-        description: 'A property tax credit for accessibility features in a new or existing home. Email DPS.DesignforLife@montgomerycountymd.gov to ask how to apply.',
+        description: 'A property tax credit for accessibility features in a new or existing home. Call 311 (or 240-777-0311) to ask how to apply.',
         eligibility: 'Principal residences, including condos; one application per property each tax year',
       },
     ],
@@ -397,7 +394,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://treemontgomery.org/
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'mygreenmontgomery@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 4th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 17,
@@ -562,7 +558,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/department-finance/taxes/county-taxes-tax-information/frequently-asked-questions
     phone: '240-777-8860',
     tty: '301-251-4850',
-    email: 'finance.director@montgomerycountymd.gov',
     address: '101 Monroe Street, 15th Floor, Rockville, MD 20850',
     hours: 'Treasury counter, 27 Courthouse Square: Mon–Fri, 8:00 AM – 4:30 PM',
     servicesCount: 14,
@@ -633,7 +628,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/department-housing-community-affairs/moderately-priced-dwelling-units-mpdus/mpdu-rentals
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'dhca@montgomerycountymd.gov',
     address: '1401 Rockville Pike, 4th Floor, Rockville, MD 20852',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 16,
@@ -705,7 +699,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/montgomery-county-police-department/how-do-i/autism-intellectual-developmental-disabilities-idd-alzheimers-dementia-outreach
     phone: '301-279-8000',
     tty: '301-251-4850',
-    email: 'mcpd@montgomerycountymd.gov',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
     servicesCount: 12,
@@ -767,7 +760,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/montgomery-county-fire-rescue-service/about-us
     phone: '240-777-0311',
     tty: '301-251-4850',
-    email: 'mcfrs@montgomerycountymd.gov',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
     servicesCount: 9,
@@ -1270,7 +1262,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://www.montgomerycountymd.gov/office-broadband-programs
     phone: '240-777-2903',
     tty: '301-251-4850',
-    email: 'gail.roper@montgomerycountymd.gov',
     address: '101 Monroe Street, 13th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 8,
@@ -1493,7 +1484,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // https://oag.maryland.gov/resources-info/Pages/public-information-act-faq.aspx
     phone: '240-777-6700',
     tty: '301-251-4850',
-    email: 'county.attorney@montgomerycountymd.gov',
     address: '101 Monroe Street, 3rd Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
     servicesCount: 5,

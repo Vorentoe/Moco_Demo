@@ -58,7 +58,7 @@ const TRANSPARENCY_TOOLS = [
   {
     title: 'Report Fraud, Waste or Abuse (OIG)',
     meta: 'Independent hotline · 240-777-7644',
-    desc: 'Submit confidential tips involving county funds, programs, or contracts to the Office of the Inspector General.',
+    desc: 'Submit tips involving county funds, programs, or contracts to the Office of the Inspector General.',
     deptId: 'oig',
   },
 ];
@@ -72,17 +72,17 @@ const REGIONAL_CENTERS = [
   {
     name: 'East County',
     address: '3300 Briggs Chaney Road, Silver Spring, MD 20904',
-    phone: '240-777-8400',
+    phone: '240-777-8414',
   },
   {
     name: 'Mid-County (Wheaton)',
-    address: '2424 Reedie Drive, Wheaton, MD 20902',
+    address: '2425 Reedie Drive, 2nd Floor, Wheaton, MD 20902',
     phone: '240-777-8101',
   },
   {
     name: 'Silver Spring',
     address: 'One Veterans Place, Silver Spring, MD 20910',
-    phone: '240-777-5300',
+    phone: '240-777-5301',
   },
   {
     name: 'Sidney Kramer Upcounty (Germantown)',

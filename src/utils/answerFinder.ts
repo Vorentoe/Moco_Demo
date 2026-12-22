@@ -480,7 +480,7 @@ function buildIndex(): SearchIndex {
       id: 'biz-bids-grants',
       title: 'How to start a business, apply for MOVE grants, or bid on county contracts',
       answer:
-        'Visit the Businesses, Jobs & Procurement hub for Business Center counseling, MOVE expansion grants, WorkSource hiring help, permits, and open Office of Procurement solicitations (240-740-7600).',
+        'Visit the Businesses, Jobs & Procurement hub for Business Center counseling, MOVE expansion grants, WorkSource hiring help, permits, and open Office of Procurement solicitations (240-777-9900).',
       sourceLabel: 'Businesses & Procurement Hub',
       actionLabel: 'Open Businesses & Jobs',
       searchText:
@@ -504,7 +504,7 @@ function buildIndex(): SearchIndex {
       id: 'gov-oig-fraud',
       title: 'How to report fraud, waste, or abuse in county government',
       answer:
-        'Contact the independent Office of the Inspector General (OIG) Fraud Hotline at 240-777-7644 or email ig@montgomerycountymd.gov. Reports can be made confidentially.',
+        'Contact the independent Office of the Inspector General (OIG) Fraud Hotline at 240-777-7644 or email ig@montgomerycountymd.gov.',
       sourceLabel: 'Inspector General (OIG)',
       actionLabel: 'Open OIG office page',
       searchText:

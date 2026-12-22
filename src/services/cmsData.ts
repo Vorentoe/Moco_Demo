@@ -1183,12 +1183,10 @@ export async function removeStaffMember(
 ): Promise<void> {
   const safeUid = sanitizeId(uid);
   try {
-    await deleteRecord('staff_users', safeUid);
-    if (safeUid !== actor.uid) {
-      await deleteRecord('admins', safeUid).catch(() => {
-        // Admin record may not exist for editor/reviewer
-      });
-    }
+    // Together, so removing someone can never leave their admin rights behind.
+    const writes: DataWrite[] = [{ op: 'delete', collection: 'staff_users', id: safeUid }];
+    if (safeUid !== actor.uid) writes.push({ op: 'delete', collection: 'admins', id: safeUid });
+    await commitWrites(writes);
   } catch (err) {
     handleDataError(err, OperationType.DELETE, `staff_users/${safeUid}`);
   }

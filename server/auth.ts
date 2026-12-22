@@ -46,7 +46,13 @@ export const ANONYMOUS: Access = { identity: null, verified: false, isAdmin: fal
 
 export async function loadAccess(db: Queryable, identity: Identity): Promise<Access> {
   if (!identity.emailVerified) return { ...ANONYMOUS, identity };
-  const admin = await db.query('SELECT 1 FROM "admins" WHERE "id" = $1', [identity.uid]);
+  // The staff record has the final say: suspending or demoting someone ends their
+  // admin rights even though their "admins" row is still there.
+  const admin = await db.query(
+    `SELECT 1 FROM "admins" a LEFT JOIN "staff_users" s ON s."id" = a."id"
+     WHERE a."id" = $1 AND (s."id" IS NULL OR (s."active" AND s."role" = 'admin'))`,
+    [identity.uid],
+  );
   const staff = await db.query(
     'SELECT "role", "department_id" FROM "staff_users" WHERE "id" = $1 AND "active"',
     [identity.uid],

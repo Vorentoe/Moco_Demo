@@ -131,6 +131,14 @@ async function updateRecord(client: pg.PoolClient, access: Access, w: Write, spe
   if (!canUpdate(access, spec, w.id, existing, changed)) throw denied();
   if (spec.updatable && !changed.every((f) => spec.updatable!.includes(f))) throw denied();
   assertValid(spec, merged);
+  if (
+    w.collection === 'staff_users' &&
+    w.id === access.identity!.uid &&
+    ((changed.includes('active') && !merged.active) ||
+      (changed.includes('role') && merged.role !== 'admin'))
+  ) {
+    throw new ApiError(400, 'You cannot suspend or demote your own account. Ask another admin.');
+  }
 
   const values: unknown[] = [w.id];
   const sets = Object.keys(w.data).map((field) => {

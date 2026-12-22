@@ -214,6 +214,37 @@ test('staff request, approval and access', async () => {
   assert.equal((await commit('nobody', remove('admins', 'nobody'))).status, 403);
 });
 
+test('deactivated, demoted and removed admins lose admin rights', async () => {
+  people.exAdmin = { uid: 'exAdmin', email: 'ex@example.com', emailVerified: true };
+  const isAdmin = async () => (await call('exAdmin', '/me')).body.isAdmin;
+  const grant = create('admins', 'exAdmin', { email: 'ex@example.com', displayName: 'Ex' });
+  await commit('boss', create('staff_users', 'exAdmin', staff({ role: 'admin', departmentId: 'ALL' })), grant);
+  assert.equal(await isAdmin(), true);
+
+  await commit('boss', update('staff_users', 'exAdmin', { active: false }));
+  assert.equal(await isAdmin(), false);
+  assert.equal((await call('exAdmin', '/staff_users?all=1')).status, 403);
+  assert.equal((await call('exAdmin', '/cms_news?all=1')).status, 403);
+  assert.equal((await commit('exAdmin', update('staff_users', 'exAdmin', { active: true }))).status, 403);
+
+  await commit('boss', update('staff_users', 'exAdmin', { active: true, role: 'editor', departmentId: 'dot' }));
+  assert.equal(await isAdmin(), false);
+  assert.equal((await commit('exAdmin', create('cms_alerts', 'ex', alert()))).status, 403);
+  assert.equal((await commit('exAdmin', update('cms_news', 'n1', { deck: 'Still an editor' }))).status, 200);
+
+  await commit('boss', update('staff_users', 'exAdmin', { role: 'admin' }));
+  assert.equal(await isAdmin(), true, 'reinstating works');
+
+  for (const change of [{ active: false }, { role: 'editor' }]) {
+    const res = await commit('exAdmin', update('staff_users', 'exAdmin', change));
+    assert.equal(res.status, 400, 'admins cannot lock themselves out');
+  }
+  assert.equal((await commit('exAdmin', update('staff_users', 'exAdmin', { displayName: 'Me' }))).status, 200);
+
+  await commit('boss', remove('staff_users', 'exAdmin'), remove('admins', 'exAdmin'));
+  assert.equal(await isAdmin(), false);
+});
+
 test('bad tokens are refused, and no database means 503', async () => {
   assert.equal((await call('garbage', '/cms_news?all=1')).status, 401);
   const app = express().use(createDataRouter({ pool: null, verifyToken: async () => people.boss }));

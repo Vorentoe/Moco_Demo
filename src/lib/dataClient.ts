@@ -26,13 +26,20 @@ export async function listRecords(
   collection: string,
   options: { all: boolean; limit: number },
 ): Promise<DataRecord[]> {
+  return (await listContent(collection, options)).records;
+}
+
+/** Like listRecords, plus the ids of archived records the public response leaves out. */
+export async function listContent(
+  collection: string,
+  options: { all: boolean; limit: number },
+): Promise<{ records: DataRecord[]; archivedIds: string[] }> {
   const query = `?limit=${options.limit}${options.all ? '&all=1' : ''}`;
-  const { records } = await request<{ records: DataRecord[] }>(
-    `/${collection}${query}`,
-    {},
-    options.all,
-  );
-  return records;
+  const { records, archivedIds = [] } = await request<{
+    records: DataRecord[];
+    archivedIds?: string[]; // missing from servers older than this field
+  }>(`/${collection}${query}`, {}, options.all);
+  return { records, archivedIds };
 }
 
 /** Applies every write or none of them. The server stamps authors and timestamps. */

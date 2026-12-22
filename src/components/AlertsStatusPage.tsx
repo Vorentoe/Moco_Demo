@@ -14,9 +14,12 @@ import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
+import { WeatherAlertsSection } from './WeatherAlertsSection';
+import type { WeatherAlertsState } from '../services/useWeatherAlerts';
 
 interface AlertsStatusPageProps {
   alerts: CountyAlert[];
+  weather: WeatherAlertsState;
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
   visualEditMode?: boolean;
@@ -29,6 +32,7 @@ interface AlertsStatusPageProps {
 
 export function AlertsStatusPage({
   alerts,
+  weather,
   hubMedia,
   heroOverride,
   visualEditMode = false,
@@ -174,6 +178,8 @@ export function AlertsStatusPage({
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-12">
+        <WeatherAlertsSection weather={weather} />
+
         {/* County Operating Status Grid */}
         <section className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -217,13 +223,13 @@ export function AlertsStatusPage({
         {/* Active CMS Notices & Advisories */}
         <section className="space-y-5">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-            Active County Notices &amp; Advisories ({alerts.length})
+            County notices ({alerts.length})
           </h2>
 
           {alerts.length === 0 ? (
             <div className="surface-card border border-hairline rounded-xl p-6 text-sm text-secondary-ink flex items-center gap-3">
               <CheckCircle2 className="w-5 h-5 accent-text shrink-0" aria-hidden="true" />
-              <span>No active emergency advisories right now. All county services are operating normally.</span>
+              <span>No county notices right now.</span>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

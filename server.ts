@@ -7,6 +7,7 @@ import { createFirebaseVerifier } from './server/auth.ts';
 import { createCollectionDayRouter } from './server/collectionDay.ts';
 import { createDataRouter } from './server/dataApi.ts';
 import { createPool } from './server/db.ts';
+import { createWeatherAlertsRouter } from './server/weatherAlerts.ts';
 
 const PORT = Number(process.env.PORT || 3000);
 const isProduction = process.env.NODE_ENV === 'production';
@@ -284,6 +285,7 @@ async function startServer() {
   );
 
   app.use('/api/collection-day', createCollectionDayRouter());
+  app.use('/api/weather-alerts', createWeatherAlertsRouter());
 
   app.post('/api/search', async (req, res) => {
     const ai = getAiClient();

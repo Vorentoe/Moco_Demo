@@ -83,6 +83,11 @@ export interface TranslationPack {
   scheduleError: string;
   schedulePrivacy: string;
   scheduleDays: Record<Weekday, string>;
+  weatherUntil: string;
+  weatherFromUntil: string;
+  weatherDetails: string;
+  weatherMore: string;
+  weatherDismiss: string;
   departmentsHeading: string;
   departmentsSubheading: string;
   departmentsSearchPlaceholder: string;
@@ -223,6 +228,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     scheduleError: 'We can’t look up addresses right now. Check on the county site or call 311.',
     schedulePrivacy: 'We send your address to the county’s map service to find your day. We don’t save it.',
     scheduleDays: { monday: 'Monday', tuesday: 'Tuesday', wednesday: 'Wednesday', thursday: 'Thursday', friday: 'Friday' },
+    weatherUntil: 'until {end}.',
+    weatherFromUntil: 'from {start} until {end}.',
+    weatherDetails: 'See details',
+    weatherMore: '{count} more on the alerts page',
+    weatherDismiss: 'Dismiss',
     departmentsHeading: 'Departments & Agencies',
     departmentsSubheading:
       'Direct phone numbers, TTY lines, addresses, and office hours for Montgomery County departments.',
@@ -365,6 +375,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     scheduleError: 'No podemos buscar direcciones en este momento. Consulte el sitio del condado o llame al 311.',
     schedulePrivacy: 'Enviamos su dirección al servicio de mapas del condado para encontrar su día. No la guardamos.',
     scheduleDays: { monday: 'Lunes', tuesday: 'Martes', wednesday: 'Miércoles', thursday: 'Jueves', friday: 'Viernes' },
+    weatherUntil: 'hasta {end}.',
+    weatherFromUntil: 'desde {start} hasta {end}.',
+    weatherDetails: 'Ver detalles',
+    weatherMore: '{count} más en la página de alertas',
+    weatherDismiss: 'Cerrar',
     departmentsHeading: 'Departamentos y Agencias',
     departmentsSubheading:
       'Teléfonos directos, líneas TTY, direcciones y horarios de los departamentos del condado.',
@@ -507,6 +522,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     scheduleError: 'La recherche d’adresse est indisponible pour le moment. Consultez le site du comté ou appelez le 311.',
     schedulePrivacy: 'Nous envoyons votre adresse au service cartographique du comté pour trouver votre jour. Nous ne la conservons pas.',
     scheduleDays: { monday: 'Lundi', tuesday: 'Mardi', wednesday: 'Mercredi', thursday: 'Jeudi', friday: 'Vendredi' },
+    weatherUntil: 'jusqu’à {end}.',
+    weatherFromUntil: 'de {start} à {end}.',
+    weatherDetails: 'Voir les détails',
+    weatherMore: '{count} de plus sur la page des alertes',
+    weatherDismiss: 'Fermer',
     departmentsHeading: 'Départements et Agences',
     departmentsSubheading:
       'Numéros de téléphone, lignes TTY, adresses et horaires d’ouverture officiels.',
@@ -648,6 +668,11 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     scheduleError: '目前无法查询地址。请在县政府网站查询或拨打 311。',
     schedulePrivacy: '我们会将您的地址发送给县政府地图服务以查询收运日，不会保存。',
     scheduleDays: { monday: '星期一', tuesday: '星期二', wednesday: '星期三', thursday: '星期四', friday: '星期五' },
+    weatherUntil: '持续至{end}。',
+    weatherFromUntil: '{start} 至 {end}。',
+    weatherDetails: '查看详情',
+    weatherMore: '警报页面还有 {count} 条',
+    weatherDismiss: '关闭',
     departmentsHeading: '县政府部门名录',
     departmentsSubheading: '查看各部门联系电话、TTY 听障专线、办公地址与服务时间。',
     departmentsSearchPlaceholder: '按名称或关键词筛选部门',

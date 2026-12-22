@@ -41,6 +41,8 @@ import { AccessibilityStrip } from './components/AccessibilityStrip';
 import { HeroSearch } from './components/HeroSearch';
 import { ServicesSection } from './components/ServicesSection';
 import { ScheduleLookup } from './components/ScheduleLookup';
+import { WeatherAlertBanner } from './components/WeatherAlertBanner';
+import { useWeatherAlerts } from './services/useWeatherAlerts';
 import { DepartmentsSection } from './components/DepartmentsSection';
 import { DepartmentPage } from './components/DepartmentPage';
 import { NewsAndEvents } from './components/NewsAndEvents';
@@ -139,6 +141,7 @@ export default function App() {
   );
 
   const [dismissedAlertIds, setDismissedAlertIds] = useState<string[]>([]);
+  const weather = useWeatherAlerts();
   const [selectedService, setSelectedService] = useState<CountyService | null>(null);
   const [mc311Topic, setMc311Topic] = useState<string | undefined>(undefined);
   const [mc311Draft, setMc311Draft] = useState<MC311PrefillDraft | undefined>(undefined);
@@ -1453,6 +1456,16 @@ export default function App() {
         }}
       />
 
+      {/* Live weather alerts; the alerts page lists them in full instead */}
+      {!alertsPageActive && (
+        <WeatherAlertBanner
+          t={t}
+          language={prefs.language}
+          alerts={weather.alerts}
+          onOpenAlerts={() => handleNavigate('#alerts')}
+        />
+      )}
+
       {/* Official Notice Banner (dismissible, explicit text label, non-sticky) */}
       {activeAlerts.map((alert) => (
         <div
@@ -1717,6 +1730,7 @@ export default function App() {
               ) : alertsPageActive ? (
                 <AlertsStatusPage
                   alerts={visibleAlerts}
+                  weather={weather}
                   hubMedia={getMergedHubMedia('alerts')}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}

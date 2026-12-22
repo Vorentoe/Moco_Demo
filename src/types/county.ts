@@ -160,3 +160,22 @@ export type CollectionLookupResult =
   | { status: 'no_service'; address: string }
   | { status: 'choose'; options: string[] }
   | { status: 'not_found' };
+
+export interface WeatherAlert {
+  id: string;
+  /** Official name, such as "Winter Storm Warning". */
+  event: string;
+  /** Act now: any warning or emergency. Watches and advisories are not urgent. */
+  urgent: boolean;
+  area: string;
+  /** ISO times. A null start means it is already in effect. */
+  startsAt: string | null;
+  endsAt: string;
+  whatToDo: string[];
+  details: string[];
+}
+
+export interface WeatherAlertsResponse {
+  checkedAt: string;
+  alerts: WeatherAlert[];
+}

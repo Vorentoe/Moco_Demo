@@ -3,6 +3,9 @@ export interface OfficialLink {
   url: string;
 }
 
+/** National Weather Service forecast and hazards for central and southeast Montgomery County. */
+export const WEATHER_ALERTS_URL = 'https://forecast.weather.gov/MapClick.php?zoneid=MDZ504';
+
 /** Official county lookup. Pickup days depend on the street address, not the ZIP code. */
 export const COLLECTION_DAY_LOOKUP_URL =
   'https://apps.montgomerycountymd.gov/depcollectionday/default.aspx';

@@ -42,6 +42,8 @@ export interface TranslationPack {
   toolMedicaidMeta: string;
   toolComplaintTitle: string;
   toolComplaintMeta: string;
+  toolStatusTitle: string;
+  toolStatusMeta: string;
   toolCouncilTitle: string;
   toolCouncilMeta: string;
   hubsHeading: string;
@@ -318,6 +320,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     toolMedicaidMeta: '3 questions, about 3 minutes',
     toolComplaintTitle: 'Where do I file a housing complaint?',
     toolComplaintMeta: '4 questions, about 1 minute',
+    toolStatusTitle: 'What is the status of my 311 request?',
+    toolStatusMeta: 'Opens the county site in a new tab. Have your request number and email ready.',
     toolCouncilTitle: 'Who is my councilmember?',
     toolCouncilMeta: 'Opens the county’s district map in a new tab',
     hubsHeading: 'Browse by topic',
@@ -631,6 +635,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     toolMedicaidMeta: '3 preguntas, unos 3 minutos',
     toolComplaintTitle: '¿Dónde presento una queja de vivienda?',
     toolComplaintMeta: '4 preguntas, alrededor de 1 minuto',
+    toolStatusTitle: '¿Cuál es el estado de mi solicitud al 311?',
+    toolStatusMeta: 'Abre el sitio del condado en otra pestaña. Tenga a mano su número de solicitud y correo electrónico.',
     toolCouncilTitle: '¿Quién es mi concejal?',
     toolCouncilMeta: 'Abre el mapa de distritos del condado en otra pestaña',
     hubsHeading: 'Explorar por tema',
@@ -944,6 +950,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     toolMedicaidMeta: '3 questions, environ 3 minutes',
     toolComplaintTitle: 'Où déposer une plainte concernant mon logement ?',
     toolComplaintMeta: '4 questions, environ 1 minute',
+    toolStatusTitle: 'Où en est ma demande au 311 ?',
+    toolStatusMeta: 'Ouvre le site du comté dans un nouvel onglet. Préparez votre numéro de demande et votre adresse e-mail.',
     toolCouncilTitle: 'Qui est mon conseiller de comté ?',
     toolCouncilMeta: 'Ouvre la carte des districts du comté dans un nouvel onglet',
     hubsHeading: 'Parcourir par thème',
@@ -1257,6 +1265,8 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     toolMedicaidMeta: '3 个问题，约 3 分钟',
     toolComplaintTitle: '住房投诉应向哪里提交？',
     toolComplaintMeta: '4 个问题，约 1 分钟',
+    toolStatusTitle: '我的 311 请求处理到哪一步了？',
+    toolStatusMeta: '在新标签页中打开县政府网站。请准备好请求编号和电子邮箱。',
     toolCouncilTitle: '我的县议员是谁？',
     toolCouncilMeta: '在新标签页中打开县选区地图',
     hubsHeading: '按主题浏览',

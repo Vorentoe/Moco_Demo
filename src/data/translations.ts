@@ -8,6 +8,29 @@ export interface TranslationPack {
   conceptVisitOfficial: string;
   conceptRegion: string;
   pageInEnglish: string;
+  pageToolsTranslated: string;
+  searchTry: string;
+  searchTryRent: string;
+  searchTryTrash: string;
+  searchTryBus: string;
+  searchTryMedicaid: string;
+  heroCaption: string;
+  pickupNoticeTitle: string;
+  pickupNoticeFriday: string;
+  pickupNoticeFrom: string;
+  pickupNoticeAction: string;
+  scheduleEmpty: string;
+  guideButton: string;
+  guideTitle: string;
+  guideSubtitle: string;
+  guideRestart: string;
+  guideClose: string;
+  guideSafety: string;
+  guideIntroTitle: string;
+  guideIntro: string;
+  guideTry: string;
+  guideInput: string;
+  guideSend: string;
   navServices: string;
   navBusinesses: string;
   navDepartments: string;
@@ -63,18 +86,6 @@ export interface TranslationPack {
   hubVotingMeta: string;
   hubGovTitle: string;
   hubGovMeta: string;
-  ribbonMc311Title: string;
-  ribbonMc311Value: string;
-  ribbonMc311Sub: string;
-  ribbonTrashTitle: string;
-  ribbonTrashValue: string;
-  ribbonTrashSub: string;
-  ribbonTransitTitle: string;
-  ribbonTransitValue: string;
-  ribbonTransitSub: string;
-  ribbonLibrariesTitle: string;
-  ribbonLibrariesValue: string;
-  ribbonLibrariesSub: string;
   servicesHeading: string;
   servicesSubheading: string;
   filterAll: string;
@@ -252,7 +263,6 @@ export interface TranslationPack {
   mobileHome: string;
   mobileServices: string;
   mobileSchedule: string;
-  mobileMenu: string;
   menuSubtitle: string;
   menuOpen: string;
   menuClose: string;
@@ -284,6 +294,29 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: 'Unofficial redesign demo — not the official Montgomery County website.',
     conceptVisitOfficial: 'Visit official montgomerycountymd.gov',
     conceptRegion: 'Concept prototype notice',
+    pageToolsTranslated: 'The tools on this page are in English.',
+    searchTry: 'Try:',
+    searchTryRent: 'Rent cap',
+    searchTryTrash: 'Trash pickup day',
+    searchTryBus: 'Free bus rides',
+    searchTryMedicaid: 'Medicaid rules',
+    heroCaption: 'Accessible civic spaces and libraries across Rockville, Silver Spring, Bethesda, Wheaton, and Germantown.',
+    pickupNoticeTitle: 'Holiday trash and recycling pickup',
+    pickupNoticeFriday: '{holiday}: Friday pickup moves to {date}.',
+    pickupNoticeFrom: '{holiday}: pickups from {day} on move one day later. The last one is {date}.',
+    pickupNoticeAction: 'Check pickup day',
+    scheduleEmpty: 'Enter your street address.',
+    guideButton: 'Ask Guide',
+    guideTitle: 'County Guide',
+    guideSubtitle: 'Multilingual · Cited from county pages',
+    guideRestart: 'Start new conversation',
+    guideClose: 'Close County Guide',
+    guideSafety: 'Not for emergencies: call 911. Do not share Social Security numbers, bank numbers, or passwords.',
+    guideIntroTitle: 'Ask in any language',
+    guideIntro: 'Answers come from the pages on this site about services, schedules, housing, health, and county offices. The guide can also point you to the right 311 page or phone number.',
+    guideTry: 'Try asking:',
+    guideInput: 'Ask a question in any language',
+    guideSend: 'Send question',
     pageInEnglish: 'This page is in English. Call 311 and ask for an interpreter.',
     navServices: 'Services',
     navBusinesses: 'Businesses',
@@ -291,7 +324,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     navNews: 'News & Events',
     navGovernment: 'Government',
     navSearch: 'Search',
-    callMc311: 'Call MC311',
+    callMc311: 'Contact 311',
     a11yLabel: 'Display & accessibility',
     displayButton: 'Display',
     languageLabel: 'Language',
@@ -341,18 +374,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubVotingMeta: 'Register · Mail-in · Drop boxes',
     hubGovTitle: 'Government & Council',
     hubGovMeta: 'Find Councilmember · Open Budget · OIG',
-    ribbonMc311Title: 'MC311 Support',
-    ribbonMc311Value: 'Dial 311',
-    ribbonMc311Sub: '150+ languages · 240-777-0311',
-    ribbonTrashTitle: 'Trash & Recycling',
-    ribbonTrashValue: 'Check day',
-    ribbonTrashSub: 'By street address',
-    ribbonTransitTitle: 'Ride On Transit',
-    ribbonTransitValue: 'Accessible fleet',
-    ribbonTransitSub: 'Low-floor buses & route alerts',
-    ribbonLibrariesTitle: 'Public Libraries',
-    ribbonLibrariesValue: '21 branches',
-    ribbonLibrariesSub: 'Free cards, Wi-Fi & study rooms',
     servicesHeading: 'Resident Services',
     servicesSubheading:
       'Browse the tasks Montgomery County residents use most often, grouped in plain language with clear steps and fees.',
@@ -590,7 +611,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuAlertsMeta: 'Operating status, weather',
     menuVotingMeta: 'Register, ballots, boxes',
     menuGovMeta: 'Council, budget, open data',
-    mobileMenu: 'More',
   },
   es: {
     langName: 'Español',
@@ -599,6 +619,29 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: 'Este no es el sitio web oficial del Condado de Montgomery.',
     conceptVisitOfficial: 'Ir al sitio oficial: montgomerycountymd.gov',
     conceptRegion: 'Aviso: sitio no oficial',
+    pageToolsTranslated: 'Las herramientas de esta página están en español. El resto está en inglés. Para ayuda, llame al 311 y presione 2.',
+    searchTry: 'Pruebe:',
+    searchTryRent: 'Límite de alquiler',
+    searchTryTrash: 'Día de basura',
+    searchTryBus: 'Autobús gratis',
+    searchTryMedicaid: 'Reglas de Medicaid',
+    heroCaption: 'Espacios públicos y bibliotecas accesibles en Rockville, Silver Spring, Bethesda, Wheaton y Germantown.',
+    pickupNoticeTitle: 'Recolección de basura y reciclaje en días feriados',
+    pickupNoticeFriday: '{holiday}: la recolección del viernes pasa al {date}.',
+    pickupNoticeFrom: '{holiday}: a partir del {day}, las recolecciones se hacen un día después. La última es el {date}.',
+    pickupNoticeAction: 'Consultar mi día',
+    scheduleEmpty: 'Escriba su dirección.',
+    guideButton: 'Preguntar',
+    guideTitle: 'Guía del condado',
+    guideSubtitle: 'Varios idiomas · Con fuentes del condado',
+    guideRestart: 'Iniciar otra conversación',
+    guideClose: 'Cerrar la guía del condado',
+    guideSafety: 'No es para emergencias: llame al 911. No comparta números de Seguro Social, datos bancarios ni contraseñas.',
+    guideIntroTitle: 'Pregunte en cualquier idioma',
+    guideIntro: 'Las respuestas provienen de las páginas de este sitio sobre servicios, horarios, vivienda, salud y oficinas del condado. La guía también puede indicarle la página o el teléfono correcto del 311.',
+    guideTry: 'Pruebe a preguntar:',
+    guideInput: 'Escriba su pregunta en cualquier idioma',
+    guideSend: 'Enviar pregunta',
     pageInEnglish: 'Esta página está en inglés. Llame al 311 y presione 2 para español.',
     navServices: 'Servicios',
     navBusinesses: 'Negocios',
@@ -606,7 +649,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     navNews: 'Noticias y Eventos',
     navGovernment: 'Gobierno',
     navSearch: 'Buscar',
-    callMc311: 'Llamar al 311 (MC311)',
+    callMc311: 'Contactar al 311',
     a11yLabel: 'Accesibilidad',
     displayButton: 'Pantalla',
     languageLabel: 'Idioma',
@@ -656,18 +699,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubVotingMeta: 'Inscripción · Voto por correo · Buzones para papeletas',
     hubGovTitle: 'Gobierno y Concejo',
     hubGovMeta: 'Mi Concejal · Presupuesto · OIG',
-    ribbonMc311Title: 'Centro MC311',
-    ribbonMc311Value: 'Marque 311',
-    ribbonMc311Sub: '150+ idiomas · 240-777-0311',
-    ribbonTrashTitle: 'Basura y Reciclaje',
-    ribbonTrashValue: 'Ver día',
-    ribbonTrashSub: 'Por dirección',
-    ribbonTransitTitle: 'Transporte Ride On',
-    ribbonTransitValue: 'Flota accesible',
-    ribbonTransitSub: 'Autobuses accesibles y avisos de rutas',
-    ribbonLibrariesTitle: 'Bibliotecas Públicas',
-    ribbonLibrariesValue: '21 sucursales',
-    ribbonLibrariesSub: 'Tarjetas gratis, Wi-Fi y salas de estudio',
     servicesHeading: 'Servicios para Residentes',
     servicesSubheading:
       'Explore los trámites más solicitados del Condado de Montgomery con pasos claros y costos.',
@@ -905,7 +936,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuAlertsMeta: 'Estado de operaciones, clima',
     menuVotingMeta: 'Inscripción, papeletas, buzones',
     menuGovMeta: 'Concejo, presupuesto, datos abiertos',
-    mobileMenu: 'Más',
   },
   fr: {
     langName: 'Français',
@@ -914,6 +944,29 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: 'Ceci n’est pas le site officiel du comté de Montgomery.',
     conceptVisitOfficial: 'Aller au site officiel : montgomerycountymd.gov',
     conceptRegion: 'Avis : site non officiel',
+    pageToolsTranslated: 'Les outils de cette page sont en français. Le reste est en anglais. Pour obtenir de l’aide, appelez le 311 et demandez un interprète.',
+    searchTry: 'Essayez :',
+    searchTryRent: 'Plafond des loyers',
+    searchTryTrash: 'Jour de collecte',
+    searchTryBus: 'Bus gratuits',
+    searchTryMedicaid: 'Règles de Medicaid',
+    heroCaption: 'Espaces publics et bibliothèques accessibles à Rockville, Silver Spring, Bethesda, Wheaton et Germantown.',
+    pickupNoticeTitle: 'Collecte des ordures et du recyclage pendant les jours fériés',
+    pickupNoticeFriday: '{holiday} : la collecte du vendredi est reportée au {date}.',
+    pickupNoticeFrom: '{holiday} : à partir du {day}, les collectes sont reportées d’un jour. La dernière a lieu le {date}.',
+    pickupNoticeAction: 'Vérifier mon jour',
+    scheduleEmpty: 'Saisissez votre adresse.',
+    guideButton: 'Guide',
+    guideTitle: 'Guide du comté',
+    guideSubtitle: 'Multilingue · Sources du comté',
+    guideRestart: 'Nouvelle conversation',
+    guideClose: 'Fermer le guide du comté',
+    guideSafety: 'Pas pour les urgences : appelez le 911. Ne communiquez pas de numéro de sécurité sociale, de données bancaires ni de mot de passe.',
+    guideIntroTitle: 'Posez votre question dans n’importe quelle langue',
+    guideIntro: 'Les réponses proviennent des pages de ce site sur les services, les horaires, le logement, la santé et les bureaux du comté. Le guide peut aussi vous indiquer la bonne page ou le bon numéro du 311.',
+    guideTry: 'Exemples de questions :',
+    guideInput: 'Posez une question dans votre langue',
+    guideSend: 'Envoyer la question',
     pageInEnglish: 'Cette page est en anglais. Appelez le 311 et demandez un interprète.',
     navServices: 'Services',
     navBusinesses: 'Entreprises',
@@ -921,7 +974,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     navNews: 'Actualités et Événements',
     navGovernment: 'Gouvernement',
     navSearch: 'Rechercher',
-    callMc311: 'Appeler le 311 (MC311)',
+    callMc311: 'Contacter le 311',
     a11yLabel: 'Accessibilité',
     displayButton: 'Affichage',
     languageLabel: 'Langue',
@@ -971,18 +1024,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubVotingMeta: 'Inscription · Vote par correspondance · Boîtes de dépôt',
     hubGovTitle: 'Gouvernement et Conseil',
     hubGovMeta: 'Élus · Budget ouvert · OIG',
-    ribbonMc311Title: 'Assistance MC311',
-    ribbonMc311Value: 'Composez 311',
-    ribbonMc311Sub: '150+ langues · 240-777-0311',
-    ribbonTrashTitle: 'Déchets et Recyclage',
-    ribbonTrashValue: 'Voir le jour',
-    ribbonTrashSub: 'Par adresse',
-    ribbonTransitTitle: 'Bus Ride On',
-    ribbonTransitValue: 'Flotte accessible',
-    ribbonTransitSub: 'Autobus accessibles et alertes',
-    ribbonLibrariesTitle: 'Bibliothèques',
-    ribbonLibrariesValue: '21 succursales',
-    ribbonLibrariesSub: 'Cartes gratuites, Wi-Fi et salles d’étude',
     servicesHeading: 'Services aux Résidents',
     servicesSubheading:
       'Parcourez les services les plus utilisés avec des étapes claires, délais et frais.',
@@ -1220,7 +1261,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuAlertsMeta: 'Services ouverts ou fermés, météo',
     menuVotingMeta: 'Inscription, bulletins, boîtes de dépôt',
     menuGovMeta: 'Conseil, budget, données ouvertes',
-    mobileMenu: 'Plus',
   },
   zh: {
     langName: '中文',
@@ -1229,6 +1269,29 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: '本网站不是蒙哥马利县政府的官方网站。',
     conceptVisitOfficial: '前往官方网站 montgomerycountymd.gov',
     conceptRegion: '非官方网站提示',
+    pageToolsTranslated: '本页的工具提供中文版，其余内容为英文。如需帮助，请拨打 311 并要求提供口译。',
+    searchTry: '试试：',
+    searchTryRent: '房租涨幅上限',
+    searchTryTrash: '垃圾收运日',
+    searchTryBus: '免费公交',
+    searchTryMedicaid: 'Medicaid 规定',
+    heroCaption: 'Rockville、Silver Spring、Bethesda、Wheaton 和 Germantown 的无障碍公共空间与图书馆。',
+    pickupNoticeTitle: '节假日垃圾与回收物收运',
+    pickupNoticeFriday: '{holiday}：星期五的收运改到{date}。',
+    pickupNoticeFrom: '{holiday}：从{day}起，收运推迟一天，最后一次为{date}。',
+    pickupNoticeAction: '查询收运日',
+    scheduleEmpty: '请输入您的街道地址。',
+    guideButton: '问指南',
+    guideTitle: '县政府指南',
+    guideSubtitle: '多语言 · 引用县政府网页',
+    guideRestart: '开始新对话',
+    guideClose: '关闭县政府指南',
+    guideSafety: '不适用于紧急情况，请拨打 911。请勿提供社会安全号码、银行账号或密码。',
+    guideIntroTitle: '可用任何语言提问',
+    guideIntro: '答案来自本网站有关服务、时间表、住房、健康和县政府办公室的页面。指南还可以告诉您合适的 311 页面或电话号码。',
+    guideTry: '可以这样问：',
+    guideInput: '用任何语言提问',
+    guideSend: '发送问题',
     pageInEnglish: '本页面为英文。请拨打 311 并要求中文口译员协助。',
     navServices: '居民服务',
     navBusinesses: '商业与招标',
@@ -1236,7 +1299,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     navNews: '新闻与活动',
     navGovernment: '县政府',
     navSearch: '搜索',
-    callMc311: '拨打 311（MC311）',
+    callMc311: '联系 311',
     a11yLabel: '无障碍显示',
     displayButton: '显示',
     languageLabel: '语言',
@@ -1286,18 +1349,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     hubVotingMeta: '选民登记 · 邮寄投票 · 选票投递箱',
     hubGovTitle: '县政府与县议会',
     hubGovMeta: '查找议员 · 公开预算 · 监察长',
-    ribbonMc311Title: 'MC311 客服',
-    ribbonMc311Value: '拨打 311',
-    ribbonMc311Sub: '150+ 种语言 · 240-777-0311',
-    ribbonTrashTitle: '垃圾与回收',
-    ribbonTrashValue: '查询日期',
-    ribbonTrashSub: '按街道地址查询',
-    ribbonTransitTitle: 'Ride On 公交',
-    ribbonTransitValue: '无障碍车辆',
-    ribbonTransitSub: '低地板巴士与线路提醒',
-    ribbonLibrariesTitle: '公共图书馆',
-    ribbonLibrariesValue: '21 家分馆',
-    ribbonLibrariesSub: '免费借书证、Wi-Fi 与自习室',
     servicesHeading: '居民服务中心',
     servicesSubheading: '以清晰易懂的语言浏览最常用的县政府服务、办理步骤和费用说明。',
     filterAll: '全部服务',
@@ -1530,7 +1581,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     menuAlertsMeta: '运营状态、天气',
     menuVotingMeta: '选民登记、选票、选票投递箱',
     menuGovMeta: '县议会、预算、开放数据',
-    mobileMenu: '更多',
   },
 };
 

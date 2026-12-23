@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Bus,
-  Camera,
   Car,
   Construction,
   MapPin,
@@ -221,8 +220,7 @@ export function TransitHubPage({
                   onClick={() => onOpenMC311('Pothole or Road Repair')}
                   className="btn-civic-primary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <Camera className="w-4 h-4" aria-hidden="true" />
-                  <span>Report a road issue (with photo)</span>
+                  <span>Report a road issue</span>
                 </button>
                 <button
                   type="button"

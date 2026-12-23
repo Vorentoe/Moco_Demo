@@ -14,11 +14,14 @@ import { useLandOnSection, type PageSection } from '../lib/useLandOnSection';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { findPrograms } from '../data/benefitLimits';
+import { toolTranslator, translateToolText } from '../data/toolTranslations';
+import type { LanguageCode } from '../types/county';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface HHSPageProps {
+  language: LanguageCode;
   section?: PageSection | null;
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
@@ -35,29 +38,29 @@ const BENEFIT_ROWS = [
     name: 'Food (SNAP)',
     note: 'Apply online',
     desc: 'Monthly funds on an EBT card to buy groceries.',
-    actionLabel: 'Ask DHHS about SNAP',
-    topic: 'Health & Energy Assistance Referral',
+    actionLabel: 'Apply for SNAP',
+    url: 'https://benefits.maryland.gov/home/',
   },
   {
     name: 'Health coverage (Medicaid)',
     note: 'Rules update Jan 1, 2027',
     desc: 'Free or low-cost health insurance for adults, children, and pregnant people. Adults will not lose Medicaid before July 1, 2027 over new work-reporting rules.',
     actionLabel: 'Check Medicaid rules',
-    topic: 'Health & Energy Assistance Referral',
+    section: 'check',
   },
   {
     name: 'Energy & Utility Relief (MEAP)',
     note: 'Seasonal assistance',
     desc: 'Helps income-eligible households lower winter heating and electric bills and avoid utility shutoffs.',
-    actionLabel: 'Request energy relief help',
-    topic: 'Health & Energy Assistance Referral',
+    actionLabel: 'See how to apply',
+    url: 'https://dhs.maryland.gov/office-of-home-energy-programs/apply-energy-assistance/',
   },
   {
     name: 'WIC (Women, Infants & Children)',
     note: 'Nutrition support',
     desc: 'Supplemental healthy foods, nutrition counseling, and breastfeeding support for pregnant people, new parents, and children under 5.',
-    actionLabel: 'Ask about WIC clinics',
-    topic: 'Health & Energy Assistance Referral',
+    actionLabel: 'See how to apply',
+    url: 'https://health.maryland.gov/phpa/wic/Pages/wic-apply.aspx',
   },
   {
     name: '24/7 Behavioral Health & Crisis Center',
@@ -109,7 +112,7 @@ const MEDICAID_DELAY_URL =
   'https://health.maryland.gov/newsroom/Pages/Maryland%20to%20delay%20enforcement%20of%20new%20Medicaid%20work%20requirements%20through%20June%2030,%202027,%20helping%20Marylanders%20maintain%20coverage.aspx';
 const SNAP_WORK_RULES_URL = 'https://dhs.maryland.gov/important-changes-snap-benefits/';
 
-function OfficialLink({ href, children }: { href: string; children: string }) {
+function OfficialLink({ href, children, newTab = '(opens in a new tab)' }: { href: string; children: string; newTab?: string }) {
   return (
     <a
       href={href}
@@ -119,7 +122,7 @@ function OfficialLink({ href, children }: { href: string; children: string }) {
     >
       <span>
         {children}
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only"> {newTab}</span>
       </span>
       <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
     </a>
@@ -127,6 +130,7 @@ function OfficialLink({ href, children }: { href: string; children: string }) {
 }
 
 export function HHSPage({
+  language,
   section,
   hubMedia,
   heroOverride,
@@ -138,6 +142,8 @@ export function HHSPage({
   onOpenHousing,
 }: HHSPageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const tr = toolTranslator(language);
+  const fromData = (english: string) => translateToolText(language, english);
 
   // Instant benefits Q&A
   const [question, setQuestion] = useState('');
@@ -169,31 +175,31 @@ export function HHSPage({
   const stayCoveredResult = useMemo(() => {
     if (ageGroup === 'under19' || ageGroup === '65plus') {
       return {
-        headline: 'The Medicaid work rules do not apply at your age.',
+        headline: tr('The Medicaid work rules do not apply at your age.'),
         detail:
-          'They cover some adults ages 19 to 64. Keep your contact information up to date with Maryland Health Connection and complete your renewal on time.',
+          tr('They cover some adults ages 19 to 64. Keep your contact information up to date with Maryland Health Connection and complete your renewal on time.'),
       };
     }
     if (hasExemption !== 'none') {
       return {
-        headline: 'You may not have to meet the work rules.',
+        headline: tr('You may not have to meet the work rules.'),
         detail:
-          'Maryland Health Connection makes the decision and may ask you for proof. Read any letter or email from them, and reply by the date it gives.',
+          tr('Maryland Health Connection makes the decision and may ask you for proof. Read any letter or email from them, and reply by the date it gives.'),
       };
     }
     if (activity === 'meets') {
       return {
-        headline: 'You may already meet the work rules.',
+        headline: tr('You may already meet the work rules.'),
         detail:
-          'Maryland Health Connection first checks data it already has. Keep pay stubs, school enrollment letters, and training or volunteer records in case it asks for more proof.',
+          tr('Maryland Health Connection first checks data it already has. Keep pay stubs, school enrollment letters, and training or volunteer records in case it asks for more proof.'),
       };
     }
     return {
-      headline: 'The work rules may apply to you.',
+      headline: tr('The work rules may apply to you.'),
       detail:
-        'You can meet them in a month by earning at least $580 from a job, attending school at least half-time, or completing 80 hours of any mix of paid work, school, job training and volunteering. Maryland will still ask you to verify this from January 2027, but you will not lose or be denied Medicaid through June 30, 2027 for not meeting the work rules.',
+        tr('You can meet them in a month by earning at least $580 from a job, attending school at least half-time, or completing 80 hours of any mix of paid work, school, job training and volunteering. Maryland will still ask you to verify this from January 2027, but you will not lose or be denied Medicaid through June 30, 2027 for not meeting the work rules.'),
     };
-  }, [ageGroup, hasExemption, activity]);
+  }, [ageGroup, hasExemption, activity, language]);
 
   const finderResults = useMemo(
     () =>
@@ -282,7 +288,7 @@ export function HHSPage({
               </h1>
               <p className="text-base sm:text-lg opacity-90 leading-relaxed max-w-[58ch]">
                 {heroOverride?.subtitle?.trim() ||
-                  'Find answers from Montgomery County and Maryland benefit guides—no sign-in required, nothing you enter is saved, and you can talk to a person anytime.'}
+                  'Find answers from Montgomery County and Maryland benefit guides—no sign-in required, nothing you enter is saved, and you can call 311 to talk to a person on weekdays.'}
               </p>
 
               <nav
@@ -418,60 +424,54 @@ export function HHSPage({
         {/* Tool 1: Stay Covered Check */}
         <section
           id="check"
+          lang={language}
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start scroll-mt-24"
         >
           <div className="lg:col-span-5 space-y-3.5">
-            <p className="text-xs font-medium text-muted-ink">3 minutes · no sign-in · nothing saved</p>
+            <p className="text-xs font-medium text-muted-ink">{tr('3 minutes · no sign-in · nothing saved')}</p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Have or want Medicaid? See if the new work rules apply to you
+              {tr('Have or want Medicaid? See if the new work rules apply to you')}
             </h2>
             <p className="text-base text-secondary-ink leading-relaxed">
-              Answer three quick questions to see whether the new Medicaid work rules may apply,
-              whether you may be exempt, and what to keep ready.
+              {tr('Answer three quick questions to see whether the new Medicaid work rules may apply, whether you may be exempt, and what to keep ready.')}
             </p>
             <p className="text-sm text-secondary-ink leading-relaxed">
-              <strong className="font-semibold text-primary-ink">Get SNAP?</strong> SNAP has its own
-              work rules, in effect since November 1, 2025. They cover some adults up to age 64. If
-              they apply to you and you do not meet them, you can get SNAP for only three months.
+              {tr('Get SNAP? SNAP has its own work rules, in effect since November 1, 2025. They cover some adults up to age 64. If they apply to you and you do not meet them, you can get SNAP for only three months.')}
             </p>
             <p>
-              <OfficialLink href={SNAP_WORK_RULES_URL}>Read the SNAP work rules</OfficialLink>
+              <OfficialLink newTab={tr('(opens in a new tab)')} href={SNAP_WORK_RULES_URL}>{tr('Read the SNAP work rules')}</OfficialLink>
             </p>
             <button
               type="button"
               onClick={() => jumpTo('help')}
               className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer"
             >
-              Rather talk to a person?
+              {tr('Rather talk to a person?')}
             </button>
           </div>
 
           <div className="lg:col-span-7 surface-card border border-hairline rounded-xl p-6 sm:p-8">
-            <p className="text-xs font-medium text-muted-ink">Stay Covered check</p>
+            <p className="text-xs font-medium text-muted-ink">{tr('Stay Covered check')}</p>
             <h3 className="mt-1 text-xl sm:text-2xl font-semibold text-primary-ink">
-              See whether the Medicaid work rules may apply to you
+              {tr('See whether the Medicaid work rules may apply to you')}
             </h3>
 
             {!checkOpen && !checkDone && (
               <div className="mt-4 space-y-4">
                 <p className="text-sm text-secondary-ink leading-relaxed">
-                  Covers the Medicaid work rules that start January 1, 2027. Nothing you enter is
-                  saved or sent anywhere.
+                  {tr('Covers the Medicaid work rules that start January 1, 2027. Nothing you enter is saved or sent anywhere.')}
                 </p>
                 <button
                   type="button"
                   onClick={() => setCheckOpen(true)}
                   className="btn-civic-primary min-h-[48px] px-6 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
                 >
-                  Start the check
+                  {tr('Start the check')}
                 </button>
                 <p className="text-xs text-muted-ink leading-relaxed">
-                  Maryland announced on November 20, 2026 that adults will not lose or be denied
-                  Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Other
-                  Medicaid changes still start January 1, 2027, including renewals every six months
-                  for some adults.
+                  {tr('Maryland announced on November 20, 2026 that adults will not lose or be denied Medicaid through June 30, 2027 for not meeting the new work-reporting rules. Other Medicaid changes still start January 1, 2027, including renewals every six months for some adults.')}
                 </p>
-                <OfficialLink href={MEDICAID_DELAY_URL}>Read the state announcement</OfficialLink>
+                <OfficialLink newTab={tr('(opens in a new tab)')} href={MEDICAID_DELAY_URL}>{tr('Read the state announcement')}</OfficialLink>
               </div>
             )}
 
@@ -485,14 +485,14 @@ export function HHSPage({
               >
                 <div>
                   <span className="block text-sm font-semibold text-primary-ink mb-2">
-                    1. Which age group applies to you?
+                    {tr('1. Which age group applies to you?')}
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {(
                       [
-                        { id: 'under19', label: 'Under 19' },
-                        { id: '19to64', label: '19 to 64' },
-                        { id: '65plus', label: '65 or older' },
+                        { id: 'under19', label: tr('Under 19') },
+                        { id: '19to64', label: tr('19 to 64') },
+                        { id: '65plus', label: tr('65 or older') },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -517,7 +517,7 @@ export function HHSPage({
                     htmlFor="hhs-exemption"
                     className="block text-sm font-semibold text-primary-ink mb-1.5"
                   >
-                    2. Do any of these describe you?
+                    {tr('2. Do any of these describe you?')}
                   </label>
                   <select
                     id="hhs-exemption"
@@ -525,41 +525,41 @@ export function HHSPage({
                     onChange={(e) => setHasExemption(e.target.value)}
                     className="w-full min-h-[46px] px-3.5 py-2 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
                   >
-                    <option value="none">None of these apply right now</option>
-                    <option value="pregnant">Pregnant, or gave birth in the past 12 months</option>
+                    <option value="none">{tr('None of these apply right now')}</option>
+                    <option value="pregnant">{tr('Pregnant, or gave birth in the past 12 months')}</option>
                     <option value="caregiver">
-                      Caring for a child under 14 or a person with a disability
+                      {tr('Caring for a child under 14 or a person with a disability')}
                     </option>
                     <option value="health">
-                      Disability, health condition or substance use treatment that limits work
+                      {tr('Disability, health condition or substance use treatment that limits work')}
                     </option>
-                    <option value="medicare">Have Medicare Part A or Part B</option>
-                    <option value="benefits">Must follow SNAP or TANF work rules</option>
-                    <option value="veteran">Veteran with a disability</option>
-                    <option value="foster">Under 26 and was in foster care</option>
-                    <option value="native">American Indian or Alaska Native</option>
-                    <option value="jail">In jail or prison now or in the past 90 days</option>
+                    <option value="medicare">{tr('Have Medicare Part A or Part B')}</option>
+                    <option value="benefits">{tr('Must follow SNAP or TANF work rules')}</option>
+                    <option value="veteran">{tr('Veteran with a disability')}</option>
+                    <option value="foster">{tr('Under 26 and was in foster care')}</option>
+                    <option value="native">{tr('American Indian or Alaska Native')}</option>
+                    <option value="jail">{tr('In jail or prison now or in the past 90 days')}</option>
                     <option value="hospital">
-                      Stayed overnight in a hospital or traveled for medical care since last renewal
+                      {tr('Stayed overnight in a hospital or traveled for medical care since last renewal')}
                     </option>
                   </select>
                 </div>
 
                 <div>
                   <span className="block text-sm font-semibold text-primary-ink mb-1">
-                    3. Do you do any of these in a month?
+                    {tr('3. Do you do any of these in a month?')}
                   </span>
                   <ul className="mb-2.5 list-disc pl-5 text-sm text-secondary-ink">
-                    <li>Earn at least $580 from a job</li>
-                    <li>Go to school at least half-time</li>
-                    <li>Complete 80 hours of work, school, job training or volunteering combined</li>
+                    <li>{tr('Earn at least $580 from a job')}</li>
+                    <li>{tr('Go to school at least half-time')}</li>
+                    <li>{tr('Complete 80 hours of work, school, job training or volunteering combined')}</li>
                   </ul>
                   <div className="flex flex-wrap gap-2">
                     {(
                       [
-                        { id: 'meets', label: 'Yes, at least one' },
-                        { id: 'below', label: 'No' },
-                        { id: 'unsure', label: 'Not sure' },
+                        { id: 'meets', label: tr('Yes, at least one') },
+                        { id: 'below', label: tr('No') },
+                        { id: 'unsure', label: tr('Not sure') },
                       ] as const
                     ).map((opt) => (
                       <button
@@ -584,14 +584,14 @@ export function HHSPage({
                     type="submit"
                     className="btn-civic-primary min-h-[46px] px-6 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
-                    See my result
+                    {tr('See my result')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setCheckOpen(false)}
                     className="btn-civic-secondary min-h-[46px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
-                    Cancel
+                    {tr('Cancel')}
                   </button>
                 </div>
               </form>
@@ -606,8 +606,8 @@ export function HHSPage({
                 <p className="text-sm text-secondary-ink leading-relaxed">
                   {stayCoveredResult.detail}
                 </p>
-                <OfficialLink href={MEDICAID_CHECKIN_URL}>
-                  Check with Maryland Health Connection
+                <OfficialLink newTab={tr('(opens in a new tab)')} href={MEDICAID_CHECKIN_URL}>
+                  {tr('Check with Maryland Health Connection')}
                 </OfficialLink>
                 <div className="pt-2 flex flex-wrap gap-3">
                   <button
@@ -615,7 +615,7 @@ export function HHSPage({
                     onClick={() => onOpenMC311('Health & Energy Assistance Referral')}
                     className="btn-civic-primary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
-                    Talk with a DHHS navigator
+                    {tr('Contact 311 for help')}
                   </button>
                   <button
                     type="button"
@@ -626,7 +626,7 @@ export function HHSPage({
                     className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Check again</span>
+                    <span>{tr('Check again')}</span>
                   </button>
                 </div>
               </div>
@@ -637,26 +637,26 @@ export function HHSPage({
         {/* Tool 2: Benefits Finder */}
         <section
           id="finder"
+          lang={language}
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start pt-8 border-t border-hairline scroll-mt-24"
         >
           <div className="lg:col-span-7 surface-card border border-hairline rounded-xl p-6 sm:p-8 order-2 lg:order-1">
-            <p className="text-xs font-medium text-muted-ink">Benefits finder</p>
+            <p className="text-xs font-medium text-muted-ink">{tr('Benefits finder')}</p>
             <h3 className="mt-1 text-xl sm:text-2xl font-semibold text-primary-ink">
-              Find out what your household may get
+              {tr('Find out what your household may get')}
             </h3>
 
             {!finderOpen && !finderDone && (
               <div className="mt-4 space-y-4">
                 <p className="text-sm text-secondary-ink leading-relaxed">
-                  Compares your household size and monthly income with the current official
-                  limits for food, health coverage, energy relief, and nutrition support. Nothing is saved.
+                  {tr('Compares your household size and monthly income with the current official limits for food, health coverage, energy relief, and nutrition support. Nothing is saved.')}
                 </p>
                 <button
                   type="button"
                   onClick={() => setFinderOpen(true)}
                   className="btn-civic-primary min-h-[48px] px-6 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
                 >
-                  Start finder
+                  {tr('Start finder')}
                 </button>
               </div>
             )}
@@ -675,7 +675,7 @@ export function HHSPage({
                       htmlFor="hhs-size"
                       className="block text-sm font-semibold text-primary-ink mb-1.5"
                     >
-                      Household size
+                      {tr('Household size')}
                     </label>
                     <select
                       id="hhs-size"
@@ -685,7 +685,7 @@ export function HHSPage({
                     >
                       {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                         <option key={n} value={n}>
-                          {n} {n === 1 ? 'person' : 'people'}
+                          {n} {tr(n === 1 ? 'person' : 'people')}
                         </option>
                       ))}
                     </select>
@@ -695,7 +695,7 @@ export function HHSPage({
                       htmlFor="hhs-income"
                       className="block text-sm font-semibold text-primary-ink mb-1.5"
                     >
-                      Approx. monthly income before taxes ($)
+                      {tr('Approx. monthly income before taxes ($)')}
                     </label>
                     <input
                       id="hhs-income"
@@ -712,21 +712,21 @@ export function HHSPage({
 
                 <fieldset className="space-y-2.5">
                   <legend className="text-sm font-semibold text-primary-ink mb-1.5">
-                    My household includes (check all that apply)
+                    {tr('My household includes (check all that apply)')}
                   </legend>
                   {[
                     {
-                      label: 'A child under 5',
+                      label: tr('A child under 5'),
                       checked: hasChildUnder5,
                       onChange: setHasChildUnder5,
                     },
                     {
-                      label: 'A child or teen age 5 to 18',
+                      label: tr('A child or teen age 5 to 18'),
                       checked: hasChildUnder19,
                       onChange: setHasChildUnder19,
                     },
                     {
-                      label: 'Someone who is pregnant (do not count the baby in household size)',
+                      label: tr('Someone who is pregnant (do not count the baby in household size)'),
                       checked: isPregnant,
                       onChange: setIsPregnant,
                     },
@@ -748,14 +748,14 @@ export function HHSPage({
                     type="submit"
                     className="btn-civic-primary min-h-[46px] px-6 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
-                    Show programs
+                    {tr('Show programs')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setFinderOpen(false)}
                     className="btn-civic-secondary min-h-[46px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                   >
-                    Cancel
+                    {tr('Cancel')}
                   </button>
                 </div>
               </form>
@@ -765,8 +765,8 @@ export function HHSPage({
               <div className="mt-5 space-y-4">
                 <div className="flex items-center justify-between gap-2">
                   <h4 className="text-base font-semibold text-primary-ink">
-                    Programs you may qualify for ({householdSize}{' '}
-                    {householdSize === 1 ? 'person' : 'people'})
+                    {tr('Programs you may qualify for')} ({householdSize}{' '}
+                    {tr(householdSize === 1 ? 'person' : 'people')})
                   </h4>
                   <button
                     type="button"
@@ -776,47 +776,47 @@ export function HHSPage({
                     }}
                     className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer"
                   >
-                    Edit answers
+                    {tr('Edit answers')}
                   </button>
                 </div>
                 {finderResults.length === 0 ? (
                   <p className="text-sm text-secondary-ink leading-relaxed surface-canvas border border-hairline rounded-xl p-4">
-                    Your income is above the limits we checked for your household size.
+                    {tr('Your income is above the limits we checked for your household size.')}
                   </p>
                 ) : (
                   <ul className="divide-y divide-[var(--border-hairline)] surface-canvas border border-hairline rounded-xl px-4">
                     {finderResults.map((prog) => (
                       <li key={prog.name} className="py-4 space-y-2">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-sm font-semibold text-primary-ink">{prog.name}</span>
+                          <span className="text-sm font-semibold text-primary-ink">{fromData(prog.name)}</span>
                           <span
                             className="text-xs font-semibold"
                             style={{ color: 'var(--accent-green)' }}
                           >
-                            May qualify
+                            {tr('May qualify')}
                           </span>
                         </div>
                         <ul className="text-sm text-primary-ink tabular-nums">
                           {prog.limits.map((limit) => (
                             <li key={limit.label}>
-                              {limit.label}: ${limit.amount.toLocaleString('en-US')} a month
+                              {fromData(limit.label)}: ${limit.amount.toLocaleString('en-US')} {tr('a month')}
                             </li>
                           ))}
                         </ul>
-                        <p className="text-xs sm:text-sm text-secondary-ink">{prog.note}</p>
-                        <OfficialLink href={prog.applyUrl}>{prog.applyLabel}</OfficialLink>
+                        <p className="text-xs sm:text-sm text-secondary-ink">{fromData(prog.note)}</p>
+                        <OfficialLink newTab={tr('(opens in a new tab)')} href={prog.applyUrl}>{fromData(prog.applyLabel)}</OfficialLink>
                         <p className="text-xs text-muted-ink">
-                          Limits: {prog.period}.{' '}
+                          {tr('Limits:')} {fromData(prog.period)}.{' '}
                           <a
                             href={prog.sourceUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="underline underline-offset-4"
                           >
-                            Official limits
+                            {tr('Official limits')}
                             <span className="sr-only">
                               {' '}
-                              for {prog.name} (opens in a new tab)
+                              {fromData(prog.name)} {tr('(opens in a new tab)')}
                             </span>
                           </a>
                         </p>
@@ -825,33 +825,29 @@ export function HHSPage({
                   </ul>
                 )}
                 <p className="text-sm text-secondary-ink leading-relaxed">
-                  Program not listed? You can still apply. Different limits can apply if someone is
-                  60 or older or has a disability, and people who get SNAP or Medicaid may be able to
-                  get WIC. For food near you, call <strong>311</strong>.
+                  {tr('Program not listed? You can still apply. Different limits can apply if someone is 60 or older or has a disability, and people who get SNAP or Medicaid may be able to get WIC. For food near you, call 311.')}
                 </p>
                 <p className="text-xs text-muted-ink">
-                  This compares income only. Other rules apply, including immigration status, and the
-                  state or your local office makes the decision.
+                  {tr('This compares income only. Other rules apply, including immigration status, and the state or your local office makes the decision.')}
                 </p>
               </div>
             )}
           </div>
 
           <div className="lg:col-span-5 space-y-3.5 order-1 lg:order-2 lg:pt-6">
-            <p className="text-xs font-medium text-muted-ink">2 minutes · no sign-in · nothing saved</p>
+            <p className="text-xs font-medium text-muted-ink">{tr('2 minutes · no sign-in · nothing saved')}</p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Not sure what to apply for?
+              {tr('Not sure what to apply for?')}
             </h2>
             <p className="text-base text-secondary-ink leading-relaxed">
-              See which food, health coverage, energy, and nutrition programs fit your household—plus
-              where to get free one-on-one help applying.
+              {tr('See which food, health coverage, energy, and nutrition programs may fit your household.')}
             </p>
             <button
               type="button"
               onClick={onOpenHousing}
               className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer"
             >
-              Need rent or eviction help? Open Housing Support
+              {tr('Need rent or eviction help? Open Housing Support')}
             </button>
           </div>
         </section>
@@ -885,10 +881,21 @@ export function HHSPage({
                     >
                       {row.actionLabel}
                     </a>
+                  ) : row.url ? (
+                    <a
+                      href={row.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn-civic-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 self-start sm:self-center inline-flex items-center gap-2"
+                    >
+                      {row.actionLabel}
+                      <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                      <span className="sr-only">for {row.name} (opens in a new tab)</span>
+                    </a>
                   ) : (
                     <button
                       type="button"
-                      onClick={() => onOpenMC311(row.topic)}
+                      onClick={() => jumpTo(row.section ?? 'help')}
                       className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer"
                     >
                       {row.actionLabel}

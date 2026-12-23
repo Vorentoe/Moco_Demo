@@ -594,6 +594,14 @@ function scoreTranslatedSearch(
   return score + (doc.type === 'service' ? 4 : doc.type === 'hub' ? 3 : doc.type === 'department' ? 2 : 0);
 }
 
+/**
+ * Lowest score worth showing next to a best match of `topScore`. Without it, "trash pickup" also
+ * lists libraries and building permits, which share only a word like "schedule".
+ */
+export function weakMatchCutoff(topScore: number): number {
+  return Math.min(topScore * 0.22, 20);
+}
+
 export function scoreSearchDocument(doc: UnifiedSearchDocument, query: string): number {
   const q = query.trim().toLowerCase();
   if (!q) return doc.type === 'hub' ? 12 : doc.type === 'service' ? 10 : doc.type === 'department' ? 8 : 5;

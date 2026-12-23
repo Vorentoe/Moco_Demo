@@ -21,6 +21,7 @@
   --accent-alert: #7F1D1D;
   --accent-alert-bg: #FDF2F2;
   --focus-ring: #0B5CAD;
+  --focus-halo: #FFFFFF;
   --font-display: 'Fraunces', Georgia, Cambria, serif;
   --font-body: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -47,6 +48,7 @@ html.high-contrast {
   --accent-alert: #FF9999;
   --accent-alert-bg: #2E0000;
   --focus-ring: #FFFF00;
+  --focus-halo: #000000;
 }
 
 html.font-large {
@@ -114,10 +116,20 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* High-visibility WCAG 2.2 focus rings */
+/*
+ * WCAG 2.2 focus rings. The halo shows on both sides of the ring, so the ring keeps its contrast
+ * on white pages, navy banners, white buttons inside navy banners, and in high contrast mode.
+ */
 :focus-visible {
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 7px var(--focus-halo);
+}
+
+/* Headings and the main area only receive focus from a page change, never from the Tab key. */
+:is(h1, h2, h3, main, p)[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Utility classes for semantic tokens */

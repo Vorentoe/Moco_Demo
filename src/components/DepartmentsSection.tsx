@@ -156,17 +156,17 @@ export function DepartmentsSection({
                   className="group text-left surface-card border border-hairline rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)] cursor-pointer min-h-[82px]"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-muted-ink truncate">
+                    <p className="text-sm text-muted-ink">
                       {dept.category}
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono-tabular">{dept.abbreviation}</span>
                       <span aria-hidden="true"> · </span>
                       <span className="font-mono-tabular">{dept.phone}</span>
                     </p>
-                    <h3 className="mt-1 text-sm sm:text-base font-semibold text-primary-ink leading-snug group-hover:underline underline-offset-4 truncate">
+                    <h3 className="mt-1 text-base font-semibold text-primary-ink leading-snug group-hover:underline underline-offset-4">
                       {dept.name}
                     </h3>
-                    <p className="mt-0.5 text-xs text-secondary-ink truncate">{dept.mission}</p>
+                    <p className="hidden sm:block mt-1 text-sm text-secondary-ink leading-snug">{dept.mission}</p>
                   </div>
                   <ArrowRight
                     className="w-4 h-4 accent-text shrink-0 transition-transform group-hover:translate-x-0.5"

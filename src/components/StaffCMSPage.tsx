@@ -516,7 +516,7 @@ export function StaffCMSPage({
     <div className="surface-canvas">
       {/* Studio Header */}
       <section className="surface-card border-b border-hairline">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
+        <div className="page-shell pt-6 pb-8 space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -643,7 +643,7 @@ export function StaffCMSPage({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 space-y-6">
+      <div className="page-shell py-8 lg:py-12 space-y-6">
         {(syncError || actionError) && (
           <div
             role="alert"

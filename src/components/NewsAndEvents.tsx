@@ -69,7 +69,7 @@ export function NewsAndEvents({
   return (
     // Phones show one story and two events; "view all" has the rest.
     <section id="news" className="py-14 lg:py-20 surface-card border-b border-hairline scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-shell">
         {/* Editorial 3-Tier News Layout */}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div className="max-w-2xl">
@@ -92,15 +92,15 @@ export function NewsAndEvents({
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           {/* Tier 1: Lead Story */}
           <article className="lg:col-span-7 flex flex-col surface-canvas border border-hairline rounded-xl overflow-hidden">
-            <div className="aspect-[16/10] w-full overflow-hidden">
+            <div className="relative aspect-[16/10] lg:aspect-auto lg:flex-1 lg:min-h-[340px] w-full overflow-hidden">
               <AccessibleImage
                 src={leadStory.image}
                 alt={leadStory.imageAlt || leadStory.title}
-                className="w-full h-full object-cover"
+                className="absolute inset-0 w-full h-full object-cover"
                 fallbackLabel={leadStory.department}
               />
             </div>
-            <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+            <div className="p-6 sm:p-7">
               <div>
                 <p className="text-xs font-medium text-muted-ink">
                   {leadStory.category}
@@ -139,13 +139,13 @@ export function NewsAndEvents({
             {secondaryStories.map((story) => (
               <article
                 key={story.id}
-                className="hidden sm:flex flex-1 surface-canvas border border-hairline rounded-xl overflow-hidden flex-col sm:flex-row lg:flex-col"
+                className="hidden sm:flex flex-1 surface-canvas border border-hairline rounded-xl overflow-hidden flex-row"
               >
-                <div className="sm:w-44 lg:w-full aspect-[4/3] sm:aspect-auto lg:aspect-[16/9] shrink-0 overflow-hidden">
+                <div className="relative w-2/5 min-h-[220px] shrink-0 overflow-hidden">
                   <AccessibleImage
                     src={story.image}
                     alt={story.imageAlt || story.title}
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                     fallbackLabel={story.department}
                   />
                 </div>
@@ -165,7 +165,7 @@ export function NewsAndEvents({
                         {story.title}
                       </button>
                     </h3>
-                    <p className="mt-2 text-sm text-secondary-ink line-clamp-2">{story.deck}</p>
+                    <p className="mt-2 text-sm text-secondary-ink line-clamp-3">{story.deck}</p>
                   </div>
                 </div>
               </article>

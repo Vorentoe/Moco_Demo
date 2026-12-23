@@ -89,7 +89,7 @@ export function AlertsStatusPage({
           visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+        <div className="page-shell pt-6 pb-10 lg:pt-8 lg:pb-12">
           {visualEditMode && (
             <WixHeroEditButton onClick={onEditHero} label="Edit Alerts & Status hero" />
           )}
@@ -167,7 +167,7 @@ export function AlertsStatusPage({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-12">
+      <div className="page-shell py-12 lg:py-16 space-y-12">
         <WeatherAlertsSection t={t} language={language} weather={weather} />
 
         {/* County Operating Status Grid */}

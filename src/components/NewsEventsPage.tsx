@@ -315,7 +315,7 @@ export function NewsEventsPage({
     <div className="surface-canvas">
       {/* Header Band */}
       <section className="surface-card border-b border-hairline">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+        <div className="page-shell pt-6 pb-10 lg:pt-8 lg:pb-12">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
               aria-label="Breadcrumb"
@@ -418,7 +418,7 @@ export function NewsEventsPage({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-16">
+      <div className="page-shell py-12 lg:py-16 space-y-16">
         {/* News Section */}
         {(view === 'all' || view === 'news') && (
           <section className="space-y-6">

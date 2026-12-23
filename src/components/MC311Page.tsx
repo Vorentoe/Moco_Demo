@@ -120,7 +120,7 @@ export function MC311Page({
           color: 'var(--accent-primary-fg)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+        <div className="page-shell pt-6 pb-10 lg:pt-8 lg:pb-12">
           {visualEditMode && (
             <WixHeroEditButton onClick={onEditHero} inverted label="Edit MC311 header" />
           )}
@@ -190,7 +190,7 @@ export function MC311Page({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14 space-y-12">
+      <div className="page-shell py-10 lg:py-14 space-y-12">
         {showTopic && (
           <section
             aria-labelledby="mc311-topic"

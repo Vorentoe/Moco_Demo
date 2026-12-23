@@ -341,7 +341,7 @@ export function SearchPage({
   return (
     <div className="surface-canvas">
       <section className="surface-card border-b border-hairline">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 space-y-5">
+        <div className="page-shell pt-6 pb-8 space-y-5">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs sm:text-sm text-muted-ink">
             <button
               type="button"
@@ -467,7 +467,7 @@ export function SearchPage({
         </div>
       </section>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+      <section className="page-shell py-8 lg:py-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Facet Sidebar */}
           <aside

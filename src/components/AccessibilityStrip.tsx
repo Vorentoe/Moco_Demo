@@ -49,9 +49,9 @@ export function AccessibilityStrip({
   return (
     <section
       aria-label={t.a11yLabel}
-      className="no-print surface-subtle border-b border-hairline"
+      className="no-print surface-header border-b border-hairline"
     >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-1.5 md:py-2.5">
+      <div className="page-shell py-1">
         <div className="flex items-center justify-between gap-2 sm:gap-4">
           {/* Language selector */}
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
@@ -143,7 +143,7 @@ export function AccessibilityStrip({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 prefs.highContrast
                   ? 'btn-civic-primary border-transparent'
-                  : 'surface-card border-hairline text-primary-ink hover:opacity-80'
+                  : 'border-transparent text-secondary-ink hover:text-primary-ink hover:bg-black/5'
               }`}
             >
               <Contrast className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -157,7 +157,7 @@ export function AccessibilityStrip({
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] rounded-md border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 prefs.readableSpacing
                   ? 'btn-civic-primary border-transparent'
-                  : 'surface-card border-hairline text-primary-ink hover:opacity-80'
+                  : 'border-transparent text-secondary-ink hover:text-primary-ink hover:bg-black/5'
               }`}
             >
               <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

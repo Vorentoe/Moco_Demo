@@ -18,7 +18,7 @@ export function GovernmentAndAccessibility({
       id="government"
       className="py-14 lg:py-20 surface-canvas border-b border-hairline scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+      <div className="page-shell space-y-16">
         {/* Government Overview */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
           <div className="lg:col-span-6 flex flex-col justify-between">

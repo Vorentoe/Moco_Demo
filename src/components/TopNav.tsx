@@ -45,8 +45,8 @@ export function TopNav({
   ];
 
   return (
-    <header className="sticky top-0 z-40 h-14 md:h-16 surface-header border-b border-hairline">
-      <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
+    <header className="site-header sticky top-0 z-40 h-14 md:h-16 surface-header border-b border-hairline">
+      <div className="page-shell h-full flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
         {/* Zone 1: County shield logo + crisp responsive brand wordmark */}
         <a
           href={routeToPath('#top')}
@@ -55,7 +55,7 @@ export function TopNav({
             e.preventDefault();
             onNavigate('#top');
           }}
-          className="font-display font-semibold tracking-tight text-primary-ink min-h-[44px] min-w-0 flex items-center gap-2 sm:gap-2.5 shrink"
+          className="font-display font-semibold tracking-tight text-primary-ink min-h-[44px] min-w-0 flex items-center gap-2 sm:gap-2.5 shrink md:shrink-0"
         >
           <span className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white overflow-hidden shrink-0 inline-flex items-center justify-center">
             <img
@@ -66,7 +66,7 @@ export function TopNav({
             />
           </span>
           <span className="flex flex-col leading-none min-w-0">
-            <span className="font-display text-[15px] sm:text-lg font-semibold tracking-tight text-primary-ink truncate">
+            <span className="font-display text-[15px] md:text-base font-semibold text-primary-ink md:whitespace-nowrap">
               Montgomery County
             </span>
             <span className="text-[10px] sm:text-[11px] font-medium text-secondary-ink tracking-wide mt-0.5 truncate">
@@ -75,8 +75,8 @@ export function TopNav({
           </span>
         </a>
 
-        {/* Zone 2: 5 concise single-line nav links on md+ */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-5 lg:gap-7">
+        {/* Zone 2: 5 single-line nav links, shown once they fit (see .site-nav in index.css) */}
+        <nav aria-label="Primary" className="site-nav items-center">
           {navItems.map((item) => {
             const isActive = activeRoute === item.key;
             return (
@@ -89,10 +89,10 @@ export function TopNav({
                   e.preventDefault();
                   onNavigate(item.href);
                 }}
-                className={`text-sm underline-offset-8 transition-colors whitespace-nowrap shrink-0 py-2 ${
+                className={`site-nav-link text-sm rounded-lg py-2 transition-colors whitespace-nowrap shrink-0 ${
                   isActive
-                    ? 'font-semibold text-primary-ink underline decoration-2'
-                    : 'font-medium text-secondary-ink hover:text-primary-ink hover:underline'
+                    ? 'font-semibold accent-soft-bg'
+                    : 'font-medium text-secondary-ink hover:text-primary-ink hover:bg-[var(--bg-subtle)]'
                 }`}
               >
                 {item.label}
@@ -108,14 +108,14 @@ export function TopNav({
             aria-label={t.navSearch}
             aria-current={activeRoute === 'search' ? 'page' : undefined}
             onClick={() => onNavigate('#search')}
-            className={`min-w-[44px] min-h-[44px] md:min-h-[42px] px-2.5 lg:px-3.5 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-w-[44px] min-h-[44px] md:min-h-[42px] px-2.5 py-2 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-1.5 border transition-colors cursor-pointer whitespace-nowrap ${
               activeRoute === 'search'
                 ? 'surface-subtle border-[var(--border-strong)] text-primary-ink'
                 : 'surface-canvas border-hairline text-secondary-ink hover:text-primary-ink hover:border-[var(--border-strong)]'
             }`}
           >
             <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span className="hidden lg:inline">{t.navSearch}</span>
+            <span className="site-nav-search-label">{t.navSearch}</span>
           </button>
 
           <button
@@ -135,7 +135,7 @@ export function TopNav({
               aria-expanded={mobileMenuOpen}
               aria-controls="mobile-nav-sheet"
               aria-label={mobileMenuOpen ? t.menuClose : t.menuOpen}
-              className={`md:hidden min-w-[44px] min-h-[44px] rounded-lg inline-flex items-center justify-center border transition-colors cursor-pointer ${
+              className={`site-menu-button min-w-[44px] min-h-[44px] rounded-lg items-center justify-center border transition-colors cursor-pointer ${
                 mobileMenuOpen
                   ? 'btn-civic-primary border-transparent'
                   : 'surface-canvas border-hairline text-primary-ink hover:border-[var(--border-strong)]'

@@ -310,29 +310,28 @@ export function HeroSearch({
   return (
     <section
       id="top"
-      className={`surface-card border-b border-hairline ${
+      className={`relative surface-card border-b border-hairline ${
         visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 lg:pt-12 lg:pb-12">
+      <div className="page-shell py-8 lg:py-16 lg:min-h-[500px] 2xl:min-h-[580px] flex flex-col justify-center">
         {visualEditMode && <WixHeroEditButton onClick={onEditHero} label="Edit Home hero" />}
-        {/* Two-column editorial split with equal stretched height */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-          <div className="lg:col-span-7 flex flex-col justify-center">
+        {/* Text and search on the left; the photo fills the right side to the edge of the window */}
+          <div className="lg:max-w-[52%]">
             {heroOverride?.kicker?.trim() && (
               <p className="text-xs font-medium text-muted-ink mb-2.5 tracking-wide">
                 {heroOverride.kicker.trim()}
               </p>
             )}
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold leading-[1.12] tracking-tight text-primary-ink max-w-xl">
+            <h1 className="font-display text-3xl sm:text-5xl 2xl:text-6xl font-bold leading-[1.08] text-primary-ink max-w-3xl">
               {heroOverride?.title?.trim() || t.heroTitle}
             </h1>
-            <p className="mt-3 text-base leading-relaxed text-secondary-ink max-w-[54ch]">
+            <p className="mt-4 text-base sm:text-lg leading-relaxed text-secondary-ink max-w-[54ch]">
               {heroOverride?.subtitle?.trim() || t.heroSubtitle}
             </p>
 
             {/* Accessible AI + Site-First Search Combobox */}
-            <form onSubmit={handleSubmit} role="search" className="mt-6 relative max-w-2xl">
+            <form onSubmit={handleSubmit} role="search" className="mt-7 relative max-w-3xl">
               <label htmlFor="county-search" className="sr-only">
                 {t.searchAria}
               </label>
@@ -374,7 +373,7 @@ export function HeroSearch({
                     }}
                     onKeyDown={handleKeyDown}
                     placeholder={t.searchPlaceholder}
-                    className="w-full min-h-[50px] pl-11 pr-10 py-3 rounded-lg surface-canvas border border-hairline text-primary-ink placeholder:text-muted-ink text-base"
+                    className="w-full min-h-[56px] pl-11 pr-10 py-3 rounded-xl surface-canvas border border-[var(--border-strong)] text-primary-ink placeholder:text-muted-ink text-base"
                   />
                   {query && (
                     <button
@@ -399,7 +398,7 @@ export function HeroSearch({
                 </div>
                 <button
                   type="submit"
-                  className="btn-civic-primary min-h-[50px] px-6 py-3 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-2"
+                  className="btn-civic-primary min-h-[56px] px-8 py-3 rounded-xl text-base font-semibold whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center justify-center gap-2"
                 >
                   {aiLoading ? (
                     <>
@@ -668,7 +667,7 @@ export function HeroSearch({
             </form>
 
             {/* Single calm row of quick search suggestions */}
-            <div className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm">
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
               <span className="text-muted-ink text-xs font-medium">{t.searchTry}</span>
               {[
                 { label: t.searchTryRent, query: 'Is my rent increase allowed?' },
@@ -684,7 +683,7 @@ export function HeroSearch({
                     setActiveIndex(-1);
                     void executeAiSearch(sample.query);
                   }}
-                  className="text-secondary-ink hover:text-primary-ink underline underline-offset-4 decoration-1 font-medium text-xs sm:text-sm cursor-pointer whitespace-nowrap py-1"
+                  className="accent-soft-bg border border-transparent hover:border-[var(--accent-primary)] rounded-full px-3.5 min-h-[36px] font-semibold text-sm cursor-pointer whitespace-nowrap transition-colors"
                 >
                   {sample.label}
                 </button>
@@ -693,18 +692,17 @@ export function HeroSearch({
           </div>
 
           {/* Decorative on phones, where it would push the resident tools down a full screen */}
-          <div className="hidden lg:flex lg:col-span-5 flex-col">
-            <div className="relative flex-1 min-h-[240px] sm:min-h-[300px] lg:min-h-[340px] rounded-xl overflow-hidden border border-hairline">
-              <AccessibleImage
-                src={heroSrc}
-                alt={heroAlt}
-                className="w-full h-full object-cover"
-                fallbackLabel="Montgomery County Civic Center"
-              />
-            </div>
-            <p className="mt-2.5 text-xs text-muted-ink">{heroCaption}</p>
+          <div className="hidden lg:block absolute inset-y-0 right-0 w-[44%] overflow-hidden">
+            <AccessibleImage
+              src={heroSrc}
+              alt={heroAlt}
+              className="absolute inset-0 w-full h-full object-cover"
+              fallbackLabel="Montgomery County Civic Center"
+            />
+            <p className="absolute left-4 bottom-4 max-w-[min(28rem,60%)] surface-card rounded-lg px-3 py-2 text-xs text-secondary-ink">
+              {heroCaption}
+            </p>
           </div>
-        </div>
       </div>
     </section>
   );

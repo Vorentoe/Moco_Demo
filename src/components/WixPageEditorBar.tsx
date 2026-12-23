@@ -122,7 +122,7 @@ export function WixPageEditorBar({
         aria-label="Staff visual page editor controls"
         className="no-print surface-card border-b border-hairline"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs">
+        <div className="page-shell py-2 flex flex-wrap items-center justify-between gap-2.5 text-xs">
           <div className="flex flex-wrap items-center gap-2 text-secondary-ink min-w-0">
             <span className="font-semibold text-primary-ink">Staff CMS</span>
             <span aria-hidden="true">·</span>

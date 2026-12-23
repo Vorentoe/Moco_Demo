@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Info, X } from 'lucide-react';
+import {
+  Bell,
+  Briefcase,
+  Bus,
+  HeartHandshake,
+  House,
+  Info,
+  Landmark,
+  Trees,
+  Vote,
+  X,
+} from 'lucide-react';
 import {
   COUNTY_ALERTS,
   COUNTY_EVENTS,
@@ -1571,7 +1582,7 @@ export default function App() {
         aria-label={t.conceptRegion}
         className="no-print border-b border-hairline bg-[var(--accent-primary)] text-[var(--accent-primary-fg)]"
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs leading-snug">
+        <div className="page-shell py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs leading-snug">
           <p className="font-medium">
             <strong className="font-semibold uppercase tracking-wide mr-1.5">
               {t.conceptLabel}
@@ -1637,7 +1648,7 @@ export default function App() {
             color: 'var(--accent-gold)',
           }}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-start sm:items-center justify-between gap-3">
+          <div className="page-shell py-2.5 flex items-start sm:items-center justify-between gap-3">
             <div className="flex items-start sm:items-center gap-2.5 text-sm min-w-0">
               <Info className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0" aria-hidden="true" />
               <p className="leading-snug text-primary-ink">
@@ -1682,7 +1693,7 @@ export default function App() {
           aria-label="Draft preview notice"
           className="surface-subtle border-b border-hairline"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-primary-ink">
+          <div className="page-shell py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-medium text-primary-ink">
             <span>Staging preview active: showing unpublished drafts alongside published content.</span>
             <button
               type="button"
@@ -1702,7 +1713,7 @@ export default function App() {
           aria-live="polite"
           className="surface-subtle border-b border-hairline"
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 text-xs text-primary-ink">
+          <div className="page-shell py-2 flex items-center justify-between gap-3 text-xs text-primary-ink">
             <p className="leading-snug">
               <strong>Redirected (301):</strong> Legacy link{' '}
               <code className="font-mono">{redirectNotice.fromPath}</code> moved here
@@ -2051,41 +2062,49 @@ export default function App() {
                     t={t}
                     topics={[
                       {
+                        icon: HeartHandshake,
                         label: t.hubHhsTitle,
                         meta: t.hubHhsMeta,
                         onClick: handleOpenHHS,
                       },
                       {
+                        icon: House,
                         label: t.hubHousingTitle,
                         meta: t.hubHousingMeta,
                         onClick: handleOpenHousing,
                       },
                       {
+                        icon: Bus,
                         label: t.hubTransitTitle,
                         meta: t.hubTransitMeta,
                         onClick: handleOpenTransit,
                       },
                       {
+                        icon: Trees,
                         label: t.hubParksTitle,
                         meta: t.hubParksMeta,
                         onClick: handleOpenParksRec,
                       },
                       {
+                        icon: Briefcase,
                         label: t.hubBusinessTitle,
                         meta: t.hubBusinessMeta,
                         onClick: handleOpenBusiness,
                       },
                       {
+                        icon: Bell,
                         label: t.hubAlertsTitle,
                         meta: t.hubAlertsMeta,
                         onClick: handleOpenAlerts,
                       },
                       {
+                        icon: Vote,
                         label: t.hubVotingTitle,
                         meta: t.hubVotingMeta,
                         onClick: handleOpenVoting,
                       },
                       {
+                        icon: Landmark,
                         label: t.hubGovTitle,
                         meta: t.hubGovMeta,
                         onClick: handleOpenGovernment,

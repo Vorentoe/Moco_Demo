@@ -103,7 +103,7 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
 
   return (
     <section id="schedule" className="py-14 lg:py-20 surface-card border-b border-hairline scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-shell">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <div className="lg:col-span-6">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink tracking-tight">

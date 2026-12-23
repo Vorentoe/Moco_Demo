@@ -114,14 +114,14 @@ export function MobileNavSheet({
   return (
     <div
       id="mobile-nav-sheet"
-      className="no-print md:hidden fixed inset-0 z-50 flex items-end bg-black/55 backdrop-blur-[2px]"
+      className="no-print fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="mobile-nav-title"
       onClick={onClose}
     >
       <div
-        className="sheet-enter w-full max-h-[90vh] flex flex-col surface-card border-t border-hairline rounded-t-3xl shadow-2xl overflow-hidden"
+        className="sheet-enter w-full md:max-w-2xl max-h-[90vh] flex flex-col surface-card border-t border-hairline rounded-t-3xl shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Centered drag handle affordance */}

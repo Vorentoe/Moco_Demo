@@ -103,7 +103,7 @@ export function DepartmentPage({
           visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+        <div className="page-shell pt-6 pb-10 lg:pt-8 lg:pb-12">
           {visualEditMode && (
             <WixHeroEditButton
               onClick={onEditHero}
@@ -333,7 +333,7 @@ export function DepartmentPage({
       </section>
 
       {/* Main Content + Sidebar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div className="page-shell py-12 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
         <div className="lg:col-span-8 space-y-12">
           {/* Divisions */}
           {department.divisions && department.divisions.length > 0 && (
@@ -610,7 +610,7 @@ export function DepartmentPage({
         aria-label="Browse adjacent departments"
         className="surface-card border-t border-hairline"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="page-shell py-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
           {prevDept ? (
             <button
               type="button"

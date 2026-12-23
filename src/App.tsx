@@ -65,7 +65,7 @@ import { Footer } from './components/Footer';
 import { CountyAssistant } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
 import { CivicPolicyModal, type CivicPolicyType } from './components/CivicPolicyModal';
-import { PageFeedbackBar } from './components/PageFeedbackBar';
+import { PageHelpBar } from './components/PageHelpBar';
 import { buildCountyRagChunks } from './utils/countyKnowledgeBuilder';
 import type { SearchResultType } from './utils/portalSearchIndex';
 
@@ -367,6 +367,8 @@ export default function App() {
     try {
       // An earlier version saved practice requests, with addresses, contact details and photos.
       window.localStorage.removeItem('moco_mc311_requests_v1');
+      // Page feedback notes were also kept here and never reached anyone.
+      window.localStorage.removeItem('moco_page_feedback_v1');
     } catch {
       // Storage may be blocked
     }
@@ -1985,10 +1987,10 @@ export default function App() {
       })()}
 
       {!staffCmsActive && (
-        <PageFeedbackBar
+        <PageHelpBar
           pageKey={currentPageMeta.key}
-          pageLabel={currentPageMeta.label}
           t={t}
+          onOpenMC311={mc311PageActive ? undefined : () => handleOpenMC311()}
         />
       )}
 

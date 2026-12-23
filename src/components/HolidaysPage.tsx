@@ -77,7 +77,7 @@ export function HolidaysPage({ t, language, onNavigate }: HolidaysPageProps) {
         navLabel={t.alertsBreadcrumb}
         onNavigate={onNavigate}
       />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10 text-base text-primary-ink leading-relaxed">
+      <div className="page-shell py-10 space-y-10 text-base text-primary-ink leading-relaxed">
         <p className="max-w-[70ch]">
           {tr('If a service is not listed for a day, expect its usual schedule. Weather or an emergency can change these plans, so call 311 or 240-777-0311 before you go.')}
         </p>

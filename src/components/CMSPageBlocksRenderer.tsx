@@ -80,7 +80,7 @@ export function CMSPageBlocksRenderer({
   if (slotBlocks.length === 0) {
     if (!editMode || !canEdit || !onOpenAddSection) return null;
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      <div className="page-shell py-4">
         <button
           type="button"
           onClick={() => onOpenAddSection(slot)}
@@ -114,7 +114,7 @@ export function CMSPageBlocksRenderer({
                   }
                 : undefined
             }
-            className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 ${
+            className={`page-shell ${
               editMode ? 'relative group' : ''
             }`}
           >
@@ -509,7 +509,7 @@ export function CMSPageBlocksRenderer({
 
       {/* Wix-style "+ Add Section" Insert Strip at the bottom of the zone */}
       {editMode && canEdit && onOpenAddSection && (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="page-shell">
           <button
             type="button"
             onClick={() => onOpenAddSection(slot)}

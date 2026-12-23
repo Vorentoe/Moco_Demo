@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Bookmark, Search } from 'lucide-react';
+import { ArrowRight, Bookmark, Search, type LucideIcon } from 'lucide-react';
 import type { CountyService, ServiceCategory } from '../types/county';
 import type { TranslationPack } from '../data/translations';
 
 interface ServicesSectionProps {
   t: TranslationPack;
   /** Topic pages, shown above the single services. */
-  topics: { label: string; meta: string; onClick: () => void }[];
+  topics: { icon: LucideIcon; label: string; meta: string; onClick: () => void }[];
   services: CountyService[];
   savedIds: string[];
   showSavedOnly: boolean;
@@ -92,7 +92,7 @@ export function ServicesSection({
 
   return (
     <section id="services" className="py-12 lg:py-16 surface-canvas border-b border-hairline scroll-mt-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-shell">
         <div className="max-w-2xl">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink tracking-tight">
             {t.servicesHeading}
@@ -101,16 +101,21 @@ export function ServicesSection({
         </div>
 
         <h3 className="mt-6 text-lg font-semibold text-primary-ink">{t.hubsHeading}</h3>
-        <ul className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <ul className="mt-3 grid grid-cols-2 lg:grid-cols-4 gap-4">
           {topics.map((topic) => (
             <li key={topic.label}>
               <button
                 type="button"
                 onClick={topic.onClick}
-                className="w-full h-full text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
+                className="w-full h-full text-left surface-card border border-hairline rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row items-start gap-3 sm:gap-4 cursor-pointer"
               >
-                <span className="block text-base font-semibold text-primary-ink">{topic.label}</span>
-                <span className="hidden sm:block text-sm text-secondary-ink mt-0.5">{topic.meta}</span>
+                <span className="w-10 h-10 rounded-lg accent-soft-bg inline-flex items-center justify-center shrink-0">
+                  <topic.icon className="w-5 h-5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-base font-semibold text-primary-ink">{topic.label}</span>
+                  <span className="hidden sm:block text-sm text-secondary-ink mt-0.5">{topic.meta}</span>
+                </span>
               </button>
             </li>
           ))}
@@ -224,13 +229,13 @@ export function ServicesSection({
           </div>
         ) : (
           <>
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {visibleServices.map((service) => {
                 const saved = savedIds.includes(service.id);
                 return (
                   <div
                     key={service.id}
-                    className="group surface-card border border-hairline rounded-xl px-4 py-3.5 flex items-center justify-between gap-2 transition-colors hover:border-[var(--border-strong)] min-h-[82px]"
+                    className="group surface-card border border-hairline rounded-xl p-5 flex items-center justify-between gap-2"
                   >
                     <button
                       type="button"

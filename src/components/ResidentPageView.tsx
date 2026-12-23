@@ -68,7 +68,7 @@ export function PageHeader({
 
   return (
     <header className="surface-card border-b border-hairline">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-8">
+      <div className="page-shell pt-4 pb-8">
         <nav aria-label={navLabel}>
           <ol className="flex flex-wrap items-center gap-x-2 text-sm">
             {[{ label: homeLabel, to: '#top' }, ...crumbs].map((crumb) => (
@@ -226,8 +226,8 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
         </a>
       </PageHeader>
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-1 lg:grid-cols-3 gap-10 text-base text-primary-ink leading-relaxed">
-        <div className="lg:col-span-2 space-y-10">
+      <div className="page-shell py-10 grid grid-cols-1 lg:grid-cols-3 gap-10 text-base text-primary-ink leading-relaxed">
+        <div className="lg:col-span-2 space-y-10 max-w-[80ch]">
           {page.kind === 'bus-route' && page.notice && (
             <div className="surface-subtle border border-hairline rounded-xl p-4 flex gap-3">
               <Info className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
@@ -327,7 +327,7 @@ export function ResidentCollectionView({
         crumbs={[]}
         onNavigate={onNavigate}
       />
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+      <div className="page-shell py-10 space-y-8">
         <PageCards items={pages} onNavigate={onNavigate} />
         <div className="surface-subtle border border-hairline rounded-xl p-5 text-base text-primary-ink">
           <p>We are still adding pages here. The county site has the full list.</p>

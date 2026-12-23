@@ -32,7 +32,7 @@ export function WeatherAlertBanner({ t, language, alerts, onOpenAlerts }: Weathe
           className="border-b border-hairline"
           style={{ backgroundColor: alert.urgent ? 'var(--accent-alert-bg)' : 'var(--accent-gold-bg)' }}
         >
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-start justify-between gap-3">
+          <div className="page-shell py-2.5 flex items-start justify-between gap-3">
             <div className="flex items-start gap-2.5 min-w-0">
               <CloudLightning
                 className="w-5 h-5 shrink-0 mt-0.5"

@@ -71,7 +71,7 @@ export function ParksLibrariesPage({
           visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-10 lg:pt-8 lg:pb-12">
+        <div className="page-shell pt-6 pb-10 lg:pt-8 lg:pb-12">
           {visualEditMode && (
             <WixHeroEditButton onClick={onEditHero} label="Edit Libraries & Parks hero" />
           )}
@@ -150,7 +150,7 @@ export function ParksLibrariesPage({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-14">
+      <div className="page-shell py-12 lg:py-16 space-y-14">
         {/* Three Consolidated Pillars */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <article className="surface-card border border-hairline rounded-xl p-6 flex flex-col justify-between gap-5">

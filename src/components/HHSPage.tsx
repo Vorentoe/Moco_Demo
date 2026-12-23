@@ -230,7 +230,7 @@ export function HHSPage({
           color: 'var(--accent-primary-fg)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14 space-y-5">
+        <div className="page-shell pt-6 pb-12 lg:pt-8 lg:pb-14 space-y-5">
           {visualEditMode && (
             <WixHeroEditButton onClick={onEditHero} inverted label="Edit HHS hero" />
           )}
@@ -420,7 +420,7 @@ export function HHSPage({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-16">
+      <div className="page-shell py-12 lg:py-16 space-y-16">
         {/* Tool 1: Stay Covered Check */}
         <section
           id="check"

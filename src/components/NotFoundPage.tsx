@@ -7,7 +7,7 @@ export function NotFoundPage({ onNavigate }: { onNavigate: (route: string) => vo
     headingRef.current?.focus();
   }, []);
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-5">
+    <div className="page-shell py-16 space-y-5">
       <h1
         ref={headingRef}
         tabIndex={-1}

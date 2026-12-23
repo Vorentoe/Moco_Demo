@@ -24,7 +24,7 @@ export function PageHelpBar({ pageKey, pageLabel, language, t, onOpenMC311 }: Pa
       aria-labelledby="page-help-question"
       className="no-print surface-subtle border-t border-b border-hairline"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div className="page-shell py-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p id="page-help-question" className="text-base font-semibold text-primary-ink">
             {t.pageHelpQuestion}

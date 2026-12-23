@@ -306,7 +306,7 @@ export function HousingSupportPage({
           color: 'var(--accent-primary-fg)',
         }}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-12 lg:pt-8 lg:pb-14">
+        <div className="page-shell pt-6 pb-12 lg:pt-8 lg:pb-14">
           {visualEditMode && (
             <WixHeroEditButton onClick={onEditHero} inverted label="Edit Housing hero" />
           )}
@@ -469,7 +469,7 @@ export function HousingSupportPage({
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-16">
+      <div className="page-shell py-12 lg:py-16 space-y-16">
         {/* Eviction and rent emergencies */}
         <section id="eviction" className="scroll-mt-24">
           <p className="text-sm text-muted-ink">{tr('Eviction and rent emergencies')}</p>

@@ -1,19 +1,25 @@
 @import "tailwindcss";
 
+@theme {
+  --radius-lg: 0.625rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+}
+
 :root {
-  --bg-canvas: #F5F7FA;
+  --bg-canvas: #F7F9FC;
   --bg-surface: #FFFFFF;
   --bg-subtle: #EDF1F6;
   --bg-header: #FFFFFF;
   --text-primary: #102033;
   --text-secondary: #3E4F63;
   --text-muted: #56677C;
-  --border-hairline: #D5DCE4;
-  --border-strong: #9AA8B8;
-  --accent-primary: #0B3B60;
-  --accent-primary-hover: #082C48;
+  --border-hairline: #DDE4EC;
+  --border-strong: #75869A;
+  --accent-primary: #0F4C81;
+  --accent-primary-hover: #0A3860;
   --accent-primary-fg: #FFFFFF;
-  --accent-soft: #E8F0F7;
+  --accent-soft: #EAF2FA;
   --accent-gold: #8A5200;
   --accent-gold-bg: #FDF5E6;
   --accent-green: #14532D;
@@ -22,12 +28,15 @@
   --accent-alert-bg: #FDF2F2;
   --focus-ring: #0B5CAD;
   --focus-halo: #FFFFFF;
-  --font-display: 'Fraunces', Georgia, Cambria, serif;
+  --shadow-card: 0 1px 2px rgb(16 32 51 / 0.04), 0 2px 8px rgb(16 32 51 / 0.04);
+  --shadow-card-hover: 0 2px 4px rgb(16 32 51 / 0.05), 0 12px 28px rgb(16 32 51 / 0.11);
+  --font-display: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: 'Public Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html.high-contrast {
+  --shadow-card: none;
+  --shadow-card-hover: none;
   --bg-canvas: #000000;
   --bg-surface: #0D0D0D;
   --bg-subtle: #1A1A1A;
@@ -104,11 +113,103 @@ body {
 
 .font-display {
   font-family: var(--font-display);
-  text-wrap: balance;
+  letter-spacing: -0.022em;
+  text-wrap-style: balance;
+}
+
+html.readable-spacing .font-display {
+  letter-spacing: 0.01em;
+}
+
+/*
+ * Full-width page column. Every section uses it, so the whole site shares one left and right edge.
+ * The side margins grow with the window; the cap only applies on very large monitors.
+ */
+.page-shell {
+  width: 100%;
+  max-width: 2880px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3.5vw, 5rem);
+}
+
+/*
+ * The header links replace the menu button only when they fit. The widths are in rem, so larger
+ * text sizes switch to the menu sooner. French labels are longer and need more room.
+ */
+.site-header {
+  container: site-header / inline-size;
+}
+
+.site-nav,
+.site-nav-search-label {
+  display: none;
+}
+
+.site-nav-link {
+  padding: 0.5rem 0.625rem;
+}
+
+.site-menu-button {
+  display: inline-flex;
+}
+
+@container site-header (min-width: 62rem) {
+  html:not(:lang(fr)) .site-nav {
+    display: flex;
+  }
+
+  html:not(:lang(fr)) .site-menu-button {
+    display: none;
+  }
+}
+
+@container site-header (min-width: 68rem) {
+  .site-nav {
+    display: flex;
+  }
+
+  .site-menu-button {
+    display: none;
+  }
+}
+
+@container site-header (min-width: 78rem) {
+  .site-nav {
+    gap: 0.375rem;
+  }
+
+  .site-nav-link {
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .site-nav-search-label {
+    display: inline;
+  }
+}
+
+/* In a layer, so a shadow utility on a dialog or menu still wins. */
+@layer components {
+  .surface-card:is(.rounded-xl, .rounded-2xl) {
+    box-shadow: var(--shadow-card);
+  }
+}
+
+/* Cards that act as one link or button lift on hover. */
+:is(a, button, .group).surface-card.rounded-xl {
+  transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+:is(a, button, .group).surface-card.rounded-xl:hover {
+  border-color: var(--accent-primary);
+  transform: translateY(-2px);
+}
+
+:is(a, button, .group).surface-card.rounded-xl:hover:not(:focus-visible) {
+  box-shadow: var(--shadow-card-hover);
 }
 
 .font-mono-tabular {
-  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

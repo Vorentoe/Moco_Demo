@@ -65,7 +65,7 @@ export function DepartmentsSection({
       id="departments"
       className="py-12 lg:py-16 surface-canvas border-b border-hairline scroll-mt-20"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="page-shell">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink tracking-tight">
@@ -147,13 +147,13 @@ export function DepartmentsSection({
           </div>
         ) : (
           <>
-            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div className="mt-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {visibleDepartments.map((dept) => (
                 <button
                   key={dept.id}
                   type="button"
                   onClick={() => onSelectDepartment(dept.id)}
-                  className="group text-left surface-card border border-hairline rounded-xl px-4 py-3.5 flex items-center justify-between gap-3 transition-colors hover:border-[var(--border-strong)] cursor-pointer min-h-[82px]"
+                  className="group text-left surface-card border border-hairline rounded-xl p-5 flex items-center justify-between gap-3 cursor-pointer"
                 >
                   <div className="min-w-0">
                     <p className="text-sm text-muted-ink">

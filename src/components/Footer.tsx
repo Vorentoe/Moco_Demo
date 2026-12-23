@@ -3,6 +3,7 @@ import mocoOfficialSeal from '../assets/images/moco-official-apple-icon.png';
 import type { TranslationPack } from '../data/translations';
 import type { CivicPolicyType } from './CivicPolicyModal';
 import { routeToPath } from '../lib/routes';
+import { oldSiteUrl } from '../data/oldSiteLinks';
 
 interface FooterProps {
   t: TranslationPack;
@@ -481,7 +482,7 @@ export function Footer({
             <p className="text-primary-ink font-medium">
               {disclaimerStart}
               <a
-                href="https://www.montgomerycountymd.gov"
+                href={oldSiteUrl('home')}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="accent-text underline underline-offset-4 font-semibold"

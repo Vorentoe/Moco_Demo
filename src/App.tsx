@@ -82,6 +82,7 @@ import { PageHelpBar } from './components/PageHelpBar';
 import { PICKUP_NOTICE_ID, pickupNotice } from './utils/pickupNotice';
 import { buildCountyRagChunks } from './utils/countyKnowledgeBuilder';
 import type { SearchResultType } from './utils/portalSearchIndex';
+import { oldSiteUrl } from './data/oldSiteLinks';
 
 function isUnknownDepartment(route: string): boolean {
   return (
@@ -1581,7 +1582,7 @@ export default function App() {
             </span>
           </p>
           <a
-            href="https://www.montgomerycountymd.gov"
+            href={oldSiteUrl('home')}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold underline underline-offset-4 hover:opacity-85 whitespace-nowrap text-current"

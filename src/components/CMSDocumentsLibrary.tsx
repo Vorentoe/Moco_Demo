@@ -272,7 +272,7 @@ export function CMSDocumentsLibrary({
                 type="url"
                 value={editing.fileUrl || ''}
                 onChange={(e) => setEditing({ ...editing, fileUrl: e.target.value })}
-                placeholder="https://www.montgomerycountymd.gov/..."
+                placeholder="https://..."
                 className="w-full min-h-[42px] px-3 rounded-lg surface-canvas border border-hairline text-sm text-primary-ink"
               />
             </div>

@@ -22,6 +22,7 @@ import { useLandOnSection, type PageSection } from '../lib/useLandOnSection';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
+import { oldSiteUrl } from '../data/oldSiteLinks';
 
 interface HousingSupportPageProps {
   language: LanguageCode;
@@ -54,8 +55,7 @@ const DHCA_VISIT = { name: '1401 Rockville Pike, 4th Floor · 240-777-0311' };
 const CALL_311 = { name: '311 · 240-777-0311' };
 
 /** Official pages behind the eviction steps, checked Dec 23, 2026. */
-const HOUSING_STABILIZATION_URL =
-  'https://www.montgomerycountymd.gov/department-health-human-services/about-us/services-end-prevent-homelessness/housing-stabilization-services';
+const HOUSING_STABILIZATION_URL = oldSiteUrl('evictionHelp');
 const COURT_HOUSING_GUIDE_URL = 'https://www.mdcourts.gov/legalhelp/housing';
 
 const EVICTION_STEPS: { title: ToolText; text: ToolText }[] = [

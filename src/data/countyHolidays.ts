@@ -1,3 +1,5 @@
+import { oldSiteUrl } from './oldSiteLinks.ts';
+
 /**
  * Days when county services change their normal hours. Update when the county publishes 2028.
  *
@@ -6,10 +8,8 @@
  * 2027 holidays the county has not published an office list yet, so these are the
  * county holidays on the trash slide page, on the weekday the libraries observe them.
  */
-export const LIBRARY_HOLIDAYS_URL =
-  'https://www.montgomerycountymd.gov/montgomery-county-public-libraries/library-locations/holidays-library-closings';
-export const RIDE_ON_HOLIDAYS_URL =
-  'https://www.montgomerycountymd.gov/department-transportation/holiday-schedules';
+export const LIBRARY_HOLIDAYS_URL = oldSiteUrl('holidaysLibraries');
+export const RIDE_ON_HOLIDAYS_URL = oldSiteUrl('holidaysRideOn');
 
 export interface CountyHoliday {
   name: string;

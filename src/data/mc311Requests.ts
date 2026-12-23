@@ -4,6 +4,7 @@ import {
   OFFICIAL_SERVICE_LINKS,
   type OfficialLink,
 } from './officialLinks.ts';
+import { oldSiteUrl } from './oldSiteLinks.ts';
 
 // County MC311 pages, all checked Dec 22, 2026. Request pages come from the county's list:
 // https://www.montgomerycountymd.gov/mc311-contact-center/mc311-top-services
@@ -11,18 +12,16 @@ export const MC311_PHONE = '240-777-0311';
 export const MC311_ALL_SERVICES_URL = 'https://www3.montgomerycountymd.gov/311/AllDepartments.aspx';
 /** Asks for the request number and the email address given with the request. */
 export const MC311_STATUS_URL = 'https://www3.montgomerycountymd.gov/311/CheckStatus.aspx';
-export const MC311_HOW_TO_URL =
-  'https://www.montgomerycountymd.gov/mc311-contact-center/about-mc311/how-create-request-service';
+export const MC311_HOW_TO_URL = oldSiteUrl('mc311HowTo');
 
-const ABOUT = 'https://www.montgomerycountymd.gov/mc311-contact-center/about-mc311';
 export const MC311_LANGUAGE_PAGES: { lang: string; label: string; url: string }[] = [
-  { lang: 'es', label: 'Español', url: `${ABOUT}/espanol-spanish-mc311-translation-service` },
-  { lang: 'zh', label: '中文', url: `${ABOUT}/chinese-mc311-translation-service` },
-  { lang: 'fr', label: 'Français', url: `${ABOUT}/francais-french-mc311-translation-service` },
-  { lang: 'ko', label: '한국어', url: `${ABOUT}/korean-mc311-translation-service` },
-  { lang: 'vi', label: 'Tiếng Việt', url: `${ABOUT}/vietnamese-mc311-translation-service` },
-  { lang: 'am', label: 'አማርኛ', url: `${ABOUT}/amharic-mc311-translation-service` },
-  { lang: 'ar', label: 'العربية', url: `${ABOUT}/arabic-mc311-translation-service` },
+  { lang: 'es', label: 'Español', url: oldSiteUrl('mc311Spanish') },
+  { lang: 'zh', label: '中文', url: oldSiteUrl('mc311Chinese') },
+  { lang: 'fr', label: 'Français', url: oldSiteUrl('mc311French') },
+  { lang: 'ko', label: '한국어', url: oldSiteUrl('mc311Korean') },
+  { lang: 'vi', label: 'Tiếng Việt', url: oldSiteUrl('mc311Vietnamese') },
+  { lang: 'am', label: 'አማርኛ', url: oldSiteUrl('mc311Amharic') },
+  { lang: 'ar', label: 'العربية', url: oldSiteUrl('mc311Arabic') },
 ];
 
 const request = (label: string, solutionId: string): OfficialLink => ({
@@ -151,7 +150,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     links: [
       {
         label: 'County eviction help and who qualifies',
-        url: 'https://www.montgomerycountymd.gov/department-health-human-services/about-us/services-end-prevent-homelessness/housing-stabilization-services',
+        url: oldSiteUrl('evictionHelp'),
       },
     ],
     phone: '240-777-4550',

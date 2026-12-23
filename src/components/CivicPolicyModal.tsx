@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Accessibility, ExternalLink, FileText, ShieldCheck, X } from 'lucide-react';
+import { oldSiteUrl } from '../data/oldSiteLinks';
 
 export type CivicPolicyType = 'accessibility' | 'privacy' | 'mpia';
 
@@ -129,7 +130,7 @@ export function CivicPolicyModal({
                   Request an accommodation
                 </button>
                 <a
-                  href="https://www.montgomerycountymd.gov/government/policies/accessibility"
+                  href={oldSiteUrl('accessibilityPolicy')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-civic-secondary inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold"
@@ -180,7 +181,7 @@ export function CivicPolicyModal({
               </div>
               <div className="pt-2 flex flex-wrap items-center gap-3">
                 <a
-                  href="https://www.montgomerycountymd.gov/government/policies/privacy-policy"
+                  href={oldSiteUrl('privacyPolicy')}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn-civic-primary inline-flex items-center gap-1.5 min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold"

@@ -1265,7 +1265,7 @@ export function StaffCMSPage({
                             </div>
 
                             <label className="block text-xs font-medium text-muted-ink space-y-1">
-                              <span>Or paste an HTTPS photo URL (e.g., assets.montgomerycountymd.gov)</span>
+                              <span>Or paste an HTTPS photo URL</span>
                               <input
                                 type="url"
                                 maxLength={500}
@@ -2041,7 +2041,7 @@ export function StaffCMSPage({
                             heroImage: e.target.value.trim() || editingDept.heroImage,
                           })
                         }
-                        placeholder="https://www.montgomerycountymd.gov/media/..."
+                        placeholder="https://..."
                         className="w-full min-h-[40px] px-3 rounded-lg surface-canvas border border-hairline text-xs sm:text-sm text-primary-ink"
                       />
                     </label>

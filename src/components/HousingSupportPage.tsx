@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -14,11 +14,13 @@ import {
 } from 'lucide-react';
 
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { useLandOnSection, type PageSection } from '../lib/useLandOnSection';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface HousingSupportPageProps {
+  section?: PageSection | null;
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
   visualEditMode?: boolean;
@@ -181,6 +183,7 @@ function getComplaintSteps(
 }
 
 export function HousingSupportPage({
+  section,
   hubMedia,
   heroOverride,
   visualEditMode = false,
@@ -204,10 +207,7 @@ export function HousingSupportPage({
   const [proposedRent, setProposedRent] = useState('1920');
   const [isStabilized, setIsStabilized] = useState<'yes' | 'no' | 'unsure'>('yes');
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    headingRef.current?.focus();
-  }, []);
+  useLandOnSection(section, headingRef);
 
   const complaintResults = useMemo(
     () => getComplaintSteps(issue, municipality, propertyType, toldLandlord),

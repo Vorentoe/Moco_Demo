@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,6 +10,7 @@ import {
   Search,
 } from 'lucide-react';
 import { OfficialSourceLink } from './OfficialSourceLink';
+import { useLandOnSection, type PageSection } from '../lib/useLandOnSection';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { findPrograms } from '../data/benefitLimits';
@@ -18,6 +19,7 @@ import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface HHSPageProps {
+  section?: PageSection | null;
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
   visualEditMode?: boolean;
@@ -125,6 +127,7 @@ function OfficialLink({ href, children }: { href: string; children: string }) {
 }
 
 export function HHSPage({
+  section,
   hubMedia,
   heroOverride,
   visualEditMode = false,
@@ -156,10 +159,7 @@ export function HHSPage({
   const [hasChildUnder5, setHasChildUnder5] = useState(false);
   const [isPregnant, setIsPregnant] = useState(false);
 
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    headingRef.current?.focus();
-  }, []);
+  useLandOnSection(section, headingRef);
 
   const answers = useMemo<SiteAnswer[]>(() => {
     if (!question.trim() || question.trim().length < 3) return [];

@@ -30,6 +30,20 @@ export interface TranslationPack {
   searchAria: string;
   popularTasks: string;
   noResults: string;
+  toolsHeading: string;
+  toolsSubheading: string;
+  toolPickupTitle: string;
+  toolPickupMeta: string;
+  toolBenefitsTitle: string;
+  toolBenefitsMeta: string;
+  toolRentTitle: string;
+  toolRentMeta: string;
+  toolMedicaidTitle: string;
+  toolMedicaidMeta: string;
+  toolComplaintTitle: string;
+  toolComplaintMeta: string;
+  toolCouncilTitle: string;
+  toolCouncilMeta: string;
   hubsHeading: string;
   hubHhsTitle: string;
   hubHhsMeta: string;
@@ -284,6 +298,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Search Montgomery County services, departments, news, and events',
     popularTasks: 'Common tasks',
     noResults: 'No matching county resources found. Try another keyword or contact MC311.',
+    toolsHeading: 'Tools for residents',
+    toolsSubheading: 'Enter an address or answer a few questions to get an answer for your situation. No sign-in needed.',
+    toolPickupTitle: 'When is my trash and recycling pickup?',
+    toolPickupMeta: 'Enter your street address',
+    toolBenefitsTitle: 'What benefits could my household get?',
+    toolBenefitsMeta: 'Enter household size and income',
+    toolRentTitle: 'Is my rent increase allowed?',
+    toolRentMeta: 'Enter your current and new rent',
+    toolMedicaidTitle: 'Do the Medicaid work rules apply to me?',
+    toolMedicaidMeta: '3 questions, about 3 minutes',
+    toolComplaintTitle: 'Where do I file a housing complaint?',
+    toolComplaintMeta: '4 questions, about 1 minute',
+    toolCouncilTitle: 'Who is my councilmember?',
+    toolCouncilMeta: 'Opens the county’s district map in a new tab',
     hubsHeading: 'Browse by topic',
     hubHhsTitle: 'Food, Health & Bills (HHS)',
     hubHhsMeta: 'SNAP · Medicaid rules · Energy aid',
@@ -575,6 +603,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Buscar servicios, departamentos, noticias y eventos del Condado de Montgomery',
     popularTasks: 'Tareas frecuentes',
     noResults: 'No se encontraron resultados. Intente otra palabra o llame al 311 (MC311).',
+    toolsHeading: 'Herramientas para residentes',
+    toolsSubheading: 'Escriba una dirección o responda unas preguntas para obtener una respuesta según su situación. No necesita iniciar sesión.',
+    toolPickupTitle: '¿Cuándo recogen mi basura y reciclaje?',
+    toolPickupMeta: 'Escriba su dirección',
+    toolBenefitsTitle: '¿Qué beneficios podría recibir mi hogar?',
+    toolBenefitsMeta: 'Indique el tamaño del hogar y los ingresos',
+    toolRentTitle: '¿Está permitido mi aumento de alquiler?',
+    toolRentMeta: 'Indique su alquiler actual y el nuevo',
+    toolMedicaidTitle: '¿Se me aplican las reglas de trabajo de Medicaid?',
+    toolMedicaidMeta: '3 preguntas, unos 3 minutos',
+    toolComplaintTitle: '¿Dónde presento una queja de vivienda?',
+    toolComplaintMeta: '4 preguntas, alrededor de 1 minuto',
+    toolCouncilTitle: '¿Quién es mi concejal?',
+    toolCouncilMeta: 'Abre el mapa de distritos del condado en otra pestaña',
     hubsHeading: 'Explorar por tema',
     hubHhsTitle: 'Alimentos, Salud y Facturas (HHS)',
     hubHhsMeta: 'SNAP · Medicaid · Ayuda de energía',
@@ -866,6 +908,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Rechercher des services, départements, actualités et événements du comté de Montgomery',
     popularTasks: 'Tâches courantes',
     noResults: 'Aucun résultat trouvé. Essayez un autre mot-clé ou appelez le 311 (MC311).',
+    toolsHeading: 'Outils pour les résidents',
+    toolsSubheading: 'Saisissez une adresse ou répondez à quelques questions pour obtenir une réponse adaptée à votre situation. Aucune connexion requise.',
+    toolPickupTitle: 'Quand passe la collecte des déchets et du recyclage ?',
+    toolPickupMeta: 'Saisissez votre adresse',
+    toolBenefitsTitle: 'À quelles aides mon foyer pourrait-il avoir droit ?',
+    toolBenefitsMeta: 'Indiquez la taille du foyer et les revenus',
+    toolRentTitle: 'Mon augmentation de loyer est-elle autorisée ?',
+    toolRentMeta: 'Indiquez votre loyer actuel et le nouveau',
+    toolMedicaidTitle: 'Les règles de travail de Medicaid me concernent-elles ?',
+    toolMedicaidMeta: '3 questions, environ 3 minutes',
+    toolComplaintTitle: 'Où déposer une plainte concernant mon logement ?',
+    toolComplaintMeta: '4 questions, environ 1 minute',
+    toolCouncilTitle: 'Qui est mon conseiller de comté ?',
+    toolCouncilMeta: 'Ouvre la carte des districts du comté dans un nouvel onglet',
     hubsHeading: 'Parcourir par thème',
     hubHhsTitle: 'Alimentation, Santé et Factures (HHS)',
     hubHhsMeta: 'SNAP · Medicaid · Aide énergie',
@@ -1157,6 +1213,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: '搜索蒙哥马利县的服务、部门、新闻与活动',
     popularTasks: '常用服务',
     noResults: '未找到相关结果。请更换关键词或拨打 311（MC311）。',
+    toolsHeading: '居民工具',
+    toolsSubheading: '输入地址或回答几个问题，即可获得适合您情况的答案。无需登录。',
+    toolPickupTitle: '我家的垃圾和回收物哪天收？',
+    toolPickupMeta: '输入您的街道地址',
+    toolBenefitsTitle: '我家可能获得哪些福利？',
+    toolBenefitsMeta: '输入家庭人数和收入',
+    toolRentTitle: '我的房租涨幅是否合规？',
+    toolRentMeta: '输入目前租金和新租金',
+    toolMedicaidTitle: 'Medicaid 工作规定适用于我吗？',
+    toolMedicaidMeta: '3 个问题，约 3 分钟',
+    toolComplaintTitle: '住房投诉应向哪里提交？',
+    toolComplaintMeta: '4 个问题，约 1 分钟',
+    toolCouncilTitle: '我的县议员是谁？',
+    toolCouncilMeta: '在新标签页中打开县选区地图',
     hubsHeading: '按主题浏览',
     hubHhsTitle: '食品、健康与补助 (HHS)',
     hubHhsMeta: 'SNAP · Medicaid（医疗补助）规则 · 能源补助',

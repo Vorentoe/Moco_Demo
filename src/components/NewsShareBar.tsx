@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Check, Link2, Mail, Share2 } from 'lucide-react';
+import { routeToPath } from '../lib/routes';
 import type { NewsItem } from '../types/county';
 
 interface NewsShareBarProps {
@@ -8,11 +9,7 @@ interface NewsShareBarProps {
 }
 
 export function getNewsArticleShareUrl(articleId: string): string {
-  if (typeof window === 'undefined') {
-    return `#news-events/${encodeURIComponent(articleId)}`;
-  }
-  const base = `${window.location.origin}${window.location.pathname}`;
-  return `${base}#news-events/${encodeURIComponent(articleId)}`;
+  return window.location.origin + routeToPath(`#news-events/${encodeURIComponent(articleId)}`);
 }
 
 export function NewsShareBar({ article, compact = false }: NewsShareBarProps) {

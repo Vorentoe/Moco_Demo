@@ -23,8 +23,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   handleReload = () => {
     this.setState({ hasError: false, message: '' });
-    window.location.hash = '#top';
-    window.location.reload();
+    window.location.assign('/');
   };
 
   render() {

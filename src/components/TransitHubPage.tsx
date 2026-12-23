@@ -14,9 +14,11 @@ import type { CountyService } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { ResidentCollectionLinks } from './ResidentPageView';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface TransitHubPageProps {
+  onNavigate: (route: string) => void;
   services: CountyService[];
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
@@ -82,6 +84,7 @@ const ROAD_REPORT_ACTIONS = [
 ];
 
 export function TransitHubPage({
+  onNavigate,
   services,
   hubMedia,
   heroOverride,
@@ -250,6 +253,13 @@ export function TransitHubPage({
       </section>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-14">
+        <section className="space-y-5">
+          <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
+            Find a bus route or parking
+          </h2>
+          <ResidentCollectionLinks kinds={['bus-route', 'parking']} onNavigate={onNavigate} />
+        </section>
+
         {/* Visual Programs Showcase */}
         <section className="space-y-5">
           <div className="max-w-2xl">

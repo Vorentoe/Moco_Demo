@@ -8,7 +8,9 @@ import { createCollectionDayRouter } from './server/collectionDay.ts';
 import { createDataRouter } from './server/dataApi.ts';
 import { createPool } from './server/db.ts';
 import { createFeedbackAlerts } from './server/feedbackAlerts.ts';
+import { createRedirects } from './server/redirects.ts';
 import { createWeatherAlertsRouter } from './server/weatherAlerts.ts';
+import { isPagePath } from './src/lib/routes.ts';
 import { safeHref, todayLine, verifiedPhone } from './src/utils/aiReplyChecks.ts';
 
 const PORT = Number(process.env.PORT || 3000);
@@ -250,10 +252,11 @@ async function startServer() {
   const { projectId } = JSON.parse(fs.readFileSync('firebase-applet-config.json', 'utf8')) as {
     projectId: string;
   };
+  const pool = databaseUrl ? createPool(databaseUrl) : null;
   app.use(
     '/api/data',
     createDataRouter({
-      pool: databaseUrl ? createPool(databaseUrl) : null,
+      pool,
       verifyToken: createFirebaseVerifier(projectId),
       alerts: createFeedbackAlerts(process.env),
     }),
@@ -511,6 +514,8 @@ async function startServer() {
     }
   });
 
+  app.use(createRedirects(pool));
+
   if (!isProduction) {
     const viteReady = import('vite').then(({ createServer: createViteServer }) =>
       createViteServer({
@@ -535,9 +540,12 @@ async function startServer() {
   } else {
     const distDir = path.resolve(process.cwd(), 'dist');
     app.use(express.static(distDir));
-    app.get(/.*/, (_req, res) => {
+    app.get(/.*/, (req, res) => {
       const indexFile = path.join(distDir, 'index.html');
       if (fs.existsSync(indexFile)) {
+        // The app shows its "page not found" message; the status tells search engines.
+        if (res.locals.gone) res.status(410);
+        else if (!isPagePath(req.path)) res.status(404);
         res.sendFile(indexFile);
       } else {
         res.status(404).send('Build output not found.');

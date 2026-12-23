@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import type pg from 'pg';
@@ -12,9 +13,15 @@ import {
 } from './auth.ts';
 import { ensureSchema, fromRow, toSqlValue, type Row } from './db.ts';
 import { getCollection, isValidId, recordProblem, toColumn, type CollectionSpec } from './schema.ts';
+import { contactHref } from '../src/utils/feedback.ts';
 
 const MAX_ROWS = 200;
 const MAX_WRITES = 20;
+
+const FEEDBACK_WINDOW_MS = 60 * 60_000;
+const FEEDBACK_PER_VISITOR = 5;
+/** Across everyone, so a flood cannot fill the database. */
+const FEEDBACK_PER_HOUR = 100;
 
 class ApiError extends Error {
   status: number;
@@ -66,6 +73,8 @@ function canCreate(access: Access, spec: CollectionSpec, id: string, data: Row):
       return isEditorFor(access, data.departmentId);
     case 'audit':
       return isStaffOrAdmin(access);
+    case 'feedback':
+      return false; // POST /feedback only, which has its own limits
     case 'staff-request':
       return access.identity?.uid === id && data.status === 'pending';
   }
@@ -80,7 +89,7 @@ function canUpdate(
 ): boolean {
   if (spec.policy === 'audit') return false;
   if (access.isAdmin) return true;
-  if (spec.policy === 'admin' || spec.policy === 'staff-request') return false;
+  if (spec.policy === 'admin' || spec.policy === 'staff-request' || spec.policy === 'feedback') return false;
   // Only an admin can reopen or adjust archived content.
   if (existing.status === 'archived') return false;
   if (spec.policy === 'own-department') return isEditorFor(access, id);
@@ -249,6 +258,62 @@ export function createDataRouter(options: { pool: pg.Pool | null; verifyToken: T
         records: found.rows.map((row) => fromRow(spec, row)),
         ...(archived ? { archivedIds: archived.rows.map((row) => row.id) } : {}),
       });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Recent sends per visitor, kept in memory only: addresses are never stored.
+  const recentSends = new Map<string, number[]>();
+  function visitorSends(req: Request): number[] {
+    const now = Date.now();
+    for (const [key, times] of recentSends) {
+      if (now - times[times.length - 1] > FEEDBACK_WINDOW_MS) recentSends.delete(key);
+    }
+    // Railway puts the visitor's address in X-Real-IP; the socket is its proxy.
+    const visitor = (req.get('x-real-ip') || req.socket.remoteAddress || 'unknown').slice(0, 64);
+    const times = (recentSends.get(visitor) ?? []).filter((t) => now - t < FEEDBACK_WINDOW_MS);
+    if (times.length >= FEEDBACK_PER_VISITOR) throw new ApiError(429, 'Too many notes. Please try again later.');
+    times.push(now);
+    recentSends.set(visitor, times);
+    return times;
+  }
+
+  // The only write open to the public. It can add a note, never read or change one.
+  router.post('/feedback', async (req, res, next) => {
+    try {
+      const body = (req.body ?? {}) as Row;
+      const spec = getCollection('page_feedback')!;
+      const str = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+      const contact = str(body.contact);
+      const data: Row = {
+        pageKey: str(body.pageKey),
+        pageLabel: str(body.pageLabel),
+        language: str(body.language),
+        message: str(body.message),
+        contact: contact || null,
+        status: 'new',
+      };
+      assertValid(spec, data);
+      if (contact && !contactHref(contact)) throw new ApiError(400, 'Enter an email address or a phone number.');
+      const db = await getPool();
+      const times = visitorSends(req);
+      try {
+        const recent = await db.query(
+          `SELECT count(*)::int AS n FROM "page_feedback" WHERE "created_at" > now() - interval '1 hour'`,
+        );
+        if (recent.rows[0].n >= FEEDBACK_PER_HOUR) throw new ApiError(429, 'Too many notes. Please try again later.');
+        const fields = Object.keys(data);
+        await db.query(
+          `INSERT INTO "page_feedback" ("id", ${fields.map((f) => `"${toColumn(f)}"`).join(', ')})
+           VALUES ($1, ${fields.map((_, i) => `$${i + 2}`).join(', ')})`,
+          [randomUUID(), ...Object.values(data)],
+        );
+      } catch (err) {
+        times.pop(); // a note that was not saved does not count against the visitor
+        throw err;
+      }
+      res.status(201).json({ ok: true });
     } catch (err) {
       next(err);
     }

@@ -296,3 +296,68 @@ test('sign-in tokens must be signed for this Firebase project', async () => {
   await assert.rejects(async () => verify(await sign(good.privateKey, 'another')));
   await assert.rejects(async () => verify(await sign(good.privateKey, 'proj', '-1h')));
 });
+
+test('residents can send feedback, and only admins can read or manage it', async () => {
+  people.stranger = { uid: 'stranger', email: 's@example.com', emailVerified: true };
+  people.central = { uid: 'central', email: 'c@example.com', emailVerified: true };
+  // Someone who edits for every department is still not an admin.
+  assert.equal((await commit('boss', create('staff_users', 'central', staff({ departmentId: 'ALL' })))).status, 200);
+  const note = {
+    pageKey: 'transit', pageLabel: 'Transit', language: 'en',
+    message: 'The bus map link is broken', contact: 'resident@example.com',
+  };
+  const send = async (body: object, ip: string) => {
+    const res = await fetch(`${base}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': ip },
+      body: JSON.stringify(body),
+    });
+    return res.status;
+  };
+  // Extra fields are ignored, so nobody can preset the status or a staff note.
+  assert.equal(await send({ ...note, status: 'done', staffNote: 'x' }, 'a'), 201);
+  assert.equal(await send({ ...note, contact: '' }, 'a'), 201);
+  for (const bad of [{ message: ' ' }, { message: 'x'.repeat(1001) }, { contact: 'call me' }, { language: 'xx' }, { message: 5 }]) {
+    assert.equal(await send({ ...note, ...bad }, 'a'), 400, JSON.stringify(bad));
+  }
+
+  for (const who of [null, 'stranger', 'central', 'spoof', 'dotEditor', 'dotReviewer', 'inactive']) {
+    assert.equal((await call(who, '/page_feedback?all=1')).status, 403, String(who));
+    assert.equal((await call(who, '/page_feedback')).status, 403, String(who));
+  }
+  const { records } = (await call('boss', '/page_feedback?all=1')).body;
+  assert.equal(records.length, 2);
+  const first = records.find((r: any) => r.contact);
+  assert.equal(first.status, 'new');
+  assert.equal(first.staffNote, undefined);
+
+  const change = { status: 'done', staffNote: 'Fixed the link', handledByName: 'Boss' };
+  for (const who of ['stranger', 'central', 'dotEditor']) {
+    assert.equal((await commit(who, update('page_feedback', first.id, change))).status, 403);
+    assert.equal((await commit(who, remove('page_feedback', first.id))).status, 403);
+  }
+  assert.equal((await commit('boss', update('page_feedback', first.id, { message: 'edited' }))).status, 403);
+  assert.equal((await commit('boss', create('page_feedback', 'x', { ...note, status: 'new' }))).status, 403);
+  assert.equal((await commit('boss', update('page_feedback', first.id, change))).status, 200);
+  const after = (await call('boss', '/page_feedback?all=1')).body.records;
+  assert.equal(after[1].id, first.id, 'finished notes come last');
+  assert.equal((await commit('boss', remove('page_feedback', first.id))).status, 200);
+});
+
+test('feedback is limited per visitor and overall', async () => {
+  const send = async (ip: string) =>
+    (await fetch(`${base}/feedback`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Real-IP': ip },
+      body: JSON.stringify({ pageKey: 'home', pageLabel: 'Home', language: 'es', message: 'Hola', contact: '' }),
+    })).status;
+  const mine = [];
+  for (let i = 0; i < 6; i++) mine.push(await send('b'));
+  assert.deepEqual(mine, [201, 201, 201, 201, 201, 429]);
+  assert.equal(await send('c'), 201);
+  await pool.query(
+    `INSERT INTO "page_feedback" ("id", "page_key", "page_label", "language", "message", "status")
+     SELECT 'bulk-' || i, 'home', 'Home', 'en', 'bulk', 'new' FROM generate_series(1, 100) i`,
+  );
+  assert.equal(await send('d'), 429);
+});

@@ -239,6 +239,14 @@ export interface TranslationPack {
   pageHelpYesReply: string;
   pageHelpNoReply: string;
   pageHelpMc311: string;
+  feedbackMessageLabel: string;
+  feedbackHint: string;
+  feedbackContactLabel: string;
+  feedbackContactError: string;
+  feedbackSend: string;
+  feedbackSending: string;
+  feedbackSent: string;
+  feedbackFailed: string;
   mobileHome: string;
   mobileServices: string;
   mobileSchedule: string;
@@ -546,6 +554,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: 'Glad it helped.',
     pageHelpNoReply: 'MC311 can help. Call 311 or 240-777-0311, Monday to Friday, 7 AM to 7 PM.',
     pageHelpMc311: 'See online requests and phone numbers',
+    feedbackMessageLabel: 'What was missing or unclear?',
+    feedbackHint: 'This goes to the team that runs this demo site, not to MC311. Please leave out Social Security numbers, account numbers and medical details.',
+    feedbackContactLabel: 'Email or phone, if you want a reply (optional)',
+    feedbackContactError: 'Enter an email address, or a phone number with area code.',
+    feedbackSend: 'Send note',
+    feedbackSending: 'Sending…',
+    feedbackSent: 'Thank you. Your note was sent to the site team.',
+    feedbackFailed: 'Your note was not sent. Please try again later. For help now, call 311.',
     mobileHome: 'Home',
     mobileServices: 'Services',
     mobileSchedule: 'Schedule',
@@ -851,6 +867,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: 'Nos alegra haberle ayudado.',
     pageHelpNoReply: 'El MC311 puede ayudarle. Llame al 311 o al 240-777-0311, de lunes a viernes, de 7 a. m. a 7 p. m. Presione 2 para español.',
     pageHelpMc311: 'Ver solicitudes en línea y teléfonos',
+    feedbackMessageLabel: '¿Qué faltaba o no quedó claro?',
+    feedbackHint: 'Esto llega al equipo que administra este sitio de demostración, no al MC311. No incluya números de Seguro Social, números de cuenta ni datos médicos.',
+    feedbackContactLabel: 'Correo electrónico o teléfono, si desea una respuesta (opcional)',
+    feedbackContactError: 'Escriba un correo electrónico o un número de teléfono con código de área.',
+    feedbackSend: 'Enviar nota',
+    feedbackSending: 'Enviando…',
+    feedbackSent: 'Gracias. Su nota se envió al equipo del sitio.',
+    feedbackFailed: 'Su nota no se envió. Inténtelo de nuevo más tarde. Si necesita ayuda ahora, llame al 311.',
     mobileHome: 'Inicio',
     mobileServices: 'Servicios',
     mobileSchedule: 'Horario',
@@ -1156,6 +1180,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: 'Ravis d’avoir pu vous aider.',
     pageHelpNoReply: 'Le MC311 peut vous aider. Appelez le 311 ou le 240-777-0311, du lundi au vendredi, de 7 h à 19 h. Restez en ligne et demandez un interprète.',
     pageHelpMc311: 'Voir les demandes en ligne et les numéros',
+    feedbackMessageLabel: 'Qu’est-ce qui manquait ou n’était pas clair ?',
+    feedbackHint: 'Ce message est envoyé à l’équipe qui gère ce site de démonstration, et non au MC311. N’indiquez pas de numéro de sécurité sociale, de numéro de compte ni d’informations médicales.',
+    feedbackContactLabel: 'E-mail ou téléphone, si vous souhaitez une réponse (facultatif)',
+    feedbackContactError: 'Saisissez une adresse e-mail ou un numéro de téléphone avec l’indicatif régional.',
+    feedbackSend: 'Envoyer',
+    feedbackSending: 'Envoi en cours…',
+    feedbackSent: 'Merci. Votre message a été envoyé à l’équipe du site.',
+    feedbackFailed: 'Votre message n’a pas été envoyé. Réessayez plus tard. Pour obtenir de l’aide maintenant, appelez le 311.',
     mobileHome: 'Accueil',
     mobileServices: 'Services',
     mobileSchedule: 'Collecte',
@@ -1456,6 +1488,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: '很高兴能帮到您。',
     pageHelpNoReply: 'MC311 可以帮助您。请拨打 311 或 240-777-0311，周一至周五，上午 7 点至晚上 7 点。请不要挂断，并要求提供口译员。',
     pageHelpMc311: '查看在线请求和电话号码',
+    feedbackMessageLabel: '缺少什么内容，或者哪里不清楚？',
+    feedbackHint: '此留言会发送给本演示网站的管理团队，而不是 MC311。请勿填写社会安全号码、账号或医疗信息。',
+    feedbackContactLabel: '如需回复，请留下电子邮箱或电话（选填）',
+    feedbackContactError: '请输入电子邮箱，或带区号的电话号码。',
+    feedbackSend: '发送留言',
+    feedbackSending: '正在发送…',
+    feedbackSent: '谢谢。您的留言已发送给网站团队。',
+    feedbackFailed: '您的留言未能发送，请稍后再试。如需立即获得帮助，请拨打 311。',
     mobileHome: '首页',
     mobileServices: '服务',
     mobileSchedule: '收运日',

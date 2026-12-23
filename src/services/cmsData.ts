@@ -27,6 +27,7 @@ import type {
 } from '../types/cms';
 import type { EventCategory, ServiceCategory } from '../types/county';
 import type { StaffRole } from '../components/FirebaseProvider';
+import type { FeedbackStatus } from '../utils/feedback';
 import { isValidHttpsImageUrl, resolveMediaImageSrc, resolveNewsImageSrc } from '../lib/countyMedia';
 
 // Defensive payload limits kept in step with server/schema.ts, which enforces them
@@ -1059,6 +1060,65 @@ export async function loadAdminStaffDirectory(): Promise<{
     return { staff, requests };
   } catch (err) {
     handleDataError(err, OperationType.LIST, 'staff_users');
+  }
+}
+
+export interface FeedbackRecord {
+  id: string;
+  pageLabel: string;
+  language: string;
+  message: string;
+  contact: string;
+  status: FeedbackStatus;
+  staffNote: string;
+  handledByName: string;
+  createdAtLabel: string;
+  updatedAtLabel: string;
+}
+
+export async function loadFeedback(): Promise<FeedbackRecord[]> {
+  try {
+    const rows = await listRecords('page_feedback', { all: true, limit: 200 });
+    return rows.map((d) => ({
+      id: d.id,
+      pageLabel: String(d.pageLabel || ''),
+      language: String(d.language || 'en'),
+      message: String(d.message || ''),
+      contact: String(d.contact || ''),
+      status: d.status as FeedbackStatus,
+      staffNote: String(d.staffNote || ''),
+      handledByName: String(d.handledByName || ''),
+      createdAtLabel: formatTs(d.createdAt),
+      updatedAtLabel: formatTs(d.updatedAt),
+    }));
+  } catch (err) {
+    handleDataError(err, OperationType.LIST, 'page_feedback');
+  }
+}
+
+export async function updateFeedback(
+  id: string,
+  status: FeedbackStatus,
+  staffNote: string,
+  staffName: string,
+): Promise<void> {
+  try {
+    await saveRecord(
+      'page_feedback',
+      id,
+      { status, staffNote: clip(staffNote, 1000), handledByName: clip(staffName, 120, 'Staff') },
+      true,
+    );
+  } catch (err) {
+    handleDataError(err, OperationType.UPDATE, `page_feedback/${id}`);
+  }
+}
+
+export async function deleteFeedback(id: string): Promise<void> {
+  try {
+    await deleteRecord('page_feedback', id);
+  } catch (err) {
+    handleDataError(err, OperationType.DELETE, `page_feedback/${id}`);
   }
 }
 

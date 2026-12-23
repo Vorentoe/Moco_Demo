@@ -169,6 +169,7 @@ export function StaffCMSPage({
   const [staffDirLoading, setStaffDirLoading] = useState(false);
   const [requestRoleChoices, setRequestRoleChoices] = useState<Record<string, StaffRole>>({});
   const [feedback, setFeedback] = useState<FeedbackRecord[]>([]);
+  const [feedbackEmails, setFeedbackEmails] = useState(false);
   const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
@@ -249,7 +250,9 @@ export function StaffCMSPage({
   const reloadFeedback = useCallback(async () => {
     setFeedbackLoading(true);
     try {
-      setFeedback(await loadFeedback());
+      const { items, emailAlerts } = await loadFeedback();
+      setFeedback(items);
+      setFeedbackEmails(emailAlerts);
     } catch (err) {
       reportError(err);
     } finally {
@@ -2193,6 +2196,7 @@ export function StaffCMSPage({
           <CMSFeedbackInbox
             items={feedback}
             loading={feedbackLoading}
+            emailAlerts={feedbackEmails}
             staffName={actor.displayName}
             onReload={reloadFeedback}
             onFlash={flash}

@@ -2,6 +2,7 @@ import { ArrowUp, ExternalLink, Phone } from 'lucide-react';
 import mocoOfficialSeal from '../assets/images/moco-official-apple-icon.png';
 import type { TranslationPack } from '../data/translations';
 import type { CivicPolicyType } from './CivicPolicyModal';
+import { routeToPath } from '../lib/routes';
 
 interface FooterProps {
   t: TranslationPack;
@@ -58,7 +59,7 @@ export function Footer({
   return (
     <footer className="surface-card pt-12 pb-24 md:pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-hairline">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 pb-10 max-sm:[&>:first-child]:col-span-2 max-sm:[&>:last-child]:col-span-2 border-b border-hairline">
           {/* Column 1: County Identity, Direct Contacts & Official Socials */}
           <div className="sm:col-span-2 lg:col-span-1 space-y-4">
             <div className="flex items-center gap-2.5">
@@ -146,8 +147,9 @@ export function Footer({
             <ul className="space-y-1.5 text-sm text-secondary-ink">
               <li>
                 <a
-                  href="#services"
+                  href={routeToPath('#services')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#services');
                   }}
@@ -158,8 +160,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#hhs"
+                  href={routeToPath('#hhs')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#hhs');
                   }}
@@ -170,8 +173,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#housing"
+                  href={routeToPath('#housing')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#housing');
                   }}
@@ -182,8 +186,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#business"
+                  href={routeToPath('#business')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#business');
                   }}
@@ -194,8 +199,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#transit"
+                  href={routeToPath('#transit')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#transit');
                   }}
@@ -206,8 +212,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#parks-rec"
+                  href={routeToPath('#parks-rec')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#parks-rec');
                   }}
@@ -218,8 +225,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#schedule"
+                  href={routeToPath('#schedule')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#schedule');
                   }}
@@ -230,8 +238,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#mc311"
+                  href={routeToPath('#mc311')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onOpenMC311();
                   }}
@@ -242,8 +251,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#business"
+                  href={routeToPath('#business')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#business');
                   }}
@@ -261,8 +271,9 @@ export function Footer({
             <ul className="space-y-1.5 text-sm text-secondary-ink">
               <li>
                 <a
-                  href="#government-hub"
+                  href={routeToPath('#government-hub')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#government-hub');
                   }}
@@ -273,8 +284,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#voting"
+                  href={routeToPath('#voting')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#voting');
                   }}
@@ -285,8 +297,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#departments"
+                  href={routeToPath('#departments')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#departments');
                   }}
@@ -297,8 +310,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#search"
+                  href={routeToPath('#search')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#search');
                   }}
@@ -309,8 +323,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#search?type=document"
+                  href={routeToPath('#search?type=document')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#search?type=document');
                   }}
@@ -321,8 +336,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#news-events"
+                  href={routeToPath('#news-events')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#news-events');
                   }}
@@ -333,8 +349,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#alerts"
+                  href={routeToPath('#alerts')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#alerts');
                   }}
@@ -354,8 +371,9 @@ export function Footer({
               </li>
               <li>
                 <a
-                  href="#government-hub"
+                  href={routeToPath('#government-hub')}
                   onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate('#government-hub');
                   }}
@@ -478,8 +496,9 @@ export function Footer({
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <a
-              href="#staff-cms"
+              href={routeToPath('#staff-cms')}
               onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                 e.preventDefault();
                 onNavigate('#staff-cms');
               }}

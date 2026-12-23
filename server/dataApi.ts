@@ -11,6 +11,7 @@ import {
   type Access,
   type TokenVerifier,
 } from './auth.ts';
+import type { FeedbackAlerts } from './feedbackAlerts.ts';
 import { ensureSchema, fromRow, toSqlValue, type Row } from './db.ts';
 import { getCollection, isValidId, recordProblem, toColumn, type CollectionSpec } from './schema.ts';
 import { contactHref } from '../src/utils/feedback.ts';
@@ -177,8 +178,12 @@ async function deleteRecord(client: pg.PoolClient, access: Access, w: Write, spe
   await client.query(`DELETE FROM "${w.collection}" WHERE "id" = $1`, [w.id]);
 }
 
-export function createDataRouter(options: { pool: pg.Pool | null; verifyToken: TokenVerifier }) {
-  const { pool, verifyToken } = options;
+export function createDataRouter(options: {
+  pool: pg.Pool | null;
+  verifyToken: TokenVerifier;
+  alerts?: FeedbackAlerts;
+}) {
+  const { pool, verifyToken, alerts } = options;
   const router = express.Router();
 
   // Tables are created on first use and retried after a failure, so a database
@@ -224,6 +229,7 @@ export function createDataRouter(options: { pool: pg.Pool | null; verifyToken: T
       res.json({
         isAdmin: access.isAdmin,
         profile: found.rows[0] ? fromRow(spec, found.rows[0]) : null,
+        ...(access.isAdmin ? { feedbackAlerts: alerts?.configured ?? false } : {}),
       });
     } catch (err) {
       next(err);
@@ -313,6 +319,7 @@ export function createDataRouter(options: { pool: pg.Pool | null; verifyToken: T
         times.pop(); // a note that was not saved does not count against the visitor
         throw err;
       }
+      alerts?.noteArrived();
       res.status(201).json({ ok: true });
     } catch (err) {
       next(err);

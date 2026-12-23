@@ -51,3 +51,22 @@ export function nextPickup(day: Weekday, today = countyToday()): NextPickup | nu
   }
   return null;
 }
+
+export interface PickupChange {
+  holiday: string;
+  /** Day the holiday falls on. Pickups from this day on move one day later. */
+  from: Weekday;
+  /** Saturday of that week, when the last moved pickup happens. */
+  lastPickup: string;
+}
+
+/** Holiday weeks that change pickups soon, dropped once the last moved pickup has passed. */
+export function upcomingPickupChanges(today = countyToday(), daysAhead = 10): PickupChange[] {
+  return SLIDE_HOLIDAYS.flatMap((holiday) => {
+    const lastPickup = addDays(mondayOf(holiday), 5);
+    if (lastPickup < today || holiday > addDays(today, daysAhead)) return [];
+    const index = new Date(`${holiday}T00:00:00Z`).getUTCDay() - 1;
+    const from = (Object.keys(DAY_INDEX) as Weekday[]).find((day) => DAY_INDEX[day] === index);
+    return from ? [{ holiday, from, lastPickup }] : [];
+  });
+}

@@ -8,6 +8,7 @@ import type {
 } from '../types/county';
 import type { Mc311Topic } from '../data/mc311Topics';
 import { buildMc311Documents, scoreMc311Topic } from './mc311Search';
+import { RESIDENT_COLLECTIONS, RESIDENT_PAGES } from '../data/residentPages.ts';
 import { dropForeignFiller, foldForSearch, translateSearch, type TranslatedSearch } from './searchTerms';
 
 export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 'event' | 'hub' | 'alert' | 'mc311';
@@ -225,6 +226,30 @@ export function buildUnifiedSearchIndex(input: {
     docs.push({
       ...hub,
       searchText: `${hub.title} ${hub.summary} ${hub.departmentName} ${hub.metaLine}`.toLowerCase(),
+    });
+  }
+
+  for (const page of [...RESIDENT_COLLECTIONS, ...RESIDENT_PAGES]) {
+    const details =
+      page.kind === 'bus-route' && 'stops' in page
+        ? `ride on bus ${page.stops.join(' ')}`
+        : page.kind === 'parking' && 'address' in page
+          ? `parking garage ${page.area} ${page.address}`
+          : '';
+    docs.push({
+      id: `page-${page.path}`,
+      type: 'hub',
+      typeLabel: 'Page',
+      title: page.title,
+      summary: page.summary,
+      departmentId: page.kind === 'home-permit' ? 'dps' : 'dot',
+      departmentName: page.kind === 'home-permit' ? 'Permitting Services' : 'Department of Transportation',
+      metaLine: 'Page',
+      sortDate: 20261222,
+      onlineAvailable: true,
+      audiences: ['residents'],
+      searchText: `${page.title} ${page.summary} ${details}`.toLowerCase(),
+      target: { kind: 'route', hash: `#${page.path}` },
     });
   }
 
@@ -599,6 +624,14 @@ function scoreTranslatedSearch(
 
   score += search.extraWords.reduce((sum, word) => sum + weigh(word) / 2, 0);
   return score + (doc.type === 'service' ? 4 : doc.type === 'hub' ? 3 : doc.type === 'department' ? 2 : 0);
+}
+
+/**
+ * Lowest score worth showing next to a best match of `topScore`. Without it, "trash pickup" also
+ * lists libraries and building permits, which share only a word like "schedule".
+ */
+export function weakMatchCutoff(topScore: number): number {
+  return Math.min(topScore * 0.22, 20);
 }
 
 export function scoreSearchDocument(doc: UnifiedSearchDocument, query: string): number {

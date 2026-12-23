@@ -4,6 +4,7 @@ import {
   deleteRecord,
   listContent,
   listRecords,
+  loadMyAccess,
   saveRecord,
   type DataWrite,
 } from '../lib/dataClient';
@@ -1076,10 +1077,13 @@ export interface FeedbackRecord {
   updatedAtLabel: string;
 }
 
-export async function loadFeedback(): Promise<FeedbackRecord[]> {
+export async function loadFeedback(): Promise<{ items: FeedbackRecord[]; emailAlerts: boolean }> {
   try {
-    const rows = await listRecords('page_feedback', { all: true, limit: 200 });
-    return rows.map((d) => ({
+    const [rows, access] = await Promise.all([
+      listRecords('page_feedback', { all: true, limit: 200 }),
+      loadMyAccess(),
+    ]);
+    const items = rows.map((d) => ({
       id: d.id,
       pageLabel: String(d.pageLabel || ''),
       language: String(d.language || 'en'),
@@ -1091,6 +1095,7 @@ export async function loadFeedback(): Promise<FeedbackRecord[]> {
       createdAtLabel: formatTs(d.createdAt),
       updatedAtLabel: formatTs(d.updatedAt),
     }));
+    return { items, emailAlerts: access.feedbackAlerts === true };
   } catch (err) {
     handleDataError(err, OperationType.LIST, 'page_feedback');
   }

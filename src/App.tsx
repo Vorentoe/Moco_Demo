@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Info, X } from 'lucide-react';
 import {
   COUNTY_ALERTS,
@@ -9,7 +9,7 @@ import {
 import { isUpcomingEvent } from './utils/upcomingEvents';
 import { ALL_DEPARTMENTS } from './data/departmentDetails';
 import { TRANSLATIONS } from './data/translations';
-import type { AccessibilityPrefs, CountyService } from './types/county';
+import type { AccessibilityPrefs, CountyAlert, CountyService } from './types/county';
 import {
   buildDefaultCMSStore,
   createStarterPageBlock,
@@ -34,6 +34,15 @@ import {
 } from './services/cmsData';
 import { getReadableErrorMessage } from './lib/firebase';
 import { parseSectionRoute, type PageSection } from './lib/useLandOnSection';
+import {
+  HOME_ROUTE,
+  isPagePath,
+  locationToRoute,
+  NOT_FOUND_ROUTE,
+  routeToPath,
+  toRoute,
+} from './lib/routes';
+import { RESIDENT_COLLECTIONS, RESIDENT_PAGES } from './data/residentPages';
 import { buildAllEditablePages, type EditablePortalPage } from './lib/portalPages';
 import { WixPageEditorBar, type WixViewportMode } from './components/WixPageEditorBar';
 import { WixInspectorPanel, type WixInspectorTab } from './components/WixInspectorPanel';
@@ -66,10 +75,20 @@ import { MobileNavSheet } from './components/MobileNavSheet';
 import { Footer } from './components/Footer';
 import { CountyAssistant } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
+import { ResidentCollectionView, ResidentPageView } from './components/ResidentPageView';
+import { NotFoundPage } from './components/NotFoundPage';
 import { CivicPolicyModal, type CivicPolicyType } from './components/CivicPolicyModal';
 import { PageHelpBar } from './components/PageHelpBar';
+import { PICKUP_NOTICE_ID, pickupNotice } from './utils/pickupNotice';
 import { buildCountyRagChunks } from './utils/countyKnowledgeBuilder';
 import type { SearchResultType } from './utils/portalSearchIndex';
+
+function isUnknownDepartment(route: string): boolean {
+  return (
+    route.startsWith('#department/') &&
+    !ALL_DEPARTMENTS.some((d) => d.id === route.slice('#department/'.length))
+  );
+}
 
 const VALID_SEARCH_TYPES = new Set<SearchResultType | 'all'>([
   'all',
@@ -134,6 +153,9 @@ const EMPTY_PERSISTED_IDS = {
 
 export default function App() {
   const { authReady, user, staffProfile, isAdmin, isStaff, staffLoading } = useFirebase();
+  const [initialRoute] = useState(() => locationToRoute(window.location));
+  /** The route on screen, so repeated events for the same address do nothing. */
+  const routeRef = useRef(initialRoute);
   const [prefs, setPrefs] = useState<AccessibilityPrefs>(() =>
     readStorage('moco_prefs_v1', DEFAULT_PREFS),
   );
@@ -148,58 +170,59 @@ export default function App() {
   const [mc311DepartmentId, setMc311DepartmentId] = useState<string | undefined>(undefined);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState('home');
   const [mc311PageActive, setMc311PageActive] = useState<boolean>(
-    () => window.location.hash === '#mc311',
+    () => initialRoute === '#mc311',
   );
   const [housingPageActive, setHousingPageActive] = useState<boolean>(
     () =>
-      window.location.hash === '#housing' ||
-      parseSectionRoute(window.location.hash)?.page === 'housing',
+      initialRoute === '#housing' ||
+      parseSectionRoute(initialRoute)?.page === 'housing',
   );
   const [hhsPageActive, setHhsPageActive] = useState<boolean>(
     () =>
-      window.location.hash === '#hhs' || parseSectionRoute(window.location.hash)?.page === 'hhs',
+      initialRoute === '#hhs' || parseSectionRoute(initialRoute)?.page === 'hhs',
   );
   const [pageSection, setPageSection] = useState<PageSection | null>(
-    () => parseSectionRoute(window.location.hash)?.section ?? null,
+    () => parseSectionRoute(initialRoute)?.section ?? null,
   );
   const [newsEventsPageActive, setNewsEventsPageActive] = useState<boolean>(
-    () => window.location.hash === '#news-events' || window.location.hash.startsWith('#news-events/'),
+    () => initialRoute === '#news-events' || initialRoute.startsWith('#news-events/'),
   );
   const [activeNewsArticleId, setActiveNewsArticleId] = useState<string | null>(() => {
-    const match = window.location.hash.match(/^#news-events\/(.+)$/);
+    const match = initialRoute.match(/^#news-events\/(.+)$/);
     return match ? decodeURIComponent(match[1]) : null;
   });
   const [businessPageActive, setBusinessPageActive] = useState<boolean>(
-    () => window.location.hash === '#business',
+    () => initialRoute === '#business',
   );
   const [governmentPageActive, setGovernmentPageActive] = useState<boolean>(
-    () => window.location.hash === '#government-hub',
+    () => initialRoute === '#government-hub',
   );
   const [alertsPageActive, setAlertsPageActive] = useState<boolean>(
-    () => window.location.hash === '#alerts',
+    () => initialRoute === '#alerts',
   );
   const [transitPageActive, setTransitPageActive] = useState<boolean>(
-    () => window.location.hash === '#transit',
+    () => initialRoute === '#transit',
   );
   const [parksRecPageActive, setParksRecPageActive] = useState<boolean>(
-    () => window.location.hash === '#parks-rec',
+    () => initialRoute === '#parks-rec',
   );
   const [votingPageActive, setVotingPageActive] = useState<boolean>(
-    () => window.location.hash === '#voting',
+    () => initialRoute === '#voting',
   );
   const [staffCmsActive, setStaffCmsActive] = useState<boolean>(
-    () => window.location.hash === '#staff-cms',
+    () => initialRoute === '#staff-cms',
   );
   const [searchPageActive, setSearchPageActive] = useState<boolean>(() =>
-    window.location.hash.startsWith('#search'),
+    initialRoute.startsWith('#search'),
   );
   const [searchInitialQuery, setSearchInitialQuery] = useState<string>(
-    () => parseSearchHashParams(window.location.hash).query,
+    () => parseSearchHashParams(initialRoute).query,
   );
   const [searchInitialType, setSearchInitialType] = useState<SearchResultType | 'all'>(
-    () => parseSearchHashParams(window.location.hash).type,
+    () => parseSearchHashParams(initialRoute).type,
   );
   const [activePolicy, setActivePolicy] = useState<CivicPolicyType | null>(null);
   const [previewDrafts, setPreviewDrafts] = useState<boolean>(false);
@@ -217,8 +240,15 @@ export default function App() {
   const [cmsSyncing, setCmsSyncing] = useState<boolean>(false);
   const [cmsSyncError, setCmsSyncError] = useState<string | null>(null);
   const [newsEventsInitialTab, setNewsEventsInitialTab] = useState<'all' | 'news' | 'events'>('all');
+  /** Address of the resident page on screen, such as `/ride-on/routes/1`. */
+  const [residentPath, setResidentPath] = useState<string | null>(() =>
+    initialRoute.startsWith('#/') ? initialRoute.slice(1) : null,
+  );
+  const [notFound, setNotFound] = useState<boolean>(
+    () => initialRoute === NOT_FOUND_ROUTE || isUnknownDepartment(initialRoute),
+  );
   const [activeDepartmentId, setActiveDepartmentId] = useState<string | null>(() => {
-    const match = window.location.hash.match(/^#department\/([a-z0-9-]+)$/i);
+    const match = initialRoute.match(/^#department\/([a-z0-9-]+)$/i);
     if (match && ALL_DEPARTMENTS.some((d) => d.id === match[1])) {
       return match[1];
     }
@@ -257,9 +287,36 @@ export default function App() {
       setStaffCmsActive(false);
       setSearchPageActive(false);
       setActiveDepartmentId(null);
+      setResidentPath(null);
+      setNotFound(false);
+      setSelectedService(null);
     };
-    const onHashChange = () => {
-      const h = window.location.hash;
+    // Swaps an old `/#housing` address for `/housing` without adding a history step.
+    const showAddress = (route: string) => {
+      const { pathname, search, hash } = window.location;
+      if (route !== NOT_FOUND_ROUTE && routeToPath(route) !== pathname + search + hash) {
+        window.history.replaceState(null, '', routeToPath(route));
+      }
+    };
+    showAddress(routeRef.current);
+    const onAddressChange = () => {
+      const h = locationToRoute(window.location);
+      showAddress(h);
+      // In-page links, such as "skip to content", also land here. Leave the page alone.
+      if (h === routeRef.current) return;
+      routeRef.current = h;
+      if (h.startsWith('#/')) {
+        clearPages();
+        setResidentPath(h.slice(1));
+        setActiveMobileTab('home');
+        return;
+      }
+      if (h === NOT_FOUND_ROUTE || isUnknownDepartment(h)) {
+        clearPages();
+        setNotFound(true);
+        setActiveMobileTab('home');
+        return;
+      }
       if (h === '#search' || h.startsWith('#search?')) {
         clearPages();
         const parsed = parseSearchHashParams(h);
@@ -354,9 +411,19 @@ export default function App() {
         setActiveDepartmentId(match[1]);
       }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    // Fires for back, forward and links to a hash.
+    window.addEventListener('popstate', onAddressChange);
+    return () => window.removeEventListener('popstate', onAddressChange);
   }, []);
+
+  // A direct link to a home page section, such as `/#schedule`, scrolls there once it is on screen.
+  useEffect(() => {
+    if (window.location.pathname !== '/' || initialRoute === HOME_ROUTE) return;
+    const target = document.getElementById(initialRoute.slice(1));
+    if (!target) return;
+    const timer = window.setTimeout(() => target.scrollIntoView({ block: 'start' }), 100);
+    return () => window.clearTimeout(timer);
+  }, [initialRoute]);
 
   // Apply accessibility preferences to documentElement
   useEffect(() => {
@@ -457,6 +524,18 @@ export default function App() {
     setStaffCmsActive(false);
     setSearchPageActive(false);
     setActiveDepartmentId(null);
+    setResidentPath(null);
+    setNotFound(false);
+  }, []);
+
+  const pushRoute = useCallback((route: string) => {
+    routeRef.current = route;
+    window.history.pushState(null, '', routeToPath(route));
+  }, []);
+
+  const replaceRoute = useCallback((route: string) => {
+    routeRef.current = route;
+    window.history.replaceState(null, '', routeToPath(route));
   }, []);
 
   const handleSelectDepartment = useCallback(
@@ -464,66 +543,66 @@ export default function App() {
       resetSubpages();
       setActiveDepartmentId(id);
       setActiveMobileTab('home');
-      window.history.pushState(null, '', `#department/${id}`);
+      pushRoute(`#department/${id}`);
     },
-    [resetSubpages],
+    [resetSubpages, pushRoute],
   );
 
   const handleOpenHousing = useCallback(() => {
     resetSubpages();
     setHousingPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#housing');
-  }, [resetSubpages]);
+    pushRoute('#housing');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenHHS = useCallback(() => {
     resetSubpages();
     setHhsPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#hhs');
-  }, [resetSubpages]);
+    pushRoute('#hhs');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenBusiness = useCallback(() => {
     resetSubpages();
     setBusinessPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#business');
-  }, [resetSubpages]);
+    pushRoute('#business');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenGovernment = useCallback(() => {
     resetSubpages();
     setGovernmentPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#government-hub');
-  }, [resetSubpages]);
+    pushRoute('#government-hub');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenAlerts = useCallback(() => {
     resetSubpages();
     setAlertsPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#alerts');
-  }, [resetSubpages]);
+    pushRoute('#alerts');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenTransit = useCallback(() => {
     resetSubpages();
     setTransitPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#transit');
-  }, [resetSubpages]);
+    pushRoute('#transit');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenParksRec = useCallback(() => {
     resetSubpages();
     setParksRecPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#parks-rec');
-  }, [resetSubpages]);
+    pushRoute('#parks-rec');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenVoting = useCallback(() => {
     resetSubpages();
     setVotingPageActive(true);
     setActiveMobileTab('home');
-    window.history.pushState(null, '', '#voting');
-  }, [resetSubpages]);
+    pushRoute('#voting');
+  }, [resetSubpages, pushRoute]);
 
   const handleOpenNewsEvents = useCallback(
     (tab: 'all' | 'news' | 'events' = 'all') => {
@@ -532,9 +611,9 @@ export default function App() {
       setActiveNewsArticleId(null);
       setNewsEventsPageActive(true);
       setActiveMobileTab('home');
-      window.history.pushState(null, '', '#news-events');
+      pushRoute('#news-events');
     },
-    [resetSubpages],
+    [resetSubpages, pushRoute],
   );
 
   const handleOpenNewsArticle = useCallback(
@@ -547,23 +626,44 @@ export default function App() {
       const nextHash = articleId
         ? `#news-events/${encodeURIComponent(articleId)}`
         : '#news-events';
-      window.history.pushState(null, '', nextHash);
+      pushRoute(nextHash);
     },
-    [resetSubpages],
+    [resetSubpages, pushRoute],
   );
 
-  const handleSelectService = useCallback((service: CountyService | null) => {
-    setSelectedService(service);
-    if (service) {
-      window.history.pushState(null, '', `#service/${encodeURIComponent(service.id)}`);
-    } else if (window.location.hash.startsWith('#service/')) {
-      window.history.replaceState(null, '', '#services');
-    }
-  }, []);
+  /** The page behind an open service sheet, to return to when it closes. */
+  const routeBehindServiceRef = useRef('#services');
+  const handleSelectService = useCallback(
+    (service: CountyService | null) => {
+      setSelectedService(service);
+      const onService = routeRef.current.startsWith('#service/');
+      if (service) {
+        if (!onService) routeBehindServiceRef.current = routeRef.current;
+        pushRoute(`#service/${encodeURIComponent(service.id)}`);
+      } else if (onService) {
+        replaceRoute(routeBehindServiceRef.current);
+      }
+    },
+    [pushRoute, replaceRoute],
+  );
 
   const handleNavigate = useCallback(
-    (hash: string) => {
+    (target: string) => {
+      const hash = toRoute(target);
       setMobileMenuOpen(false);
+      if (hash.startsWith('#/') || hash === NOT_FOUND_ROUTE) {
+        resetSubpages();
+        setResidentPath(hash === NOT_FOUND_ROUTE ? null : hash.slice(1));
+        setNotFound(hash === NOT_FOUND_ROUTE);
+        setActiveMobileTab('home');
+        if (hash === NOT_FOUND_ROUTE) {
+          routeRef.current = hash;
+          window.history.pushState(null, '', target);
+        } else {
+          pushRoute(hash);
+        }
+        return;
+      }
       if (hash.startsWith('#service/')) {
         const svcMatch = hash.match(/^#service\/(.+)$/);
         if (svcMatch) {
@@ -582,14 +682,14 @@ export default function App() {
         setSearchInitialType(parsed.type);
         setSearchPageActive(true);
         setActiveMobileTab('home');
-        window.history.pushState(null, '', hash);
+        pushRoute(hash);
         return;
       }
       if (hash === '#staff-cms') {
         resetSubpages();
         setStaffCmsActive(true);
         setActiveMobileTab('home');
-        window.history.pushState(null, '', '#staff-cms');
+        pushRoute('#staff-cms');
         return;
       }
       if (hash === '#mc311') {
@@ -598,7 +698,7 @@ export default function App() {
         setMc311DepartmentId(undefined);
         setMc311PageActive(true);
         setActiveMobileTab('mc311');
-        window.history.pushState(null, '', '#mc311');
+        pushRoute('#mc311');
         return;
       }
       const sectionRoute = parseSectionRoute(hash);
@@ -606,7 +706,7 @@ export default function App() {
         if (sectionRoute.page === 'housing') handleOpenHousing();
         else handleOpenHHS();
         setPageSection(sectionRoute.section);
-        window.history.replaceState(null, '', hash);
+        replaceRoute(hash);
         return;
       }
       if (hash === '#housing') {
@@ -672,11 +772,13 @@ export default function App() {
         parksRecPageActive ||
         votingPageActive ||
         staffCmsActive ||
-        searchPageActive;
+        searchPageActive ||
+        residentPath !== null ||
+        notFound;
       if (wasSubpage) {
         resetSubpages();
-        window.history.pushState(null, '', hash === '#top' ? '#' : hash);
       }
+      if (hash !== routeRef.current) pushRoute(hash);
 
       if (id === 'services') setActiveMobileTab('services');
       else if (id === 'schedule') setActiveMobileTab('schedule');
@@ -715,6 +817,10 @@ export default function App() {
       votingPageActive,
       staffCmsActive,
       searchPageActive,
+      residentPath,
+      notFound,
+      pushRoute,
+      replaceRoute,
       resetSubpages,
       handleSelectService,
       handleOpenHousing,
@@ -738,9 +844,9 @@ export default function App() {
       setMc311DepartmentId(departmentId);
       setMc311PageActive(true);
       setActiveMobileTab('mc311');
-      window.history.pushState(null, '', '#mc311');
+      pushRoute('#mc311');
     },
-    [resetSubpages],
+    [resetSubpages, pushRoute],
   );
 
   const handleResolveLegacyPath = useCallback(
@@ -780,13 +886,13 @@ export default function App() {
       return;
     }
     const pathname = window.location.pathname;
-    if (pathname && pathname !== '/' && !pathname.startsWith('/api/')) {
+    // The server normally redirects these; this covers rules it has not loaded yet.
+    if (!isPagePath(pathname)) {
       const normalized = pathname.replace(/\/+$/, '').toLowerCase();
       const match = activeRedirects.find(
         (r) => r.legacyPath.replace(/\/+$/, '').toLowerCase() === normalized,
       );
       if (match) {
-        window.history.replaceState(null, '', `/${match.targetRoute}`);
         setRedirectNotice({
           fromPath: match.legacyPath,
           toRoute: match.targetRoute,
@@ -827,7 +933,7 @@ export default function App() {
     mc311PageActive
       ? 'mc311'
       : searchPageActive
-        ? 'services'
+        ? 'search'
         : businessPageActive ||
             governmentPageActive ||
             newsEventsPageActive ||
@@ -838,7 +944,9 @@ export default function App() {
             parksRecPageActive ||
             votingPageActive ||
             alertsPageActive ||
-            staffCmsActive
+            staffCmsActive ||
+            residentPath !== null ||
+            notFound
           ? 'more'
           : activeMobileTab;
 
@@ -848,7 +956,19 @@ export default function App() {
     );
   }, []);
 
-  const visibleAlerts = cmsStore.alerts.filter((a) => previewDrafts || isPublished(a));
+  // The built-in pickup notice gets this week's dates, and goes away when no change is coming up.
+  // Wording that staff have edited is left alone.
+  const isBuiltInPickupNotice = (a: CountyAlert) =>
+    a.id === PICKUP_NOTICE_ID && COUNTY_ALERTS.some((b) => b.id === a.id && b.detail === a.detail);
+  const currentAlerts = useMemo(() => {
+    const notice = pickupNotice(TRANSLATIONS.en, 'en');
+    return cmsStore.alerts.flatMap((a) => {
+      if (!isBuiltInPickupNotice(a)) return [a];
+      return notice ? [{ ...a, title: notice.title, detail: notice.detail, actionText: notice.action }] : [];
+    });
+  }, [cmsStore.alerts]);
+  const hasDatedPickupNotice = cmsStore.alerts.some(isBuiltInPickupNotice);
+  const visibleAlerts = currentAlerts.filter((a) => previewDrafts || isPublished(a));
   const visibleNews = cmsStore.news.filter((n) => previewDrafts || isPublished(n));
   const visibleEvents = cmsStore.events.filter(
     (e) => previewDrafts || (isPublished(e) && isUpcomingEvent(e)),
@@ -873,7 +993,7 @@ export default function App() {
   );
 
   const currentEditablePageId = useMemo<string | null>(() => {
-    if (staffCmsActive || searchPageActive) return null;
+    if (staffCmsActive || searchPageActive || residentPath || notFound) return null;
     if (transitPageActive) return 'transit';
     if (parksRecPageActive) return 'parks-rec';
     if (housingPageActive) return 'housing';
@@ -889,6 +1009,8 @@ export default function App() {
   }, [
     staffCmsActive,
     searchPageActive,
+    residentPath,
+    notFound,
     transitPageActive,
     parksRecPageActive,
     housingPageActive,
@@ -1291,10 +1413,10 @@ export default function App() {
     setWixInspectorTab('section');
   }, []);
 
-  // Open direct shareable #service/<id> links on initial load or hash navigation
+  // Open direct shareable /services/<id> links on initial load, back and forward
   useEffect(() => {
     const syncServiceFromHash = () => {
-      const match = window.location.hash.match(/^#service\/(.+)$/);
+      const match = locationToRoute(window.location).match(/^#service\/(.+)$/);
       if (!match) return;
       const svcId = decodeURIComponent(match[1]);
       const found = visibleServices.find((s) => s.id === svcId);
@@ -1303,11 +1425,25 @@ export default function App() {
       }
     };
     syncServiceFromHash();
-    window.addEventListener('hashchange', syncServiceFromHash);
-    return () => window.removeEventListener('hashchange', syncServiceFromHash);
+    window.addEventListener('popstate', syncServiceFromHash);
+    return () => window.removeEventListener('popstate', syncServiceFromHash);
   }, [visibleServices]);
 
+  const residentCollection = RESIDENT_COLLECTIONS.find((c) => c.path === residentPath);
+  const residentPage = RESIDENT_PAGES.find((p) => p.path === residentPath);
+
   const currentPageMeta = useMemo(() => {
+    const resident = residentPage ?? residentCollection;
+    if (resident) {
+      return {
+        key: `page:${resident.path}`,
+        label: resident.title,
+        title: `${resident.title} | Montgomery County, MD`,
+      };
+    }
+    if (notFound) {
+      return { key: 'not-found', label: 'Page not found', title: 'Page not found | Montgomery County, MD' };
+    }
     if (staffCmsActive) {
       return { key: 'staff-cms', label: 'Staff Content Studio', title: 'Staff Content Studio | Montgomery County, MD' };
     }
@@ -1371,6 +1507,9 @@ export default function App() {
       title: 'Montgomery County, Maryland — Resident Portal',
     };
   }, [
+    residentPage,
+    residentCollection,
+    notFound,
     staffCmsActive,
     searchPageActive,
     searchInitialType,
@@ -1403,7 +1542,7 @@ export default function App() {
   const ragChunks = useMemo(
     () =>
       buildCountyRagChunks({
-        alerts: cmsStore.alerts.filter((a) => isPublished(a)),
+        alerts: currentAlerts.filter((a) => isPublished(a)),
         services: cmsStore.services.filter((s) => isPublished(s)),
         departments: cmsStore.departments,
         news: cmsStore.news.filter((n) => isPublished(n)),
@@ -1411,7 +1550,7 @@ export default function App() {
         documents: cmsStore.documents.filter((d) => isPublished(d)),
         pageLayouts: cmsStore.pageLayouts.filter((l) => isPublished(l)),
       }),
-    [cmsStore],
+    [cmsStore, currentAlerts],
   );
 
   const activeAlerts = visibleAlerts.filter((a) => !dismissedAlertIds.includes(a.id));
@@ -1483,7 +1622,11 @@ export default function App() {
       )}
 
       {/* Official Notice Banner (dismissible, explicit text label, non-sticky) */}
-      {activeAlerts.map((alert) => (
+      {activeAlerts.map((alert) => {
+        const dated =
+          hasDatedPickupNotice && alert.id === PICKUP_NOTICE_ID ? pickupNotice(t, prefs.language) : null;
+        const noticeLang = dated ? undefined : 'en';
+        return (
         <div
           key={alert.id}
           role="region"
@@ -1501,15 +1644,21 @@ export default function App() {
                 <strong className="font-semibold">
                   {alert.level === 'Advisory' ? t.alertsLevelAdvisory : t.alertsLevelNotice}:
                 </strong>{' '}
-                <span lang="en">{alert.title}</span>
-                <span lang="en" className="hidden md:inline text-secondary-ink"> — {alert.detail}</span>{' '}
+                {/* On phones the dates matter more than the title, so the title makes room for them. */}
+                <span lang={noticeLang} className={dated ? 'hidden md:inline' : undefined}>
+                  {dated?.title ?? alert.title}
+                </span>
+                <span lang={noticeLang} className={dated ? undefined : 'hidden md:inline text-secondary-ink'}>
+                  <span className={dated ? 'hidden md:inline' : undefined}> — </span>
+                  {dated?.detail ?? alert.detail}
+                </span>{' '}
                 <button
                   type="button"
-                  lang="en"
+                  lang={noticeLang}
                   onClick={() => handleNavigate(alert.targetSection)}
                   className="underline font-semibold cursor-pointer whitespace-nowrap"
                 >
-                  {alert.actionText}
+                  {dated?.action ?? alert.actionText}
                 </button>
               </p>
             </div>
@@ -1523,7 +1672,8 @@ export default function App() {
             </button>
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {/* Draft Preview Mode Bar (shown only when enabled from Staff Content Studio) */}
       {previewDrafts && !staffCmsActive && (
@@ -1649,10 +1799,12 @@ export default function App() {
           !votingPageActive &&
           !housingPageActive &&
           !mc311PageActive &&
-          !activeDepartmentId;
+          !activeDepartmentId &&
+          !residentPath &&
+          !notFound;
 
-        // Only the home and alerts pages are translated so far.
-        const isEnglishOnlyPage = !isHomePage && !alertsPageActive;
+        // Only the home, alerts and housing pages are translated so far, plus the tools on the benefits page.
+        const isEnglishOnlyPage = !isHomePage && !alertsPageActive && !housingPageActive;
 
         const stageWidthClass = isLiveWixStage
           ? wixViewport === 'mobile'
@@ -1674,7 +1826,7 @@ export default function App() {
                 lang={prefs.language}
                 className="surface-subtle border-b border-hairline px-4 py-3 text-center text-base font-semibold text-primary-ink"
               >
-                {t.pageInEnglish}
+                {hhsPageActive ? t.pageToolsTranslated : t.pageInEnglish}
               </p>
             )}
             <div className={stageWidthClass}>
@@ -1695,6 +1847,16 @@ export default function App() {
                   onOpenVisualEditorForPage={handleOpenVisualEditorForPage}
                   onGoHome={() => handleNavigate('#top')}
                 />
+              ) : residentPage ? (
+                <ResidentPageView key={residentPage.path} page={residentPage} onNavigate={handleNavigate} />
+              ) : residentCollection ? (
+                <ResidentCollectionView
+                  key={residentCollection.path}
+                  collection={residentCollection}
+                  onNavigate={handleNavigate}
+                />
+              ) : notFound ? (
+                <NotFoundPage onNavigate={handleNavigate} />
               ) : searchPageActive ? (
                 <SearchPage
                   key={`${searchInitialQuery}::${searchInitialType}`}
@@ -1741,6 +1903,7 @@ export default function App() {
                 />
               ) : hhsPageActive ? (
                 <HHSPage
+                  language={prefs.language}
                   section={pageSection}
                   hubMedia={getMergedHubMedia('hhs')}
                   heroOverride={activeHeroOverride}
@@ -1780,6 +1943,7 @@ export default function App() {
                 />
               ) : transitPageActive ? (
                 <TransitHubPage
+                  onNavigate={handleNavigate}
                   services={visibleServices}
                   hubMedia={getMergedHubMedia('transit')}
                   heroOverride={activeHeroOverride}
@@ -1816,6 +1980,7 @@ export default function App() {
                 />
               ) : housingPageActive ? (
                 <HousingSupportPage
+                  language={prefs.language}
                   section={pageSection}
                   hubMedia={getMergedHubMedia('housing')}
                   heroOverride={activeHeroOverride}
@@ -1882,77 +2047,50 @@ export default function App() {
 
                   <ResidentTools t={t} onNavigate={handleNavigate} />
 
-                  {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
-                  <section
-                    aria-labelledby="hubs-heading"
-                    className="surface-subtle border-b border-hairline py-6"
-                  >
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                      <h2
-                        id="hubs-heading"
-                        className="font-display text-xl sm:text-2xl font-semibold text-primary-ink tracking-tight mb-4"
-                      >
-                        {t.hubsHeading}
-                      </h2>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        {[
-                          {
-                            label: t.hubHhsTitle,
-                            meta: t.hubHhsMeta,
-                            onClick: handleOpenHHS,
-                          },
-                          {
-                            label: t.hubHousingTitle,
-                            meta: t.hubHousingMeta,
-                            onClick: handleOpenHousing,
-                          },
-                          {
-                            label: t.hubTransitTitle,
-                            meta: t.hubTransitMeta,
-                            onClick: handleOpenTransit,
-                          },
-                          {
-                            label: t.hubParksTitle,
-                            meta: t.hubParksMeta,
-                            onClick: handleOpenParksRec,
-                          },
-                          {
-                            label: t.hubBusinessTitle,
-                            meta: t.hubBusinessMeta,
-                            onClick: handleOpenBusiness,
-                          },
-                          {
-                            label: t.hubAlertsTitle,
-                            meta: t.hubAlertsMeta,
-                            onClick: handleOpenAlerts,
-                          },
-                          {
-                            label: t.hubVotingTitle,
-                            meta: t.hubVotingMeta,
-                            onClick: handleOpenVoting,
-                          },
-                          {
-                            label: t.hubGovTitle,
-                            meta: t.hubGovMeta,
-                            onClick: handleOpenGovernment,
-                          },
-                        ].map((hub) => (
-                          <button
-                            key={hub.label}
-                            type="button"
-                            onClick={hub.onClick}
-                            className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
-                          >
-                            <p className="text-sm font-semibold text-primary-ink">{hub.label}</p>
-                            <p className="text-xs text-muted-ink mt-0.5">{hub.meta}</p>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-
                   <ServicesSection
                     t={t}
+                    topics={[
+                      {
+                        label: t.hubHhsTitle,
+                        meta: t.hubHhsMeta,
+                        onClick: handleOpenHHS,
+                      },
+                      {
+                        label: t.hubHousingTitle,
+                        meta: t.hubHousingMeta,
+                        onClick: handleOpenHousing,
+                      },
+                      {
+                        label: t.hubTransitTitle,
+                        meta: t.hubTransitMeta,
+                        onClick: handleOpenTransit,
+                      },
+                      {
+                        label: t.hubParksTitle,
+                        meta: t.hubParksMeta,
+                        onClick: handleOpenParksRec,
+                      },
+                      {
+                        label: t.hubBusinessTitle,
+                        meta: t.hubBusinessMeta,
+                        onClick: handleOpenBusiness,
+                      },
+                      {
+                        label: t.hubAlertsTitle,
+                        meta: t.hubAlertsMeta,
+                        onClick: handleOpenAlerts,
+                      },
+                      {
+                        label: t.hubVotingTitle,
+                        meta: t.hubVotingMeta,
+                        onClick: handleOpenVoting,
+                      },
+                      {
+                        label: t.hubGovTitle,
+                        meta: t.hubGovMeta,
+                        onClick: handleOpenGovernment,
+                      },
+                    ]}
                     services={visibleServices}
                     savedIds={savedServiceIds}
                     showSavedOnly={showSavedOnly}
@@ -2049,10 +2187,9 @@ export default function App() {
         <MobileBottomNav
           t={t}
           activeTab={effectiveMobileTab}
-          menuOpen={mobileMenuOpen}
           onNavigate={handleNavigate}
           onOpenMC311={() => handleOpenMC311()}
-          onOpenMenu={() => setMobileMenuOpen((prev) => !prev)}
+          onOpenGuide={staffCmsActive ? undefined : () => setGuideOpen(true)}
         />
       )}
 
@@ -2085,6 +2222,9 @@ export default function App() {
 
       {!staffCmsActive && (
         <CountyAssistant
+          t={t}
+          open={guideOpen}
+          onOpenChange={setGuideOpen}
           ragChunks={ragChunks}
           onNavigate={handleNavigate}
           onOpenMC311={handleOpenMC311}

@@ -19,6 +19,7 @@ import { findQuickAnswers, isBenefitAnswer } from '../utils/quickAnswers';
 import {
   buildUnifiedSearchIndex,
   scoreSearchDocument,
+  weakMatchCutoff,
   type UnifiedSearchDocument,
 } from '../utils/portalSearchIndex';
 import { runAiSiteSearch, type AiSiteSearchResponse } from '../utils/aiSearchClient';
@@ -116,10 +117,13 @@ export function HeroSearch({
   const directMatches = useMemo(() => {
     const q = query.trim();
     if (!q) return [];
-    return searchIndex
+    const ranked = searchIndex
       .map((doc) => ({ doc, score: scoreSearchDocument(doc, q) }))
       .filter((entry) => entry.score > 0)
-      .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title))
+      .sort((a, b) => b.score - a.score || a.doc.title.localeCompare(b.doc.title));
+    const cutoff = weakMatchCutoff(ranked[0]?.score ?? 0);
+    return ranked
+      .filter((entry) => entry.score >= cutoff)
       .slice(0, 8);
   }, [searchIndex, query]);
 
@@ -287,37 +291,6 @@ export function HeroSearch({
   const isCurrentAiMatch =
     Boolean(submittedQuery) && submittedQuery.toLowerCase() === query.trim().toLowerCase();
 
-  const operationalRibbon = [
-    {
-      icon: Phone,
-      title: t.ribbonMc311Title,
-      value: t.ribbonMc311Value,
-      sub: t.ribbonMc311Sub,
-      onClick: () => onOpenMC311(),
-    },
-    {
-      icon: Recycle,
-      title: t.ribbonTrashTitle,
-      value: t.ribbonTrashValue,
-      sub: t.ribbonTrashSub,
-      onClick: () => onNavigate('#schedule'),
-    },
-    {
-      icon: Bus,
-      title: t.ribbonTransitTitle,
-      value: t.ribbonTransitValue,
-      sub: t.ribbonTransitSub,
-      onClick: () => onNavigate('#transit'),
-    },
-    {
-      icon: BookOpen,
-      title: t.ribbonLibrariesTitle,
-      value: t.ribbonLibrariesValue,
-      sub: t.ribbonLibrariesSub,
-      onClick: () => onNavigate('#parks-rec'),
-    },
-  ];
-
   const heroSrc =
     heroOverride?.imageKey || heroOverride?.imageUrl
       ? resolveMediaImageSrc({
@@ -332,7 +305,7 @@ export function HeroSearch({
     'Sunlit modern civic plaza and public library in Montgomery County, Maryland with mature oak trees and accessible walkways used by diverse residents.';
   const heroCaption =
     heroOverride?.caption?.trim() ||
-    'Accessible civic spaces and libraries across Rockville, Silver Spring, Bethesda, Wheaton, and Germantown.';
+    t.heroCaption;
 
   return (
     <section
@@ -434,10 +407,7 @@ export function HeroSearch({
                       <span>Searching…</span>
                     </>
                   ) : (
-                    <>
-                      <Sparkles className="w-4 h-4" aria-hidden="true" />
-                      <span>{t.searchButton}</span>
-                    </>
+                    <span>{t.searchButton}</span>
                   )}
                 </button>
               </div>
@@ -455,7 +425,7 @@ export function HeroSearch({
                     <p className="text-xs font-medium text-secondary-ink">
                       {isCurrentAiMatch
                         ? `AI + site results for “${submittedQuery}”`
-                        : 'Matching results — press Enter for AI summary'}
+                        : 'Matching results — press Enter for a summary'}
                     </p>
                     <button
                       type="button"
@@ -699,12 +669,12 @@ export function HeroSearch({
 
             {/* Single calm row of quick search suggestions */}
             <div className="mt-4 flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-sm">
-              <span className="text-muted-ink text-xs font-medium">Try:</span>
+              <span className="text-muted-ink text-xs font-medium">{t.searchTry}</span>
               {[
-                { label: 'Rent cap', query: 'Is my rent increase allowed?' },
-                { label: 'Trash pickup day', query: 'Trash and recycling pickup day' },
-                { label: 'Free bus rides', query: 'Free Ride On bus fare' },
-                { label: 'Medicaid rules', query: 'Medicaid work rules' },
+                { label: t.searchTryRent, query: 'Is my rent increase allowed?' },
+                { label: t.searchTryTrash, query: 'Trash and recycling pickup day' },
+                { label: t.searchTryBus, query: 'Free Ride On bus fare' },
+                { label: t.searchTryMedicaid, query: 'Medicaid work rules' },
               ].map((sample) => (
                 <button
                   key={sample.label}
@@ -722,8 +692,8 @@ export function HeroSearch({
             </div>
           </div>
 
-          {/* Right media column */}
-          <div className="lg:col-span-5 flex flex-col">
+          {/* Decorative on phones, where it would push the resident tools down a full screen */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col">
             <div className="relative flex-1 min-h-[240px] sm:min-h-[300px] lg:min-h-[340px] rounded-xl overflow-hidden border border-hairline">
               <AccessibleImage
                 src={heroSrc}
@@ -734,32 +704,6 @@ export function HeroSearch({
             </div>
             <p className="mt-2.5 text-xs text-muted-ink">{heroCaption}</p>
           </div>
-        </div>
-
-        {/* Full-width 4-column operational ribbon directly beneath hero split */}
-        <div className="mt-10 pt-8 border-t border-hairline grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {operationalRibbon.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.title}
-                type="button"
-                onClick={item.onClick}
-                className="group text-left surface-canvas hover:surface-subtle border border-hairline rounded-xl p-4 sm:p-5 flex items-start gap-3.5 transition-colors cursor-pointer min-h-[88px]"
-              >
-                <div className="w-10 h-10 rounded-lg accent-soft-bg flex items-center justify-center shrink-0">
-                  <Icon className="w-5 h-5" aria-hidden="true" />
-                </div>
-                <div className="min-w-0">
-                  <p className="text-xs font-medium text-muted-ink">{item.title}</p>
-                  <p className="text-base font-semibold text-primary-ink mt-0.5 tabular-nums group-hover:underline underline-offset-4">
-                    {item.value}
-                  </p>
-                  <p className="text-xs text-secondary-ink mt-1 leading-snug">{item.sub}</p>
-                </div>
-              </button>
-            );
-          })}
         </div>
       </div>
     </section>

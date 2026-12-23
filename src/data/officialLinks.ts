@@ -30,8 +30,9 @@ export const COUNCILMEMBER_LOOKUP_URL =
 export const COLLECTION_DAY_LOOKUP_URL =
   'https://apps.montgomerycountymd.gov/depcollectionday/default.aspx';
 
-/** County form for bulk trash and scrap metal pickups. Checked Dec 22, 2026. */
-export const BULK_PICKUP_REQUEST_URL = 'https://www.montgomerycountymd.gov/bulk-trash-pick-request';
+/** 311 form for bulk trash and scrap metal pickups. Checked Dec 23, 2026. */
+export const BULK_PICKUP_REQUEST_URL =
+  'https://www3.montgomerycountymd.gov/311/SolutionView.aspx?SolutionId=1-17LFVN';
 
 /**
  * The county takes missed pickup reports by phone. Checked Dec 22, 2026:
@@ -64,7 +65,7 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
   },
   'parking-ticket': {
     label: 'Pay your parking ticket',
-    url: 'https://www.montgomerycountymd.gov/department-transportation/about-mcdot/divisions/division-parking-management-dpm/parking-ticket-payment',
+    url: 'https://prodpci.etimspayments.com/pbw/include/montgomery/input.jsp',
   },
   'trash-recycling': {
     label: 'Find your pickup day by address',
@@ -82,9 +83,10 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
     label: 'Apply on the Maryland Benefits site',
     url: 'https://benefits.maryland.gov/home/',
   },
+  // Landlord-tenant disputes only. Housing code complaints are on the MC311 page.
   'housing-tenant': {
-    label: 'File a housing complaint',
-    url: 'https://www.montgomerycountymd.gov/department-housing-community-affairs/make-dhca-complaint',
+    label: 'File a landlord-tenant complaint',
+    url: 'https://apps.montgomerycountymd.gov/DHCA-OLTA/',
   },
   'library-card': {
     label: 'Apply for a library card',
@@ -96,7 +98,7 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
   },
   'building-permits': {
     label: 'Open permit eServices',
-    url: 'https://www.montgomerycountymd.gov/department-permitting-services/about-us/eservices',
+    url: 'https://permittingservices.montgomerycountymd.gov/',
   },
   'business-license': {
     label: 'Find permits and licenses',

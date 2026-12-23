@@ -67,6 +67,7 @@ export function NewsAndEvents({
   const highlightedEvents = useMemo(() => events.slice(0, 3), [events]);
 
   return (
+    // Phones show one story and two events; "view all" has the rest.
     <section id="news" className="py-14 lg:py-20 surface-card border-b border-hairline scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Editorial 3-Tier News Layout */}
@@ -138,7 +139,7 @@ export function NewsAndEvents({
             {secondaryStories.map((story) => (
               <article
                 key={story.id}
-                className="flex-1 surface-canvas border border-hairline rounded-xl overflow-hidden flex flex-col sm:flex-row lg:flex-col"
+                className="hidden sm:flex flex-1 surface-canvas border border-hairline rounded-xl overflow-hidden flex-col sm:flex-row lg:flex-col"
               >
                 <div className="sm:w-44 lg:w-full aspect-[4/3] sm:aspect-auto lg:aspect-[16/9] shrink-0 overflow-hidden">
                   <AccessibleImage
@@ -209,10 +210,10 @@ export function NewsAndEvents({
           </div>
 
           <div className="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4">
-            {highlightedEvents.map((evt) => (
+            {highlightedEvents.map((evt, i) => (
               <article
                 key={evt.id}
-                className="surface-canvas border border-hairline rounded-xl p-5 flex flex-col justify-between gap-4"
+                className={`surface-canvas border border-hairline rounded-xl p-5 flex-col justify-between gap-4 ${i > 1 ? 'hidden sm:flex' : 'flex'}`}
               >
                 <div>
                   <p className="text-xs font-medium text-muted-ink tabular-nums">

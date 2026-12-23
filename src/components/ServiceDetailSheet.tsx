@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bookmark, Check, CheckCircle2, Clock, ExternalLink, FileText, Link2, Phone, X } from 'lucide-react';
 import { OFFICIAL_SERVICE_LINKS, OFFICIAL_SERVICE_PHONES } from '../data/officialLinks';
 import type { CountyService } from '../types/county';
+import { routeToPath } from '../lib/routes';
 
 interface ServiceDetailSheetProps {
   service: CountyService | null;
@@ -35,7 +36,7 @@ export function ServiceDetailSheet({
   if (!service) return null;
 
   const handleCopyServiceLink = async () => {
-    const shareUrl = `${window.location.origin}${window.location.pathname}#service/${encodeURIComponent(service.id)}`;
+    const shareUrl = window.location.origin + routeToPath(`#service/${encodeURIComponent(service.id)}`);
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         await navigator.clipboard.writeText(shareUrl);

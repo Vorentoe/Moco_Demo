@@ -30,7 +30,7 @@ test('a department name is not guessed from its words', () => {
 test('every link is on a county, state or known partner site, and names are used once', () => {
   const links = [...ONLINE_REQUEST_GROUPS.flatMap((g) => g.links), ...REQUEST_TOPICS.flatMap((t) => t.links ?? [])];
   for (const { label, url } of links) {
-    assert.match(url, /^(https:\/\/([\w-]+\.)*(montgomerycountymd\.gov|maryland\.gov|governmentjobs\.com|aspendiscovery\.org|myvscloud\.com)\/|mailto:)/, label);
+    assert.match(url, /^(https:\/\/([\w-]+\.)*(montgomerycountymd\.gov|maryland\.gov|governmentjobs\.com|etimspayments\.com|aspendiscovery\.org|myvscloud\.com)\/|mailto:)/, label);
   }
   const names = REQUEST_TOPICS.flatMap((t) => t.names);
   assert.equal(new Set(names).size, names.length);

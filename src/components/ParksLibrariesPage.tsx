@@ -8,13 +8,16 @@ import {
   MapPin,
   Trees,
 } from 'lucide-react';
-import type { CountyEvent, CountyService } from '../types/county';
+import type { CountyEvent, CountyService, LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { toolTranslator, translateToolText } from '../data/toolTranslations';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface ParksLibrariesPageProps {
+  language: LanguageCode;
   services: CountyService[];
   events: CountyEvent[];
   hubMedia?: CMSHubMedia;
@@ -29,6 +32,7 @@ interface ParksLibrariesPageProps {
 }
 
 export function ParksLibrariesPage({
+  language,
   services,
   events,
   hubMedia,
@@ -41,6 +45,7 @@ export function ParksLibrariesPage({
   onOpenMC311,
   onOpenNewsEvents,
 }: ParksLibrariesPageProps) {
+  const tr = toolTranslator(language);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -58,7 +63,10 @@ export function ParksLibrariesPage({
     imageUrl: hubMedia?.imageUrl,
     fallbackKey: 'libraryCommunity',
   });
-  const heroAlt = hubMedia?.imageAlt || COUNTY_MEDIA_MAP.libraryCommunity.defaultAlt;
+  const heroAlt = translateToolText(
+    language,
+    hubMedia?.imageAlt || COUNTY_MEDIA_MAP.libraryCommunity.defaultAlt,
+  );
   const heroCaption =
     hubMedia?.caption ||
     '21 public library branches, 420+ parks, and year-round recreation programs.';
@@ -77,7 +85,7 @@ export function ParksLibrariesPage({
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={tr('Breadcrumb')}
               className="flex items-center gap-2 text-xs sm:text-sm text-muted-ink"
             >
               <button
@@ -85,10 +93,10 @@ export function ParksLibrariesPage({
                 onClick={onGoHome}
                 className="hover:text-primary-ink underline-offset-4 hover:underline cursor-pointer min-h-[36px] inline-flex items-center"
               >
-                Home
+                {tr('Home')}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-primary-ink font-medium">Libraries, Parks &amp; Recreation</span>
+              <span className="text-primary-ink font-medium">{tr('Libraries, Parks & Recreation')}</span>
             </nav>
             <button
               type="button"
@@ -96,7 +104,7 @@ export function ParksLibrariesPage({
               className="inline-flex items-center gap-2 text-sm font-semibold accent-text hover:underline underline-offset-4 min-h-[36px] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to home</span>
+              <span>{tr('Back to home')}</span>
             </button>
           </div>
 
@@ -104,31 +112,44 @@ export function ParksLibrariesPage({
             <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
                 <Trees className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{heroOverride?.kicker?.trim() || 'MCPL · Recreation · CUPF Community Spaces'}</span>
+                <span>
+                  <DataText
+                    language={language}
+                    text={heroOverride?.kicker?.trim() || 'MCPL · Recreation · CUPF Community Spaces'}
+                  />
+                </span>
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                {heroOverride?.title?.trim() || 'Libraries, Parks & Recreation'}
+                <DataText
+                  language={language}
+                  text={heroOverride?.title?.trim() || 'Libraries, Parks & Recreation'}
+                />
               </h1>
               <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
-                {heroOverride?.subtitle?.trim() ||
-                  'One place for Montgomery County Public Libraries, recreation and aquatic centers, senior programs, Rec Assist financial aid, and public school or community room permits.'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.subtitle?.trim() ||
+                    'One place for Montgomery County Public Libraries, recreation and aquatic centers, senior programs, Rec Assist financial aid, and public school or community room permits.'
+                  }
+                />
               </p>
               <dl className="pt-2 border-t border-hairline grid grid-cols-3 gap-4">
                 <div>
-                  <dt className="text-xs text-muted-ink">Library branches</dt>
+                  <dt className="text-xs text-muted-ink">{tr('Library branches')}</dt>
                   <dd className="text-lg font-semibold text-primary-ink tabular-nums">21</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-ink">Parks &amp; trails</dt>
+                  <dt className="text-xs text-muted-ink">{tr('Parks & trails')}</dt>
                   <dd className="text-lg font-semibold text-primary-ink tabular-nums">420+</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-ink">Rec fitness passes</dt>
-                  <dd className="text-lg font-semibold text-primary-ink">Free</dd>
+                  <dt className="text-xs text-muted-ink">{tr('Rec fitness passes')}</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">{tr('Free')}</dd>
                 </div>
               </dl>
             </div>
@@ -139,11 +160,11 @@ export function ParksLibrariesPage({
                   src={heroSrc}
                   alt={heroAlt}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Public Libraries and Parks"
+                  fallbackLabel={tr('Montgomery County Public Libraries and Parks')}
                 />
               </div>
               <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
-                {heroCaption}
+                <DataText language={language} text={heroCaption} />
               </figcaption>
             </figure>
           </div>
@@ -159,16 +180,17 @@ export function ParksLibrariesPage({
                 <BookOpen className="w-5 h-5" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-semibold text-primary-ink">
-                Public Libraries (MCPL)
+                {tr('Public Libraries (MCPL)')}
               </h2>
               <p className="text-sm text-secondary-ink leading-relaxed">
-                21 neighborhood branches with free library cards, zero overdue fines, eBooks &amp;
-                audiobooks, free Wi-Fi hotspots, Chromebooks, study rooms, and ESOL conversation clubs.
+                {tr(
+                  '21 neighborhood branches with free library cards, zero overdue fines, eBooks & audiobooks, free Wi-Fi hotspots, Chromebooks, study rooms, and ESOL conversation clubs.',
+                )}
               </p>
               <ul className="text-xs text-muted-ink space-y-1 list-disc pl-4">
-                <li>Digital cards issued instantly online</li>
-                <li>Accessible print, Braille &amp; audio materials</li>
-                <li>Free printing &amp; job-search computers</li>
+                <li>{tr('Digital cards issued instantly online')}</li>
+                <li>{tr('Accessible print, Braille & audio materials')}</li>
+                <li>{tr('Free printing & job-search computers')}</li>
               </ul>
             </div>
             <div className="pt-3 border-t border-hairline flex flex-wrap gap-3">
@@ -177,7 +199,7 @@ export function ParksLibrariesPage({
                 onClick={() => onOpenDepartment('mcpl')}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
               >
-                <span>Explore MCPL branches</span>
+                <span>{tr('Explore MCPL branches')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -189,16 +211,17 @@ export function ParksLibrariesPage({
                 <Trees className="w-5 h-5" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-semibold text-primary-ink">
-                Recreation, Pools &amp; Senior Centers
+                {tr('Recreation, Pools & Senior Centers')}
               </h2>
               <p className="text-sm text-secondary-ink leading-relaxed">
-                Free fitness room passes for county residents, indoor &amp; outdoor aquatic centers,
-                youth camps, senior nutrition/wellness centers, and Rec Assist fee scholarships.
+                {tr(
+                  'Free fitness room passes for county residents, indoor & outdoor aquatic centers, youth camps, senior nutrition/wellness centers, and Rec Assist fee scholarships.',
+                )}
               </p>
               <ul className="text-xs text-muted-ink space-y-1 list-disc pl-4">
-                <li>Free county rec center fitness passes</li>
-                <li>Adaptive &amp; therapeutic recreation programs</li>
-                <li>Rec Assist financial scholarships available</li>
+                <li>{tr('Free county rec center fitness passes')}</li>
+                <li>{tr('Adaptive & therapeutic recreation programs')}</li>
+                <li>{tr('Rec Assist financial scholarships available')}</li>
               </ul>
             </div>
             <div className="pt-3 border-t border-hairline flex flex-wrap gap-3">
@@ -207,7 +230,7 @@ export function ParksLibrariesPage({
                 onClick={() => onOpenDepartment('rec')}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
               >
-                <span>Open Recreation directory</span>
+                <span>{tr('Open Recreation directory')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -219,16 +242,17 @@ export function ParksLibrariesPage({
                 <Building2 className="w-5 h-5" aria-hidden="true" />
               </span>
               <h2 className="font-display text-xl font-semibold text-primary-ink">
-                Reserve Public Spaces (CUPF)
+                {tr('Reserve Public Spaces (CUPF)')}
               </h2>
               <p className="text-sm text-secondary-ink leading-relaxed">
-                Reserve public school gyms, auditoriums, classrooms, athletic fields, and library
-                meeting rooms for youth leagues, civic associations, and community events.
+                {tr(
+                  'Reserve public school gyms, auditoriums, classrooms, athletic fields, and library meeting rooms for youth leagues, civic associations, and community events.',
+                )}
               </p>
               <ul className="text-xs text-muted-ink space-y-1 list-disc pl-4">
-                <li>Online ActiveMONTGOMERY reservations</li>
-                <li>Nonprofit &amp; community fee tiers</li>
-                <li>ADA-accessible facility filters</li>
+                <li>{tr('Online ActiveMONTGOMERY reservations')}</li>
+                <li>{tr('Nonprofit & community fee tiers')}</li>
+                <li>{tr('ADA-accessible facility filters')}</li>
               </ul>
             </div>
             <div className="pt-3 border-t border-hairline flex flex-wrap gap-3">
@@ -237,7 +261,7 @@ export function ParksLibrariesPage({
                 onClick={() => onOpenDepartment('cupf')}
                 className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
               >
-                <span>Community Use (CUPF)</span>
+                <span>{tr('Community Use (CUPF)')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
@@ -248,7 +272,7 @@ export function ParksLibrariesPage({
         {parksServices.length > 0 && (
           <section className="space-y-5">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Popular Library &amp; Recreation Services
+              {tr('Popular Library & Recreation Services')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {parksServices.map((svc) => (
@@ -258,11 +282,14 @@ export function ParksLibrariesPage({
                 >
                   <div>
                     <p className="text-xs font-medium text-muted-ink">
-                      {svc.departmentName} · {svc.fee}
+                      <DataText language={language} text={svc.departmentName} /> ·{' '}
+                      <DataText language={language} text={svc.fee} />
                     </p>
-                    <h3 className="mt-1 text-base font-semibold text-primary-ink">{svc.title}</h3>
+                    <h3 className="mt-1 text-base font-semibold text-primary-ink">
+                      <DataText language={language} text={svc.title} />
+                    </h3>
                     <p className="mt-1.5 text-sm text-secondary-ink leading-relaxed">
-                      {svc.shortDesc}
+                      <DataText language={language} text={svc.shortDesc} />
                     </p>
                   </div>
                   <button
@@ -270,7 +297,7 @@ export function ParksLibrariesPage({
                     onClick={() => onSelectService(svc)}
                     className="text-sm font-semibold accent-text underline underline-offset-4 self-start cursor-pointer min-h-[36px]"
                   >
-                    View steps &amp; sign-up info
+                    {tr('View steps & sign-up info')}
                   </button>
                 </article>
               ))}
@@ -284,20 +311,21 @@ export function ParksLibrariesPage({
             <div className="flex flex-wrap items-end justify-between gap-3">
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink flex items-center gap-2.5">
                 <Calendar className="w-6 h-6 accent-text" aria-hidden="true" />
-                <span>Upcoming Library &amp; Recreation Events</span>
+                <span>{tr('Upcoming Library & Recreation Events')}</span>
               </h2>
               <button
                 type="button"
                 onClick={() => onOpenNewsEvents('events')}
                 className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
               >
-                See full events calendar
+                {tr('See full events calendar')}
               </button>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {communityEvents.map((evt) => (
                 <article
                   key={evt.id}
+                  lang="en"
                   className="surface-card border border-hairline rounded-xl p-5 space-y-2"
                 >
                   <p className="text-xs font-medium text-muted-ink tabular-nums">
@@ -320,22 +348,22 @@ export function ParksLibrariesPage({
           <div className="lg:col-span-5 min-h-[220px]">
             <AccessibleImage
               src={COUNTY_MEDIA_MAP.parkGreenway.src}
-              alt={COUNTY_MEDIA_MAP.parkGreenway.defaultAlt}
+              alt={translateToolText(language, COUNTY_MEDIA_MAP.parkGreenway.defaultAlt)}
               className="w-full h-full object-cover"
-              fallbackLabel="Montgomery County Parks and Greenway Trails"
+              fallbackLabel={tr('Montgomery County Parks and Greenway Trails')}
             />
           </div>
           <div className="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-center gap-4">
             <p className="text-xs font-semibold uppercase tracking-wide accent-text">
-              Montgomery Parks &amp; Inclusive Recreation
+              {tr('Montgomery Parks & Inclusive Recreation')}
             </p>
             <h2 className="font-display text-2xl font-semibold text-primary-ink">
-              Paved Greenways, Playgrounds &amp; Accessible Outdoor Spaces
+              {tr('Paved Greenways, Playgrounds & Accessible Outdoor Spaces')}
             </h2>
             <p className="text-sm sm:text-base text-secondary-ink leading-relaxed">
-              Explore 270+ miles of paved and natural-surface trails, sensory-inclusive playgrounds,
-              nature centers, and therapeutic recreation programs across the county. Request ASL
-              interpretation or adaptive equipment at least 2 weeks ahead when possible.
+              {tr(
+                'Explore 270+ miles of paved and natural-surface trails, sensory-inclusive playgrounds, nature centers, and therapeutic recreation programs across the county. Request ASL interpretation or adaptive equipment at least 2 weeks ahead when possible.',
+              )}
             </p>
             <div className="flex flex-wrap gap-3 pt-1">
               <button
@@ -343,14 +371,14 @@ export function ParksLibrariesPage({
                 onClick={() => onOpenMC311('ADA / ASL / Translation Accommodation')}
                 className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer"
               >
-                Request accommodation
+                {tr('Request accommodation')}
               </button>
               <button
                 type="button"
                 onClick={() => onOpenDepartment('rec')}
                 className="btn-civic-secondary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold whitespace-nowrap cursor-pointer"
               >
-                Browse Recreation programs
+                {tr('Browse Recreation programs')}
               </button>
             </div>
           </div>

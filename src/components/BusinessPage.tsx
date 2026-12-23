@@ -9,13 +9,16 @@ import {
   Phone,
   Users,
 } from 'lucide-react';
-import type { CountyService } from '../types/county';
+import type { CountyService, LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface BusinessPageProps {
+  language: LanguageCode;
   services: CountyService[];
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
@@ -27,7 +30,17 @@ interface BusinessPageProps {
   onOpenMC311: (topic?: string) => void;
 }
 
-const BUSINESS_RESOURCES = [
+interface BusinessResource {
+  /** Program names stay in English, as they appear on signs and forms. */
+  name: string;
+  meta: ToolText;
+  desc: ToolText;
+  actionLabel: ToolText;
+  topic?: string;
+  deptId?: string;
+}
+
+const BUSINESS_RESOURCES: BusinessResource[] = [
   {
     name: 'Montgomery County Business Center',
     meta: 'Free bilingual counseling · Permitting help',
@@ -73,6 +86,7 @@ const BUSINESS_RESOURCES = [
 ];
 
 export function BusinessPage({
+  language,
   services,
   hubMedia,
   heroOverride,
@@ -83,6 +97,7 @@ export function BusinessPage({
   onOpenDepartment,
   onOpenMC311,
 }: BusinessPageProps) {
+  const tr = toolTranslator(language);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -113,7 +128,7 @@ export function BusinessPage({
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={tr('Breadcrumb')}
               className="flex items-center gap-2 text-xs sm:text-sm text-muted-ink"
             >
               <button
@@ -121,10 +136,10 @@ export function BusinessPage({
                 onClick={onGoHome}
                 className="hover:text-primary-ink underline-offset-4 hover:underline cursor-pointer min-h-[36px] inline-flex items-center"
               >
-                Home
+                {tr('Home')}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-primary-ink font-medium">Businesses, Jobs &amp; Bids</span>
+              <span className="text-primary-ink font-medium">{tr('Businesses, Jobs & Bids')}</span>
             </nav>
             <button
               type="button"
@@ -132,26 +147,36 @@ export function BusinessPage({
               className="inline-flex items-center gap-2 text-sm font-semibold accent-text hover:underline underline-offset-4 min-h-[36px] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to home</span>
+              <span>{tr('Back to home')}</span>
             </button>
           </div>
 
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
               <p className="text-xs font-medium text-muted-ink">
-                {heroOverride?.kicker?.trim() ||
-                  'Business Center · Office of Procurement · Office of Human Resources'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.kicker?.trim() ||
+                    'Business Center · Office of Procurement · Office of Human Resources'
+                  }
+                />
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                {heroOverride?.title?.trim() || 'Businesses, Jobs & County Contracts'}
+                <DataText language={language} text={heroOverride?.title?.trim() || 'Businesses, Jobs & County Contracts'} />
               </h1>
               <p className="mt-3.5 text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
-                {heroOverride?.subtitle?.trim() ||
-                  'Start or expand a business, apply for county grants, bid on open solicitations, or explore civil service careers in Montgomery County.'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.subtitle?.trim() ||
+                    'Start or expand a business, apply for county grants, bid on open solicitations, or explore civil service careers in Montgomery County.'
+                  }
+                />
               </p>
             </div>
 
@@ -163,14 +188,16 @@ export function BusinessPage({
                     imageUrl: hubMedia?.imageUrl,
                     fallbackKey: 'businessMainstreet',
                   })}
-                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.businessMainstreet.defaultAlt}
+                  alt={translateToolText(language, hubMedia?.imageAlt || COUNTY_MEDIA_MAP.businessMainstreet.defaultAlt)}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Local Business Main Street"
+                  fallbackLabel={tr('Montgomery County Local Business Main Street')}
                 />
               </div>
               <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
-                {hubMedia?.caption ||
-                  'Small business licensing, commercial permits, and county procurement.'}
+                <DataText
+                  language={language}
+                  text={hubMedia?.caption || 'Small business licensing, commercial permits, and county procurement.'}
+                />
               </figcaption>
             </figure>
           </div>
@@ -180,26 +207,26 @@ export function BusinessPage({
             {[
               {
                 icon: Building2,
-                title: 'Start or expand',
-                sub: 'Zoning, licenses, Business Center & MOVE grants',
+                title: tr('Start or expand'),
+                sub: tr('Zoning, licenses, Business Center & MOVE grants'),
                 onClick: () => jumpTo('biz-resources'),
               },
               {
                 icon: FileCheck2,
-                title: 'Bids & contracts',
-                sub: 'Open solicitations & Local Small Business Reserve',
+                title: tr('Bids & contracts'),
+                sub: tr('Open solicitations & Local Small Business Reserve'),
                 onClick: () => onOpenDepartment('procurement'),
               },
               {
                 icon: Briefcase,
-                title: 'County jobs',
-                sub: 'Careers, internships, benefits & ADA hiring help',
+                title: tr('County jobs'),
+                sub: tr('Careers, internships, benefits & ADA hiring help'),
                 onClick: () => jumpTo('biz-jobs'),
               },
               {
                 icon: Users,
-                title: 'Workforce help',
-                sub: 'WorkSource Montgomery training & employer support',
+                title: tr('Workforce help'),
+                sub: tr('WorkSource Montgomery training & employer support'),
                 onClick: () => onOpenMC311('Employment & Application Help'),
               },
             ].map((lane) => {
@@ -232,10 +259,10 @@ export function BusinessPage({
         <section id="biz-resources" className="scroll-mt-24 space-y-6">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Business Support &amp; Procurement Programs
+              {tr('Business Support & Procurement Programs')}
             </h2>
             <p className="mt-2 text-base text-secondary-ink">
-              Official county offices and partner programs featured on montgomerycountymd.gov/businesses.
+              {tr('Official county offices and partner programs featured on montgomerycountymd.gov/businesses.')}
             </p>
           </div>
 
@@ -246,11 +273,11 @@ export function BusinessPage({
                 className="surface-card border border-hairline rounded-xl p-6 flex flex-col justify-between gap-4"
               >
                 <div>
-                  <p className="text-xs font-medium text-muted-ink">{item.meta}</p>
+                  <p className="text-xs font-medium text-muted-ink">{tr(item.meta)}</p>
                   <h3 className="mt-1.5 text-lg font-semibold text-primary-ink leading-snug">
-                    {item.name}
+                    <span lang="en">{item.name}</span>
                   </h3>
-                  <p className="mt-2 text-sm text-secondary-ink leading-relaxed">{item.desc}</p>
+                  <p className="mt-2 text-sm text-secondary-ink leading-relaxed">{tr(item.desc)}</p>
                 </div>
                 <div className="pt-3 border-t border-hairline">
                   <button
@@ -262,7 +289,7 @@ export function BusinessPage({
                     }
                     className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer min-h-[36px]"
                   >
-                    <span>{item.actionLabel}</span>
+                    <span>{tr(item.actionLabel)}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
@@ -275,7 +302,7 @@ export function BusinessPage({
         <section id="biz-jobs" className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-8 space-y-5">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Permits, Licensing &amp; County Careers
+              {tr('Permits, Licensing & County Careers')}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {businessServices.map((svc) => (
@@ -285,11 +312,14 @@ export function BusinessPage({
                 >
                   <div>
                     <p className="text-xs font-medium text-muted-ink">
-                      {svc.categoryLabel} · {svc.estimatedTime}
+                      <DataText language={language} text={svc.categoryLabel} /> ·{' '}
+                      <DataText language={language} text={svc.estimatedTime} />
                     </p>
-                    <h3 className="mt-1.5 text-base font-semibold text-primary-ink">{svc.title}</h3>
+                    <h3 className="mt-1.5 text-base font-semibold text-primary-ink">
+                      <DataText language={language} text={svc.title} />
+                    </h3>
                     <p className="mt-1.5 text-sm text-secondary-ink leading-relaxed">
-                      {svc.shortDesc}
+                      <DataText language={language} text={svc.shortDesc} />
                     </p>
                   </div>
                   <button
@@ -297,7 +327,7 @@ export function BusinessPage({
                     onClick={() => onSelectService(svc)}
                     className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 self-start min-h-[36px] cursor-pointer"
                   >
-                    <span>View steps &amp; requirements</span>
+                    <span>{tr('View steps & requirements')}</span>
                     <ArrowRight className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </article>
@@ -307,10 +337,10 @@ export function BusinessPage({
 
           <aside className="lg:col-span-4 space-y-5">
             <div className="surface-card border border-hairline rounded-xl p-6 space-y-3 text-sm text-secondary-ink">
-              <h3 className="text-base font-semibold text-primary-ink">Direct Office Contacts</h3>
+              <h3 className="text-base font-semibold text-primary-ink">{tr('Direct Office Contacts')}</h3>
               <ul className="divide-y divide-[var(--border-hairline)]">
                 <li className="py-3 first:pt-0 space-y-1">
-                  <p className="font-semibold text-primary-ink">Office of Procurement</p>
+                  <p className="font-semibold text-primary-ink">{tr('Office of Procurement')}</p>
                   <p className="flex items-center gap-1.5 tabular-nums text-xs">
                     <Phone className="w-3.5 h-3.5 text-muted-ink" aria-hidden="true" />
                     <span>240-777-9900</span>
@@ -321,7 +351,7 @@ export function BusinessPage({
                   </p>
                 </li>
                 <li className="py-3 space-y-1">
-                  <p className="font-semibold text-primary-ink">Office of Human Resources</p>
+                  <p className="font-semibold text-primary-ink">{tr('Office of Human Resources')}</p>
                   <p className="flex items-center gap-1.5 tabular-nums text-xs">
                     <Phone className="w-3.5 h-3.5 text-muted-ink" aria-hidden="true" />
                     <span>240-777-5000 · TTY 301-251-4850</span>
@@ -331,21 +361,21 @@ export function BusinessPage({
                     onClick={() => onOpenDepartment('ohr')}
                     className="text-xs font-semibold accent-text underline underline-offset-4 cursor-pointer"
                   >
-                    Open OHR page
+                    {tr('Open OHR page')}
                   </button>
                 </li>
                 <li className="py-3 last:pb-0 space-y-1">
-                  <p className="font-semibold text-primary-ink">Permitting Services (DPS)</p>
+                  <p className="font-semibold text-primary-ink">{tr('Permitting Services (DPS)')}</p>
                   <p className="flex items-center gap-1.5 tabular-nums text-xs">
                     <Phone className="w-3.5 h-3.5 text-muted-ink" aria-hidden="true" />
-                    <span>Dial 311 · 2425 Reedie Dr, Wheaton</span>
+                    <span>{tr('Dial 311 · 2425 Reedie Dr, Wheaton')}</span>
                   </p>
                   <button
                     type="button"
                     onClick={() => onOpenDepartment('dps')}
                     className="text-xs font-semibold accent-text underline underline-offset-4 cursor-pointer"
                   >
-                    Open DPS page
+                    {tr('Open DPS page')}
                   </button>
                 </li>
               </ul>

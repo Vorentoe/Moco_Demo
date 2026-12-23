@@ -16,11 +16,12 @@ import {
 
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import type { LanguageCode } from '../types/county';
-import { toolTranslator, type ToolText } from '../data/toolTranslations';
+import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import { checkRent, RENT_CAP_PCT, VOLUNTARY_PCT } from '../utils/rentCheck';
 import { useLandOnSection, type PageSection } from '../lib/useLandOnSection';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
 import { oldSiteUrl } from '../data/oldSiteLinks';
 
@@ -311,7 +312,7 @@ export function HousingSupportPage({
             <WixHeroEditButton onClick={onEditHero} inverted label="Edit Housing hero" />
           )}
           <nav
-            aria-label="Breadcrumb"
+            aria-label={tr('Breadcrumb')}
             className="flex flex-wrap items-center gap-2 text-xs sm:text-sm opacity-90"
           >
             <button
@@ -395,14 +396,16 @@ export function HousingSupportPage({
                     imageUrl: hubMedia?.imageUrl,
                     fallbackKey: 'housingNeighborhood',
                   })}
-                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.housingNeighborhood.defaultAlt}
+                  alt={translateToolText(language, hubMedia?.imageAlt || COUNTY_MEDIA_MAP.housingNeighborhood.defaultAlt)}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Residential Neighborhood"
+                  fallbackLabel={tr('Montgomery County Residential Neighborhood')}
                 />
               </div>
-              <figcaption lang="en" className="mt-2 text-xs opacity-85 leading-snug">
-                {hubMedia?.caption ||
-                  'Tenant protections, MPDU affordable housing, and residential permitting.'}
+              <figcaption className="mt-2 text-xs opacity-85 leading-snug">
+                <DataText
+                  language={language}
+                  text={hubMedia?.caption || 'Tenant protections, MPDU affordable housing, and residential permitting.'}
+                />
               </figcaption>
             </figure>
           </div>

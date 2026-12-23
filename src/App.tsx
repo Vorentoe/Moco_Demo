@@ -1475,13 +1475,13 @@ export default function App() {
       return { key: 'alerts', label: 'County Status & Emergency Alerts', title: `${t.alertsTitle} | Montgomery County, MD` };
     }
     if (transitPageActive) {
-      return { key: 'transit', label: 'Transit, Ride On & Roads', title: 'Transit, Ride On & Roads | Montgomery County, MD' };
+      return { key: 'transit', label: 'Transit, Ride On & Roads', title: `${t.hubTransitTitle} | Montgomery County, MD` };
     }
     if (parksRecPageActive) {
-      return { key: 'parks-rec', label: 'Libraries, Parks & Recreation', title: 'Libraries, Parks & Recreation | Montgomery County, MD' };
+      return { key: 'parks-rec', label: 'Libraries, Parks & Recreation', title: `${t.hubParksTitle} | Montgomery County, MD` };
     }
     if (votingPageActive) {
-      return { key: 'voting', label: 'Elections & Voting', title: 'Elections & Voting | Montgomery County, MD' };
+      return { key: 'voting', label: 'Elections & Voting', title: `${t.hubVotingTitle} | Montgomery County, MD` };
     }
     if (mc311PageActive) {
       return { key: 'mc311', label: 'MC311 Customer Service Center', title: 'MC311 Service Center | Montgomery County, MD' };
@@ -1490,13 +1490,13 @@ export default function App() {
       return { key: 'housing', label: 'Housing & Rent Support', title: `${t.hubHousingTitle} | Montgomery County, MD` };
     }
     if (hhsPageActive) {
-      return { key: 'hhs', label: 'Health & Human Services', title: 'Food, Health & Bills (HHS) | Montgomery County, MD' };
+      return { key: 'hhs', label: 'Health & Human Services', title: `${t.hubHhsTitle} | Montgomery County, MD` };
     }
     if (businessPageActive) {
-      return { key: 'business', label: 'Businesses, Jobs & Bids', title: 'Businesses, Jobs & Bids | Montgomery County, MD' };
+      return { key: 'business', label: 'Businesses, Jobs & Bids', title: `${t.hubBusinessTitle} | Montgomery County, MD` };
     }
     if (governmentPageActive) {
-      return { key: 'government', label: 'Government & Council', title: 'Government & Transparency | Montgomery County, MD' };
+      return { key: 'government', label: 'Government & Council', title: `${t.hubGovTitle} | Montgomery County, MD` };
     }
     if (newsEventsPageActive) {
       const article = activeNewsArticleId
@@ -1606,7 +1606,7 @@ export default function App() {
             href={oldSiteUrl('home')}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold underline underline-offset-4 hover:opacity-85 whitespace-nowrap text-current"
+            className="font-semibold underline underline-offset-4 hover:opacity-85 min-[360px]:whitespace-nowrap text-current"
           >
             {t.conceptVisitOfficial} ↗
           </a>
@@ -1825,8 +1825,19 @@ export default function App() {
           !residentPath &&
           !notFound;
 
-        // Only the home, alerts, housing and holiday pages are translated so far, plus the tools on the benefits page.
-        const isEnglishOnlyPage = !isHomePage && !alertsPageActive && !housingPageActive && !holidayPageActive;
+        // The other pages, such as the 311 and department pages, are still in English.
+        const isTranslatedPage =
+          isHomePage ||
+          alertsPageActive ||
+          housingPageActive ||
+          holidayPageActive ||
+          hhsPageActive ||
+          businessPageActive ||
+          governmentPageActive ||
+          transitPageActive ||
+          parksRecPageActive ||
+          votingPageActive;
+        const isEnglishOnlyPage = !isTranslatedPage;
 
         const stageWidthClass = isLiveWixStage
           ? wixViewport === 'mobile'
@@ -1848,7 +1859,7 @@ export default function App() {
                 lang={prefs.language}
                 className="surface-subtle border-b border-hairline px-4 py-3 text-center text-base font-semibold text-primary-ink"
               >
-                {hhsPageActive ? t.pageToolsTranslated : t.pageInEnglish}
+                {t.pageInEnglish}
               </p>
             )}
             <div className={stageWidthClass}>
@@ -1903,6 +1914,7 @@ export default function App() {
                 />
               ) : businessPageActive ? (
                 <BusinessPage
+                  language={prefs.language}
                   services={visibleServices}
                   hubMedia={getMergedHubMedia('business')}
                   heroOverride={activeHeroOverride}
@@ -1915,6 +1927,7 @@ export default function App() {
                 />
               ) : governmentPageActive ? (
                 <GovernmentPage
+                  language={prefs.language}
                   hubMedia={getMergedHubMedia('government-hub')}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}
@@ -1966,6 +1979,7 @@ export default function App() {
                 />
               ) : transitPageActive ? (
                 <TransitHubPage
+                  language={prefs.language}
                   onNavigate={handleNavigate}
                   services={visibleServices}
                   hubMedia={getMergedHubMedia('transit')}
@@ -1979,6 +1993,7 @@ export default function App() {
                 />
               ) : parksRecPageActive ? (
                 <ParksLibrariesPage
+                  language={prefs.language}
                   services={visibleServices}
                   events={visibleEvents}
                   hubMedia={getMergedHubMedia('parks-rec')}
@@ -1993,6 +2008,7 @@ export default function App() {
                 />
               ) : votingPageActive ? (
                 <VotingHubPage
+                  language={prefs.language}
                   hubMedia={getMergedHubMedia('voting')}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}

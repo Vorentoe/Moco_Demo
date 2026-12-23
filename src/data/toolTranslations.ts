@@ -1,11 +1,20 @@
 import type { LanguageCode } from '../types/county';
+import { BUSINESS_TEXT } from './topicText/business.ts';
+import { GOVERNMENT_TEXT } from './topicText/government.ts';
+import { HHS_TEXT } from './topicText/hhs.ts';
+import { HOLIDAY_TEXT } from './topicText/holidays.ts';
+import { PARKS_TEXT } from './topicText/parks.ts';
+import type { TextTable } from './topicText/row.ts';
+import { SHARED_TOPIC_TEXT } from './topicText/shared.ts';
+import { TRANSIT_TEXT } from './topicText/transit.ts';
+import { VOTING_TEXT } from './topicText/voting.ts';
 
 /**
- * Housing page and benefits tools: English wording mapped to [Spanish, French, Chinese].
+ * Topic pages and their tools: English wording mapped to [Spanish, French, Chinese].
  * `tr` only accepts wording listed here, so a new English string cannot ship untranslated.
  * Drafted Dec 23, 2026 without a professional translator. Have a native speaker check it before launch.
  */
-const TEXT = {
+const HOUSING_AND_TOOLS_TEXT = {
   // Shared
   Home: ['Inicio', 'Accueil', '首页'],
   'Back to home': ['Volver al inicio', 'Retour à l’accueil', '返回首页'],
@@ -400,36 +409,33 @@ const TEXT = {
   'effective Feb 1, 2026': ['vigentes desde el 1 de febrero de 2026', 'en vigueur depuis le 1er février 2026', '自 2026 年 2 月 1 日起生效'],
   'July 1, 2026 to June 30, 2027': ['1 de julio de 2026 al 30 de junio de 2027', 'du 1er juillet 2026 au 30 juin 2027', '2026 年 7 月 1 日至 2027 年 6 月 30 日'],
   'May 29, 2026 to June 30, 2027': ['29 de mayo de 2026 al 30 de junio de 2027', 'du 29 mai 2026 au 30 juin 2027', '2026 年 5 月 29 日至 2027 年 6 月 30 日'],
+} satisfies TextTable;
 
-  // Holiday schedule
-  'County holiday schedule': ['Calendario de feriados del condado', 'Calendrier des jours fériés du comté', '县政府节假日安排'],
-  'See what is closed, how buses run and when trash pickup moves.': ['Vea qué está cerrado, cómo circulan los autobuses y cuándo cambia la recolección de basura.', 'Voyez ce qui est fermé, comment circulent les bus et quand la collecte des ordures est décalée.', '查看哪些机构关闭、公交如何运行以及垃圾清运何时改期。'],
-  'If a service is not listed for a day, expect its usual schedule. Weather or an emergency can change these plans, so call 311 or 240-777-0311 before you go.': ['Si un servicio no aparece en un día, espere su horario habitual. El clima o una emergencia pueden cambiar estos planes; llame al 311 o al 240-777-0311 antes de ir.', 'Si un service n’est pas indiqué pour un jour, il suit son horaire habituel. La météo ou une urgence peut modifier ces horaires : appelez le 311 ou le 240-777-0311 avant de vous déplacer.', '如果某项服务未在某日列出，则按平常时间运行。天气或紧急情况可能改变安排，出发前请拨打 311 或 240-777-0311。'],
-  'Closed': ['Cerrado', 'Fermé', '关闭'],
-  'Free': ['Gratis', 'Gratuit', '免费'],
-  'No change': ['Sin cambios', 'Aucun changement', '无变化'],
-  'County parking': ['Estacionamiento del condado', 'Stationnement du comté', '县属停车场'],
-  'Not announced yet. Call 311.': ['Aún no se ha anunciado. Llame al 311.', 'Pas encore annoncé. Appelez le 311.', '尚未公布。请拨打 311。'],
-  'When a holiday moves pickup, every pickup on or after that day is one day later that week. Put your items at the curb by 7 AM.': ['Cuando un feriado cambia la recolección, todas las recolecciones de ese día en adelante se hacen un día después esa semana. Saque sus artículos a la acera antes de las 7 AM.', 'Quand un jour férié décale la collecte, toutes les collectes à partir de ce jour ont lieu un jour plus tard cette semaine-là. Sortez vos bacs avant 7 h.', '如果节假日影响清运，该周从当天起的所有清运都推迟一天。请在早上 7 点前将物品放到路边。'],
-  'Pickup does not change for a holiday that falls on a weekend, even if offices close on Friday or Monday.': ['La recolección no cambia si el feriado cae en fin de semana, aunque las oficinas cierren el viernes o el lunes.', 'La collecte ne change pas si le jour férié tombe un week-end, même si les bureaux ferment le vendredi ou le lundi.', '如果节假日在周末，即使办公室在周五或周一关闭，清运时间也不变。'],
-  'The Shady Grove Transfer Station also closes for county holidays. If the holiday falls on a weekend, call 311 to ask which day it closes.': ['La Estación de Transferencia de Shady Grove también cierra en los feriados del condado. Si el feriado cae en fin de semana, llame al 311 para preguntar qué día cierra.', 'La station de transfert de Shady Grove ferme aussi les jours fériés du comté. Si le jour férié tombe un week-end, appelez le 311 pour savoir quel jour elle ferme.', 'Shady Grove 转运站在县政府节假日也会关闭。如果节假日在周末，请拨打 311 询问具体关闭日期。'],
-  'On a holiday schedule, many routes run fewer trips. Times differ by route.': ['Con el horario de feriado, muchas rutas hacen menos viajes. Los horarios varían según la ruta.', 'Avec l’horaire des jours fériés, de nombreuses lignes ont moins de passages. Les horaires varient selon la ligne.', '按节假日时刻表运行时，许多线路班次减少。各线路时间不同。'],
-  'See holiday bus times by route': ['Ver los horarios de feriado por ruta', 'Voir les horaires des jours fériés par ligne', '按线路查看节假日公交时间'],
-  'See Metrobus and Metrorail holiday service': ['Ver el servicio de Metrobus y Metrorail en feriados', 'Voir le service Metrobus et Metrorail des jours fériés', '查看 Metrobus 和 Metrorail 节假日服务'],
-  'When libraries close early, only branches that usually close at 8 PM are affected. They close at 6 PM.': ['Cuando las bibliotecas cierran temprano, solo afecta a las sucursales que suelen cerrar a las 8 PM. Cierran a las 6 PM.', 'Quand les bibliothèques ferment plus tôt, seules celles qui ferment d’habitude à 20 h sont concernées. Elles ferment à 18 h.', '图书馆提前关闭时，仅影响平时晚上 8 点关门的分馆，这些分馆在下午 6 点关门。'],
-  'In bad weather, libraries keep their usual hours unless the county closes its offices.': ['Con mal tiempo, las bibliotecas mantienen su horario habitual, salvo que el condado cierre sus oficinas.', 'Par mauvais temps, les bibliothèques gardent leurs horaires habituels, sauf si le comté ferme ses bureaux.', '遇恶劣天气，图书馆照常开放，除非县政府关闭办公室。'],
-  'Commuter stores': ['Tiendas de transporte', 'Boutiques de transport', '通勤服务店'],
-  'The Silver Spring TRiPs store is open 10 AM to 4 PM on these days:': ['La tienda TRiPs de Silver Spring abre de 10 AM a 4 PM estos días:', 'La boutique TRiPs de Silver Spring est ouverte de 10 h à 16 h ces jours-là :', 'Silver Spring TRiPs 店在以下日期上午 10 点至下午 4 点营业：'],
-  'It is closed on these days:': ['Cierra estos días:', 'Elle est fermée ces jours-là :', '以下日期关闭：'],
-  'The Mobile Commuter Store is closed on all of these days.': ['La tienda móvil (Mobile Commuter Store) cierra todos estos días.', 'La boutique mobile (Mobile Commuter Store) est fermée tous ces jours-là.', '流动服务店 (Mobile Commuter Store) 在以上所有日期均关闭。'],
-  'These dates come from the county’s library, transportation and trash pickup schedules, checked {date}. It has not published dates after {last}.': ['Estas fechas provienen de los calendarios del condado de bibliotecas, transporte y recolección de basura, consultados el {date}. No ha publicado fechas posteriores al {last}.', 'Ces dates proviennent des calendriers du comté pour les bibliothèques, les transports et la collecte des ordures, consultés le {date}. Il n’a pas publié de dates après le {last}.', '这些日期来自县政府的图书馆、交通和垃圾清运安排，查阅日期为 {date}。{last} 之后的日期尚未公布。'],
-  'The county has not published a full list of 2027 office closings yet. Call 311 to confirm.': ['El condado aún no ha publicado la lista completa de cierres de oficinas de 2027. Llame al 311 para confirmar.', 'Le comté n’a pas encore publié la liste complète des fermetures de bureaux de 2027. Appelez le 311 pour confirmer.', '县政府尚未公布 2027 年办公室关闭的完整清单。请拨打 311 确认。'],
-} satisfies Record<string, [es: string, fr: string, zh: string]>;
+/** Each table on its own, so a test can check that no wording is listed twice. */
+export const TEXT_TABLES: Record<string, TextTable> = {
+  HOUSING_AND_TOOLS_TEXT, SHARED_TOPIC_TEXT, BUSINESS_TEXT, GOVERNMENT_TEXT, HHS_TEXT, HOLIDAY_TEXT, PARKS_TEXT, TRANSIT_TEXT, VOTING_TEXT,
+};
+
+const TEXT = {
+  ...HOUSING_AND_TOOLS_TEXT,
+  ...SHARED_TOPIC_TEXT,
+  ...BUSINESS_TEXT,
+  ...GOVERNMENT_TEXT,
+  ...HHS_TEXT,
+  ...HOLIDAY_TEXT,
+  ...PARKS_TEXT,
+  ...TRANSIT_TEXT,
+  ...VOTING_TEXT,
+};
 
 export type ToolText = keyof typeof TEXT;
 export const TOOL_TEXT: Record<string, string[]> = TEXT;
 
 const COLUMN: Record<Exclude<LanguageCode, 'en'>, number> = { es: 0, fr: 1, zh: 2 };
+
+export function hasToolText(english: string): boolean {
+  return Object.hasOwn(TOOL_TEXT, english);
+}
 
 /** Wording that comes from data files. Falls back to English; the tests check that none is missing. */
 export function translateToolText(language: LanguageCode, english: string): string {

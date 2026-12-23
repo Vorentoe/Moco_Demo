@@ -8,12 +8,16 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { LEADERSHIP_OFFICES } from '../data/countyData';
+import type { LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface GovernmentPageProps {
+  language: LanguageCode;
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
   visualEditMode?: boolean;
@@ -24,7 +28,14 @@ interface GovernmentPageProps {
   onOpenNewsEvents: (tab?: 'all' | 'news' | 'events') => void;
 }
 
-const TRANSPARENCY_TOOLS = [
+const TRANSPARENCY_TOOLS: {
+  title: ToolText;
+  meta: ToolText;
+  desc: ToolText;
+  url?: string;
+  deptId?: string;
+  topic?: string;
+}[] = [
   {
     title: 'Find my Councilmember',
     meta: 'Official district lookup map',
@@ -63,6 +74,7 @@ const TRANSPARENCY_TOOLS = [
   },
 ];
 
+/** Center names stay in English, as they appear on signs. */
 const REGIONAL_CENTERS = [
   {
     name: 'Bethesda-Chevy Chase',
@@ -91,7 +103,13 @@ const REGIONAL_CENTERS = [
   },
 ];
 
-const PARTNER_AGENCIES = [
+const PARTNER_AGENCIES: {
+  name: ToolText;
+  /** City names stay as they are. */
+  note: ToolText | { name: string };
+  desc: ToolText;
+  deptId?: string;
+}[] = [
   {
     name: 'Montgomery County Public Schools (MCPS)',
     note: 'Independent school system · 240-740-3000',
@@ -116,12 +134,13 @@ const PARTNER_AGENCIES = [
   },
   {
     name: 'Incorporated Municipalities',
-    note: 'Rockville · Gaithersburg · Takoma Park',
+    note: { name: 'Rockville · Gaithersburg · Takoma Park' },
     desc: 'Residents inside incorporated cities may have city-run trash pickup, police, permitting, or landlord-tenant rules.',
   },
 ];
 
 export function GovernmentPage({
+  language,
   hubMedia,
   heroOverride,
   visualEditMode = false,
@@ -131,12 +150,17 @@ export function GovernmentPage({
   onOpenMC311,
   onOpenNewsEvents,
 }: GovernmentPageProps) {
+  const tr = toolTranslator(language);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
     headingRef.current?.focus();
   }, []);
+
+  const [beforeEmail, afterEmail] = tr(
+    'Contact ADA Title II Compliance at 240-777-6197 (TTY 301-251-4850) or {email}.',
+  ).split('{email}');
 
   const jumpTo = (id: string) => {
     const el = document.getElementById(id);
@@ -157,7 +181,7 @@ export function GovernmentPage({
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={tr('Breadcrumb')}
               className="flex items-center gap-2 text-xs sm:text-sm text-muted-ink"
             >
               <button
@@ -165,10 +189,10 @@ export function GovernmentPage({
                 onClick={onGoHome}
                 className="hover:text-primary-ink underline-offset-4 hover:underline cursor-pointer min-h-[36px] inline-flex items-center"
               >
-                Home
+                {tr('Home')}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-primary-ink font-medium">Government &amp; Transparency</span>
+              <span className="text-primary-ink font-medium">{tr('Government & Transparency')}</span>
             </nav>
             <button
               type="button"
@@ -176,33 +200,46 @@ export function GovernmentPage({
               className="inline-flex items-center gap-2 text-sm font-semibold accent-text hover:underline underline-offset-4 min-h-[36px] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to home</span>
+              <span>{tr('Back to home')}</span>
             </button>
           </div>
 
           <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             <div className="lg:col-span-7 flex flex-col justify-center">
               <p className="text-xs font-medium text-muted-ink">
-                {heroOverride?.kicker?.trim() ||
-                  'Executive · County Council · Concejo del Condado · Open Data'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.kicker?.trim() ||
+                    'Executive · County Council · Concejo del Condado · Open Data'
+                  }
+                />
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="mt-2 font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                {heroOverride?.title?.trim() || 'Government, Council & Transparency'}
+                <DataText
+                  language={language}
+                  text={heroOverride?.title?.trim() || 'Government, Council & Transparency'}
+                />
               </h1>
               <p className="mt-3.5 text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
-                {heroOverride?.subtitle?.trim() ||
-                  'Look up your Councilmember, track legislation and Open Budget data, report fraud or waste, visit a Regional Services Center, or participate in accessible public hearings.'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.subtitle?.trim() ||
+                    'Look up your Councilmember, track legislation and Open Budget data, report fraud or waste, visit a Regional Services Center, or participate in accessible public hearings.'
+                  }
+                />
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {[
-                  { label: 'Leadership', id: 'gov-leadership' },
-                  { label: 'Council & Open Data', id: 'gov-tools' },
-                  { label: 'Regional Centers', id: 'gov-centers' },
-                  { label: 'Schools & Courts', id: 'gov-partners' },
+                  { label: tr('Leadership'), id: 'gov-leadership' },
+                  { label: tr('Council & Open Data'), id: 'gov-tools' },
+                  { label: tr('Regional Centers'), id: 'gov-centers' },
+                  { label: tr('Schools & Courts'), id: 'gov-partners' },
                 ].map((tab) => (
                   <button
                     key={tab.id}
@@ -224,14 +261,22 @@ export function GovernmentPage({
                     imageUrl: hubMedia?.imageUrl,
                     fallbackKey: 'councilTownhall',
                   })}
-                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.councilTownhall.defaultAlt}
+                  alt={translateToolText(
+                    language,
+                    hubMedia?.imageAlt || COUNTY_MEDIA_MAP.councilTownhall.defaultAlt,
+                  )}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Public Hearing Hall"
+                  fallbackLabel={tr('Montgomery County Public Hearing Hall')}
                 />
               </div>
               <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
-                {hubMedia?.caption ||
-                  'County Executive, County Council hearings, open budgets, and 28 departments.'}
+                <DataText
+                  language={language}
+                  text={
+                    hubMedia?.caption ||
+                    'County Executive, County Council hearings, open budgets, and 28 departments.'
+                  }
+                />
               </figcaption>
             </figure>
           </div>
@@ -243,14 +288,14 @@ export function GovernmentPage({
         <section id="gov-leadership" className="scroll-mt-24 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Branches &amp; Leadership Offices
+              {tr('Branches & Leadership Offices')}
             </h2>
             <button
               type="button"
               onClick={() => onOpenNewsEvents('events')}
               className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer self-start sm:self-end"
             >
-              View upcoming public hearings
+              {tr('View upcoming public hearings')}
             </button>
           </div>
 
@@ -260,8 +305,12 @@ export function GovernmentPage({
                 key={office.id}
                 className="surface-card border border-hairline rounded-xl p-6 space-y-2"
               >
-                <h3 className="text-lg font-semibold text-primary-ink">{office.role}</h3>
-                <p className="text-sm text-secondary-ink leading-relaxed">{office.summary}</p>
+                <h3 className="text-lg font-semibold text-primary-ink">
+                  <DataText language={language} text={office.role} />
+                </h3>
+                <p className="text-sm text-secondary-ink leading-relaxed">
+                  <DataText language={language} text={office.summary} />
+                </p>
                 <p className="text-xs text-muted-ink tabular-nums pt-1">
                   {office.address} · {office.phone}
                 </p>
@@ -274,10 +323,10 @@ export function GovernmentPage({
         <section id="gov-tools" className="scroll-mt-24 space-y-5">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Council Tools, Open Data &amp; Oversight
+              {tr('Council Tools, Open Data & Oversight')}
             </h2>
             <p className="mt-2 text-base text-secondary-ink">
-              Direct links to the core civic lookup and transparency tools from montgomerycountymd.gov.
+              {tr('Direct links to the core civic lookup and transparency tools from montgomerycountymd.gov.')}
             </p>
           </div>
 
@@ -288,11 +337,11 @@ export function GovernmentPage({
                 className="surface-card border border-hairline rounded-xl p-6 flex flex-col justify-between gap-4"
               >
                 <div>
-                  <p className="text-xs font-medium text-muted-ink">{tool.meta}</p>
+                  <p className="text-xs font-medium text-muted-ink">{tr(tool.meta)}</p>
                   <h3 className="mt-1.5 text-lg font-semibold text-primary-ink leading-snug">
-                    {tool.title}
+                    {tr(tool.title)}
                   </h3>
-                  <p className="mt-2 text-sm text-secondary-ink leading-relaxed">{tool.desc}</p>
+                  <p className="mt-2 text-sm text-secondary-ink leading-relaxed">{tr(tool.desc)}</p>
                 </div>
                 <div className="pt-3 border-t border-hairline">
                   {tool.url ? (
@@ -302,7 +351,7 @@ export function GovernmentPage({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 min-h-[36px]"
                     >
-                      <span>Open official tool</span>
+                      <span>{tr('Open official tool')}</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                     </a>
                   ) : tool.deptId ? (
@@ -311,7 +360,7 @@ export function GovernmentPage({
                       onClick={() => onOpenDepartment(tool.deptId!)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer min-h-[36px]"
                     >
-                      <span>Open office page</span>
+                      <span>{tr('Open office page')}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   ) : (
@@ -320,7 +369,7 @@ export function GovernmentPage({
                       onClick={() => onOpenMC311(tool.topic)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text hover:underline underline-offset-4 cursor-pointer min-h-[36px]"
                     >
-                      <span>How to ask about this</span>
+                      <span>{tr('How to ask about this')}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   )}
@@ -335,10 +384,10 @@ export function GovernmentPage({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-                Five Regional Services Centers
+                {tr('Five Regional Services Centers')}
               </h2>
               <p className="mt-1.5 text-sm text-secondary-ink">
-                Neighborhood county offices open weekdays 8:30 AM – 5:00 PM.
+                {tr('Neighborhood county offices open weekdays 8:30 AM – 5:00 PM.')}
               </p>
             </div>
             <button
@@ -346,7 +395,7 @@ export function GovernmentPage({
               onClick={() => onOpenDepartment('regional-centers')}
               className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer self-start sm:self-end"
             >
-              View full Regional Centers page
+              {tr('View full Regional Centers page')}
             </button>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -355,7 +404,9 @@ export function GovernmentPage({
                 key={rc.name}
                 className="surface-card border border-hairline rounded-xl p-5 space-y-1.5"
               >
-                <h3 className="text-base font-semibold text-primary-ink">{rc.name}</h3>
+                <h3 className="text-base font-semibold text-primary-ink">
+                  <span lang="en">{rc.name}</span>
+                </h3>
                 <p className="text-sm text-secondary-ink flex items-start gap-2">
                   <MapPin className="w-4 h-4 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
                   <span>{rc.address}</span>
@@ -378,11 +429,12 @@ export function GovernmentPage({
         <section id="gov-partners" className="scroll-mt-24 space-y-5">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Independent Offices, Schools, Courts &amp; Cities
+              {tr('Independent Offices, Schools, Courts & Cities')}
             </h2>
             <p className="mt-1.5 text-sm text-secondary-ink">
-              Some commonly searched services are run separately from Montgomery County Executive
-              departments. Here is where to go directly.
+              {tr(
+                'Some commonly searched services are run separately from Montgomery County Executive departments. Here is where to go directly.',
+              )}
             </p>
           </div>
           <div className="surface-card border border-hairline rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
@@ -392,9 +444,11 @@ export function GovernmentPage({
                 className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div>
-                  <p className="text-xs font-medium text-muted-ink">{agency.note}</p>
-                  <h3 className="mt-1 text-base font-semibold text-primary-ink">{agency.name}</h3>
-                  <p className="mt-1 text-sm text-secondary-ink max-w-2xl">{agency.desc}</p>
+                  <p className="text-xs font-medium text-muted-ink">
+                    {typeof agency.note === 'string' ? tr(agency.note) : agency.note.name}
+                  </p>
+                  <h3 className="mt-1 text-base font-semibold text-primary-ink">{tr(agency.name)}</h3>
+                  <p className="mt-1 text-sm text-secondary-ink max-w-2xl">{tr(agency.desc)}</p>
                 </div>
                 {agency.deptId && (
                   <button
@@ -402,7 +456,7 @@ export function GovernmentPage({
                     onClick={() => onOpenDepartment(agency.deptId!)}
                     className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer"
                   >
-                    Open office page
+                    {tr('Open office page')}
                   </button>
                 )}
               </div>
@@ -412,16 +466,18 @@ export function GovernmentPage({
           <div className="surface-subtle border border-hairline rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
               <ShieldAlert className="w-5 h-5 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-sm text-secondary-ink">
-                <strong className="text-primary-ink">Need a digital accessibility fix or ASL/CART?</strong>{' '}
-                Contact ADA Title II Compliance at 240-777-6197 (TTY 301-251-4850) or{' '}
+              <p className="min-w-0 text-sm text-secondary-ink">
+                <strong className="text-primary-ink">
+                  {tr('Need a digital accessibility fix or ASL/CART?')}
+                </strong>{' '}
+                {beforeEmail}
                 <a
                   href="mailto:adacompliance@montgomerycountymd.gov"
-                  className="underline font-semibold accent-text"
+                  className="underline font-semibold accent-text break-words"
                 >
                   adacompliance@montgomerycountymd.gov
                 </a>
-                .
+                {afterEmail}
               </p>
             </div>
             <button
@@ -429,7 +485,7 @@ export function GovernmentPage({
               onClick={() => onOpenMC311('ADA / ASL / Translation Accommodation')}
               className="btn-civic-primary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Request accommodation
+              {tr('Request accommodation')}
             </button>
           </div>
         </section>

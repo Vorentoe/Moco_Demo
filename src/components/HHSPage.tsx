@@ -14,10 +14,11 @@ import { useLandOnSection, type PageSection } from '../lib/useLandOnSection';
 import { findSiteAnswers, type SiteAnswer } from '../utils/answerFinder';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { findPrograms } from '../data/benefitLimits';
-import { toolTranslator, translateToolText } from '../data/toolTranslations';
+import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import type { LanguageCode } from '../types/county';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface HHSPageProps {
@@ -33,7 +34,18 @@ interface HHSPageProps {
   onOpenHousing: () => void;
 }
 
-const BENEFIT_ROWS = [
+interface BenefitRow {
+  name: ToolText;
+  note: ToolText;
+  desc: ToolText;
+  actionLabel: ToolText;
+  /** One of these says where the button goes. */
+  url?: string;
+  section?: string;
+  phone?: string;
+}
+
+const BENEFIT_ROWS: BenefitRow[] = [
   {
     name: 'Food (SNAP)',
     note: 'Apply online',
@@ -71,7 +83,15 @@ const BENEFIT_ROWS = [
   },
 ];
 
-const CONTACTS = [
+interface Contact {
+  /** Helpline names that are not translated stay in English. */
+  name: string;
+  desc: ToolText;
+  phone: string;
+  altPhone?: string;
+}
+
+const CONTACTS: Contact[] = [
   {
     name: 'MC311 County Services',
     desc: 'County benefits navigation and food assistance referrals. Mon–Fri, 7 AM–7 PM. Interpreters in 150+ languages. Press 2 for Spanish.',
@@ -98,6 +118,12 @@ const CONTACTS = [
     desc: '24/7 confidential helpline to connect with local food pantries, shelters, and bill relief.',
     phone: '211',
   },
+];
+
+const SAMPLE_QUESTIONS: ToolText[] = [
+  'Do the new Medicaid rules apply to me?',
+  'What counts toward 80 hours?',
+  'Energy relief utility bill',
 ];
 
 /**
@@ -143,6 +169,10 @@ export function HHSPage({
 }: HHSPageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const tr = toolTranslator(language);
+  // Split around the number, which is shown in bold.
+  const [noAnswerBefore, noAnswerAfter] = tr(
+    'No direct answer matched “{question}”. Try the Stay Covered check below or call 311 for live help in 150+ languages.',
+  ).split('311');
   const fromData = (english: string) => translateToolText(language, english);
 
   // Instant benefits Q&A
@@ -169,8 +199,10 @@ export function HHSPage({
 
   const answers = useMemo<SiteAnswer[]>(() => {
     if (!question.trim() || question.trim().length < 3) return [];
-    return findSiteAnswers(question.trim(), 2);
-  }, [question]);
+    // Answers are written in English, so look up a translated sample by its English wording.
+    const sample = SAMPLE_QUESTIONS.find((text) => translateToolText(language, text) === question.trim());
+    return findSiteAnswers(sample ?? question.trim(), 2);
+  }, [question, language]);
 
   const stayCoveredResult = useMemo(() => {
     if (ageGroup === 'under19' || ageGroup === '65plus') {
@@ -236,7 +268,7 @@ export function HHSPage({
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={tr('Breadcrumb')}
               className="flex items-center gap-2 text-xs sm:text-sm opacity-90"
             >
               <button
@@ -244,10 +276,10 @@ export function HHSPage({
                 onClick={onGoHome}
                 className="hover:underline underline-offset-4 cursor-pointer min-h-[36px] inline-flex items-center"
               >
-                Home
+                {tr('Home')}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="font-semibold">Health &amp; Human Services</span>
+              <span className="font-semibold">{tr('Health & Human Services')}</span>
             </nav>
             <button
               type="button"
@@ -255,7 +287,7 @@ export function HHSPage({
               className="inline-flex items-center gap-2 text-sm font-medium hover:underline underline-offset-4 min-h-[36px] opacity-90 cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to home</span>
+              <span>{tr('Back to home')}</span>
             </button>
           </div>
 
@@ -263,7 +295,7 @@ export function HHSPage({
             <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
               {heroOverride?.kicker?.trim() && (
                 <p className="text-xs font-semibold uppercase tracking-wide opacity-85">
-                  {heroOverride.kicker.trim()}
+                  <DataText language={language} text={heroOverride.kicker.trim()} />
                 </p>
               )}
               <button
@@ -271,10 +303,9 @@ export function HHSPage({
                 onClick={() => jumpTo('check')}
                 className="text-left inline-flex flex-wrap items-center gap-2 text-xs sm:text-sm bg-black/20 hover:bg-black/30 rounded-lg px-3.5 py-2 transition-colors cursor-pointer self-start"
               >
-                <strong className="font-semibold">Jan 1, 2027 update:</strong>
+                <strong className="font-semibold">{tr('Jan 1, 2027 update:')}</strong>
                 <span>
-                  New Medicaid work rules. No one loses Medicaid for them before July 1, 2027. Check
-                  if they apply to you
+                  {tr('New Medicaid work rules. No one loses Medicaid for them before July 1, 2027. Check if they apply to you')}
                 </span>
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
@@ -284,22 +315,27 @@ export function HHSPage({
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.85rem] font-semibold leading-[1.12] tracking-tight max-w-2xl focus:outline-none"
               >
-                {heroOverride?.title?.trim() || 'Food, health coverage and help with bills'}
+                <DataText language={language} text={heroOverride?.title?.trim() || 'Food, health coverage and help with bills'} />
               </h1>
               <p className="text-base sm:text-lg opacity-90 leading-relaxed max-w-[58ch]">
-                {heroOverride?.subtitle?.trim() ||
-                  'Find answers from Montgomery County and Maryland benefit guides—no sign-in required, nothing you enter is saved, and you can call 311 to talk to a person on weekdays.'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.subtitle?.trim() ||
+                    'Find answers from Montgomery County and Maryland benefit guides—no sign-in required, nothing you enter is saved, and you can call 311 to talk to a person on weekdays.'
+                  }
+                />
               </p>
 
               <nav
-                aria-label="On this page"
+                aria-label={tr('On this page')}
                 className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold"
               >
                 {[
-                  { label: 'Stay Covered check', id: 'check' },
-                  { label: 'What can I get?', id: 'finder' },
-                  { label: 'Apply or renew', id: 'benefits' },
-                  { label: 'Talk to a person', id: 'help' },
+                  { label: tr('Stay Covered check'), id: 'check' },
+                  { label: tr('What can I get?'), id: 'finder' },
+                  { label: tr('Apply or renew'), id: 'benefits' },
+                  { label: tr('Talk to a person'), id: 'help' },
                 ].map((link) => (
                   <button
                     key={link.id}
@@ -321,14 +357,16 @@ export function HHSPage({
                     imageUrl: hubMedia?.imageUrl,
                     fallbackKey: 'hhsCommunityCare',
                   })}
-                  alt={hubMedia?.imageAlt || COUNTY_MEDIA_MAP.hhsCommunityCare.defaultAlt}
+                  alt={fromData(hubMedia?.imageAlt || COUNTY_MEDIA_MAP.hhsCommunityCare.defaultAlt)}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Community Health and Family Resource Center"
+                  fallbackLabel={tr('Montgomery County Community Health and Family Resource Center')}
                 />
               </div>
               <figcaption className="mt-2 text-xs opacity-85 leading-snug">
-                {hubMedia?.caption ||
-                  'SNAP, Medicaid, family care, senior services, and 24/7 crisis support.'}
+                <DataText
+                  language={language}
+                  text={hubMedia?.caption || 'SNAP, Medicaid, family care, senior services, and 24/7 crisis support.'}
+                />
               </figcaption>
             </figure>
           </div>
@@ -343,7 +381,7 @@ export function HHSPage({
             className="max-w-3xl pt-2 space-y-2.5"
           >
             <label htmlFor="hhs-ask" className="block text-sm font-medium opacity-95">
-              Search benefit rules &amp; answers already on this site
+              {tr('Search benefit rules & answers already on this site')}
             </label>
             <div className="flex flex-col sm:flex-row gap-2.5">
               <div className="relative flex-1">
@@ -359,7 +397,7 @@ export function HHSPage({
                     setQuestion(e.target.value);
                     setShowAnswer(true);
                   }}
-                  placeholder="Do the new Medicaid rules apply to me?"
+                  placeholder={tr('Do the new Medicaid rules apply to me?')}
                   className="w-full min-h-[50px] pl-11 pr-4 py-2.5 rounded-lg surface-card border border-hairline text-primary-ink placeholder:text-muted-ink text-base"
                 />
               </div>
@@ -367,16 +405,12 @@ export function HHSPage({
                 type="submit"
                 className="min-h-[50px] px-6 py-2.5 rounded-lg surface-card text-primary-ink border border-hairline font-semibold text-sm hover:opacity-90 cursor-pointer whitespace-nowrap"
               >
-                Find answer
+                {tr('Find answer')}
               </button>
             </div>
 
             <div className="flex flex-wrap gap-2">
-              {[
-                'Do the new Medicaid rules apply to me?',
-                'What counts toward 80 hours?',
-                'Energy relief utility bill',
-              ].map((sample) => (
+              {SAMPLE_QUESTIONS.map((text) => tr(text)).map((sample) => (
                 <button
                   key={sample}
                   type="button"
@@ -398,21 +432,29 @@ export function HHSPage({
               >
                 {answers.length === 0 ? (
                   <p className="text-sm text-secondary-ink">
-                    No direct answer matched &ldquo;{question}&rdquo;. Try the Stay Covered check
-                    below or call <strong>311</strong> for live help in 150+ languages.
+                    {noAnswerBefore.replace('{question}', () => question)}
+                    <strong>311</strong>
+                    {noAnswerAfter}
                   </p>
                 ) : (
-                  answers.map((ans) => (
-                    <div key={ans.id} className="space-y-1">
-                      <p className="text-xs font-medium text-muted-ink">{ans.sourceLabel}</p>
-                      <p className="text-sm font-semibold text-primary-ink">{ans.question}</p>
-                      <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
-                      <OfficialSourceLink
-                        href={ans.officialLink?.url}
-                        label={ans.officialLink?.label ?? ''}
-                      />
-                    </div>
-                  ))
+                  <>
+                    {language !== 'en' && (
+                      <p className="text-sm text-secondary-ink">
+                        {tr('These answers are in English. Call 311 and ask for an interpreter.')}
+                      </p>
+                    )}
+                    {answers.map((ans) => (
+                      <div key={ans.id} lang="en" className="space-y-1">
+                        <p className="text-xs font-medium text-muted-ink">{ans.sourceLabel}</p>
+                        <p className="text-sm font-semibold text-primary-ink">{ans.question}</p>
+                        <p className="text-sm text-secondary-ink leading-relaxed">{ans.answer}</p>
+                        <OfficialSourceLink
+                          href={ans.officialLink?.url}
+                          label={ans.officialLink?.label ?? ''}
+                        />
+                      </div>
+                    ))}
+                  </>
                 )}
               </div>
             )}
@@ -424,7 +466,6 @@ export function HHSPage({
         {/* Tool 1: Stay Covered Check */}
         <section
           id="check"
-          lang={language}
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start scroll-mt-24"
         >
           <div className="lg:col-span-5 space-y-3.5">
@@ -637,7 +678,6 @@ export function HHSPage({
         {/* Tool 2: Benefits Finder */}
         <section
           id="finder"
-          lang={language}
           className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start pt-8 border-t border-hairline scroll-mt-24"
         >
           <div className="lg:col-span-7 surface-card border border-hairline rounded-xl p-6 sm:p-8 order-2 lg:order-1">
@@ -859,7 +899,7 @@ export function HHSPage({
         >
           <div className="lg:col-span-7 space-y-4">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Apply, renew or check a benefit
+              {tr('Apply, renew or check a benefit')}
             </h2>
             <div className="surface-card border border-hairline rounded-xl divide-y divide-[var(--border-hairline)] overflow-hidden">
               {BENEFIT_ROWS.map((row) => (
@@ -868,18 +908,18 @@ export function HHSPage({
                   className="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-medium text-muted-ink">{row.note}</p>
+                    <p className="text-xs font-medium text-muted-ink">{tr(row.note)}</p>
                     <h3 className="mt-1 text-base sm:text-lg font-semibold text-primary-ink">
-                      {row.name}
+                      {tr(row.name)}
                     </h3>
-                    <p className="mt-1 text-sm text-secondary-ink leading-relaxed">{row.desc}</p>
+                    <p className="mt-1 text-sm text-secondary-ink leading-relaxed">{tr(row.desc)}</p>
                   </div>
                   {row.phone ? (
                     <a
                       href={`tel:${row.phone.replace(/[^0-9]/g, '')}`}
                       className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 self-start sm:self-center inline-flex items-center tabular-nums"
                     >
-                      {row.actionLabel}
+                      {tr(row.actionLabel)}
                     </a>
                   ) : row.url ? (
                     <a
@@ -888,9 +928,9 @@ export function HHSPage({
                       rel="noopener noreferrer"
                       className="btn-civic-secondary min-h-[44px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 self-start sm:self-center inline-flex items-center gap-2"
                     >
-                      {row.actionLabel}
+                      {tr(row.actionLabel)}
                       <ExternalLink className="w-4 h-4" aria-hidden="true" />
-                      <span className="sr-only">for {row.name} (opens in a new tab)</span>
+                      <span className="sr-only">{tr('for {program} (opens in a new tab)', { program: tr(row.name) })}</span>
                     </a>
                   ) : (
                     <button
@@ -898,7 +938,7 @@ export function HHSPage({
                       onClick={() => jumpTo(row.section ?? 'help')}
                       className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer"
                     >
-                      {row.actionLabel}
+                      {tr(row.actionLabel)}
                     </button>
                   )}
                 </article>
@@ -909,14 +949,16 @@ export function HHSPage({
           <aside id="help" className="lg:col-span-5 space-y-5 scroll-mt-24">
             <div className="surface-card border border-hairline rounded-xl p-6 space-y-4">
               <h2 className="font-display text-2xl font-semibold text-primary-ink">
-                Talk to a person
+                {tr('Talk to a person')}
               </h2>
               <ul className="divide-y divide-[var(--border-hairline)]">
                 {CONTACTS.map((c) => (
                   <li key={c.name} className="py-3.5 first:pt-0 last:pb-0 space-y-1">
-                    <p className="text-sm font-semibold text-primary-ink">{c.name}</p>
+                    <p className="text-sm font-semibold text-primary-ink">
+                      <DataText language={language} text={c.name} />
+                    </p>
                     <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
-                      {c.desc}
+                      {tr(c.desc)}
                     </p>
                     <p className="text-sm font-semibold accent-text flex items-center gap-1.5 tabular-nums pt-0.5">
                       <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -936,18 +978,18 @@ export function HHSPage({
             </div>
 
             <div className="surface-card border border-hairline rounded-xl p-6 space-y-2.5 text-sm text-secondary-ink">
-              <h3 className="text-base font-semibold text-primary-ink">Visit DHHS</h3>
+              <h3 className="text-base font-semibold text-primary-ink">{tr('Visit DHHS')}</h3>
               <p className="flex items-start gap-2">
                 <MapPin className="w-4 h-4 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
                 <span>401 Hungerford Drive, Rockville, MD 20850</span>
               </p>
-              <p className="text-xs text-muted-ink">Mon–Fri, 8:30 AM – 5:00 PM · TTY 301-251-4850</p>
+              <p className="text-xs text-muted-ink">{tr('Mon–Fri, 8:30 AM – 5:00 PM · TTY 301-251-4850')}</p>
               <button
                 type="button"
                 onClick={() => onOpenDepartment('dhhs')}
                 className="inline-flex items-center gap-1.5 font-semibold accent-text underline underline-offset-4 pt-1 cursor-pointer"
               >
-                <span>Open DHHS department page</span>
+                <span>{tr('Open DHHS department page')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>

@@ -76,7 +76,7 @@ before(async () => {
     },
     alerts: { configured: true, noteArrived: () => { alertCount += 1; } },
   }));
-  server = app.listen(0);
+  server = app.listen(0, '127.0.0.1');
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 
@@ -277,7 +277,7 @@ test('deactivated, demoted and removed admins lose admin rights', async () => {
 test('bad tokens are refused, and no database means 503', async () => {
   assert.equal((await call('garbage', '/cms_news?all=1')).status, 401);
   const app = express().use(createDataRouter({ pool: null, verifyToken: async () => people.boss }));
-  const s = app.listen(0);
+  const s = app.listen(0, '127.0.0.1');
   await new Promise((r) => s.once('listening', r));
   const res = await fetch(`http://127.0.0.1:${(s.address() as AddressInfo).port}/cms_news`);
   s.close();

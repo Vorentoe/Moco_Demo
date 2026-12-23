@@ -1,3 +1,5 @@
+import { oldSiteUrl } from './oldSiteLinks.ts';
+
 /**
  * Resident pages built from shared templates. Each record is one page.
  * Facts come from the county page in `sourceUrl`, read on the `checkedOn` date.
@@ -7,6 +9,7 @@
  */
 export interface PageLink {
   label: string;
+  /** A path such as `/holidays` opens on this site. */
   url: string;
 }
 
@@ -70,13 +73,10 @@ export interface ResidentCollection {
   countyList: PageLink;
 }
 
-const COUNTY = 'https://www.montgomerycountymd.gov';
 const MC311_PHONE = '240-777-0311';
-const PERMITS = `${COUNTY}/department-permitting-services`;
-const RIDE_ON = `${COUNTY}/department-transportation/ride-montgomery-county`;
 const PERMIT_FEES: PageLink = {
   label: 'See residential permit fees',
-  url: `${PERMITS}/fees/residential-building-fees`,
+  url: oldSiteUrl('permitFees'),
 };
 const PERMIT_LINKS: PageLink[] = [
   { label: 'Send plans in ePlans', url: 'https://montgomeryco-md-us.avolvecloud.com/projectdox/index.aspx' },
@@ -85,10 +85,10 @@ const PERMIT_LINKS: PageLink[] = [
     url: 'https://permittingservices.montgomerycountymd.gov/DPS/online/eSearch.aspx?by=TypeAPNo&SearchType=PermitStatus',
   },
 ];
-const FARES: PageLink = { label: 'Read about fares and transfers', url: `${RIDE_ON}/fares-ride` };
+const FARES: PageLink = { label: 'Read about fares and transfers', url: oldSiteUrl('rideOnFares') };
 const RIDE_ON_LINKS: PageLink[] = [
-  { label: 'Check delays and detours', url: `${RIDE_ON}/delays-detours-news` },
-  { label: 'See holiday schedules', url: `${COUNTY}/department-transportation/holiday-schedules` },
+  { label: 'Check delays and detours', url: oldSiteUrl('rideOnDelays') },
+  { label: 'See holiday schedules', url: '/holidays' },
 ];
 
 export const RESIDENT_COLLECTIONS: ResidentCollection[] = [
@@ -97,21 +97,21 @@ export const RESIDENT_COLLECTIONS: ResidentCollection[] = [
     path: '/ride-on/routes',
     title: 'Ride On routes and schedules',
     summary: 'Find where a Ride On bus stops, which days it runs, and its timetable.',
-    countyList: { label: 'See every Ride On route on the county site', url: `${RIDE_ON}/routes-schedules-ride` },
+    countyList: { label: 'See every Ride On route on the county site', url: oldSiteUrl('rideOnRoutes') },
   },
   {
     kind: 'parking',
     path: '/parking',
     title: 'County parking garages and lots',
     summary: 'Find the address, rates, paid hours, and accessible spaces for county parking.',
-    countyList: { label: 'See all county parking on the county site', url: `${COUNTY}/department-transportation/drive-park` },
+    countyList: { label: 'See all county parking on the county site', url: oldSiteUrl('parkingList') },
   },
   {
     kind: 'home-permit',
     path: '/permits/home-projects',
     title: 'Permits for home projects',
     summary: 'Find out if your project needs a permit, what to send, and how long it takes.',
-    countyList: { label: 'See every residential permit on the county site', url: `${PERMITS}/all-permits/residential-permits` },
+    countyList: { label: 'See every residential permit on the county site', url: oldSiteUrl('residentialPermits') },
   },
 ];
 
@@ -139,7 +139,7 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     timetables: [
       {
         label: 'Route 1 timetable, from September 6, 2026 (PDF)',
-        url: 'https://assets.montgomerycountymd.gov/files/2026-08/dot-transit-route01-timetable-26s3_0.pdf',
+        url: oldSiteUrl('route1Timetable'),
       },
     ],
     notice: {
@@ -158,7 +158,7 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     },
     links: RIDE_ON_LINKS,
     phone: MC311_PHONE,
-    sourceUrl: `${RIDE_ON}/routes-schedules-ride/ride-route-1`,
+    sourceUrl: oldSiteUrl('route1Source'),
     checkedOn: '2026-12-22',
     departmentId: 'dot',
     replaces: ['/department-transportation/ride-montgomery-county/routes-schedules-ride/ride-route-1'],
@@ -190,11 +190,11 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     timetables: [
       {
         label: 'Route 55 timetable, through January 9, 2027 (PDF)',
-        url: 'https://assets.montgomerycountymd.gov/files/2026-05/W_55+Line+Guide_251126_autotag.pdf',
+        url: oldSiteUrl('route55TimetableOld'),
       },
       {
         label: 'Route 55 timetable, from January 10, 2027 (PDF)',
-        url: 'https://assets.montgomerycountymd.gov/files/2026-12/dot-transit-route055-timetable-27s1_remediated.pdf',
+        url: oldSiteUrl('route55TimetableNew'),
       },
     ],
     cost: 'Free. Ride On buses have not charged a fare since June 29, 2025.',
@@ -205,7 +205,7 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     },
     links: RIDE_ON_LINKS,
     phone: MC311_PHONE,
-    sourceUrl: `${RIDE_ON}/routes-schedules-ride/ride-route-55`,
+    sourceUrl: oldSiteUrl('route55Source'),
     checkedOn: '2026-12-22',
     departmentId: 'dot',
     replaces: ['/department-transportation/ride-montgomery-county/routes-schedules-ride/ride-route-55'],
@@ -237,7 +237,7 @@ export const RESIDENT_PAGES: ResidentPage[] = [
       url: 'https://www.google.com/maps/dir/?api=1&destination=7400+Waverly+Street%2C+Bethesda%2C+MD+20814',
     },
     phone: '240-777-8740',
-    sourceUrl: `${COUNTY}/department-transportation/drive-park/bethesda/waverly-garage-garage-47`,
+    sourceUrl: oldSiteUrl('waverlyGarageSource'),
     checkedOn: '2026-12-22',
     departmentId: 'dot',
     replaces: ['/department-transportation/drive-park/bethesda/waverly-garage-garage-47'],
@@ -274,16 +274,16 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     links: [
       {
         label: 'Standard deck details (PDF)',
-        url: 'https://assets.montgomerycountymd.gov/files/2026-04/MCResidentialDeckDetails.pdf',
+        url: oldSiteUrl('deckDetails'),
       },
       {
         label: 'Required deck inspections (PDF)',
-        url: 'https://assets.montgomerycountymd.gov/files/2026-04/ResidentialDeckInspections.pdf',
+        url: oldSiteUrl('deckInspections'),
       },
       ...PERMIT_LINKS,
     ],
     phone: MC311_PHONE,
-    sourceUrl: `${PERMITS}/all-permits/residential-permits/residential-decks-permit-process`,
+    sourceUrl: oldSiteUrl('deckPermitSource'),
     checkedOn: '2026-12-22',
     departmentId: 'dps',
   },
@@ -322,13 +322,29 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     },
     links: PERMIT_LINKS,
     phone: MC311_PHONE,
-    sourceUrl: `${PERMITS}/all-permits/residential-permits/residential-fence-permit-process`,
+    sourceUrl: oldSiteUrl('fencePermitSource'),
     checkedOn: '2026-12-22',
     departmentId: 'dps',
   },
 ];
 
+/** Has its own layout, in HolidaysPage.tsx. Title and summary are translated in toolTranslations.ts. */
+export const HOLIDAY_PAGE = {
+  path: '/holidays',
+  title: 'County holiday schedule',
+  summary: 'See what is closed, how buses run and when trash pickup moves.',
+  replaces: [
+    { path: '/montgomery-county-public-libraries/library-locations/holidays-library-closings', departmentId: 'mcpl' },
+    { path: '/department-transportation/holiday-schedules', departmentId: 'dot' },
+    {
+      path: '/department-environmental-protection/trash-recycling-yard-trim/holiday-slide-schedule-residential-recycling-trash-collections-shady-grove-transfer-station-recycling-center',
+      departmentId: 'dep',
+    },
+  ],
+};
+
 export const RESIDENT_PATHS: ReadonlySet<string> = new Set([
+  HOLIDAY_PAGE.path,
   ...RESIDENT_COLLECTIONS.map((c) => c.path),
   ...RESIDENT_PAGES.map((p) => p.path),
 ]);

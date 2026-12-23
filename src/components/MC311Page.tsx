@@ -4,15 +4,13 @@ import type { CountyDepartment } from '../types/county';
 import type { CMSPageHeroOverride } from '../types/cms';
 import {
   MC311_ALL_SERVICES_URL,
-  MC311_HOW_TO_URL,
-  MC311_LANGUAGE_PAGES,
   MC311_PHONE,
   MC311_STATUS_URL,
   ONLINE_REQUEST_GROUPS,
   findRequestTopic,
 } from '../data/mc311Requests';
+import { MC311_LANGUAGES } from '../data/mc311Languages';
 import type { OfficialLink } from '../data/officialLinks';
-import { OfficialSourceLink } from './OfficialSourceLink';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface MC311PageProps {
@@ -263,6 +261,30 @@ export function MC311Page({
           </p>
         </section>
 
+        <section aria-labelledby="mc311-how-to" className="max-w-[70ch] text-base text-secondary-ink leading-relaxed">
+          <h2 id="mc311-how-to" className="font-display text-2xl font-semibold text-primary-ink">
+            How to make a request online
+          </h2>
+          <ol className="mt-3 list-decimal pl-6 space-y-2">
+            <li>
+              Choose a request above. If yours is not listed,{' '}
+              <a
+                href={MC311_ALL_SERVICES_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold accent-text underline underline-offset-4"
+              >
+                browse all 311 services<span className="sr-only"> (opens in a new tab)</span>
+              </a>{' '}
+              by department, or search there for a topic such as “pothole repair”.
+            </li>
+            <li>Read the page for that topic. Some topics give a phone number or email address to use instead.</li>
+            <li>Select “Create Service Request”, if the page has it.</li>
+            <li>Fill in the form and submit it. Required fields are marked with an asterisk (*).</li>
+            <li>Keep your request number, so you can check on it later.</li>
+          </ol>
+        </section>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
           <div className="lg:col-span-7 surface-card border border-hairline rounded-xl p-6 sm:p-8 space-y-5">
             <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1">
@@ -364,30 +386,24 @@ export function MC311Page({
                 <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
-              <OfficialSourceLink href={MC311_HOW_TO_URL} label="How to make a request online" />
             </section>
 
             <section className="surface-card border border-hairline rounded-xl p-6 space-y-3">
               <h2 className="text-lg font-semibold text-primary-ink">MC311 in your language</h2>
-              <ul className="flex flex-wrap gap-x-5">
-                {MC311_LANGUAGE_PAGES.map((page) => (
-                  <li key={page.lang}>
-                    <a
-                      href={page.url}
-                      lang={page.lang}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="min-h-[44px] inline-flex items-center text-base font-semibold accent-text underline underline-offset-4"
-                    >
-                      {page.label}
-                      <span lang="en" className="sr-only">
-                        {' '}
-                        (opens in a new tab)
-                      </span>
-                    </a>
-                  </li>
+              <div className="divide-y divide-[var(--border-hairline)]">
+                {MC311_LANGUAGES.map(({ lang, label, rtl, text }) => (
+                  <details key={lang} lang={lang} dir={rtl && 'rtl'}>
+                    <summary className="min-h-[44px] py-2.5 text-base font-semibold accent-text cursor-pointer">
+                      {label}
+                    </summary>
+                    <div className="pb-4 space-y-2 text-base text-primary-ink leading-relaxed">
+                      {text.map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                      ))}
+                    </div>
+                  </details>
                 ))}
-              </ul>
+              </div>
             </section>
 
             <div className="surface-card border border-hairline rounded-xl p-6 space-y-4">

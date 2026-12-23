@@ -11,13 +11,14 @@ import {
 } from 'lucide-react';
 import type { CountyAlert, LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
+import { HOLIDAY_PAGE } from '../data/residentPages';
+import { InternalLink, TEXT_LINK } from './ResidentPageView';
 import { COUNTY_MEDIA_MAP, DEFAULT_HUB_MEDIA_CONFIGS, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
 import {
   ALERT_MONTGOMERY_TRANSLATIONS_URL,
   ALERT_MONTGOMERY_URL,
-  COUNTY_HOLIDAY_SOURCES,
 } from '../data/officialLinks';
 import { alertTerm, type TranslationPack } from '../data/translations';
 import { countyToday } from '../utils/collectionSlide';
@@ -222,22 +223,9 @@ export function AlertsStatusPage({
             ))}
           </div>
 
-          <p className="text-sm text-secondary-ink">
-            {t.alertsHolidaySources}{' '}
-            {COUNTY_HOLIDAY_SOURCES.map((source, i) => (
-              <span key={source.url}>
-                {i > 0 && ', '}
-                <a
-                  href={source.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold accent-text underline underline-offset-4"
-                >
-                  {alertTerm(t, source.label)} <span className="sr-only">{t.alertsNewTab}</span>
-                </a>
-              </span>
-            ))}
-          </p>
+          <InternalLink to={`#${HOLIDAY_PAGE.path}`} onNavigate={onNavigate} className={`${TEXT_LINK} text-base font-semibold`}>
+            {t.alertsHolidaySchedule}
+          </InternalLink>
         </section>
 
         {/* Active CMS Notices & Advisories */}

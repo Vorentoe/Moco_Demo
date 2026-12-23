@@ -155,7 +155,7 @@ export interface TranslationPack {
   alertsComingUp: string;
   alertsViewDetails: string;
   alertsDetailsFor: string;
-  alertsHolidaySources: string;
+  alertsHolidaySchedule: string;
   alertsOffices: string;
   alertsOfficesDetail: string;
   alertsRideOn: string;
@@ -444,7 +444,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsComingUp: 'Coming up',
     alertsViewDetails: 'View details',
     alertsDetailsFor: 'for {service}',
-    alertsHolidaySources: 'Official holiday schedules:',
+    alertsHolidaySchedule: 'See the full holiday schedule',
     alertsOffices: 'County government offices',
     alertsOfficesDetail: 'Some offices keep different hours. Check the department before you go.',
     alertsRideOn: 'Ride On and Flash buses',
@@ -495,9 +495,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       'Montgomery County': 'Montgomery County',
       'Northwest Montgomery County': 'Northwest Montgomery County',
       'Central and Southeast Montgomery County': 'Central and Southeast Montgomery County',
-      'Libraries': 'Libraries',
-      'Ride On': 'Ride On',
-      'Trash and recycling': 'Trash and recycling',
       'Weekday schedule': 'Weekday schedule',
       'Saturday schedule': 'Saturday schedule',
       'Sunday schedule': 'Sunday schedule',
@@ -768,7 +765,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsComingUp: 'Próximos cambios',
     alertsViewDetails: 'Ver detalles',
     alertsDetailsFor: 'sobre: {service}',
-    alertsHolidaySources: 'Horarios oficiales de feriados:',
+    alertsHolidaySchedule: 'Ver el calendario completo de feriados',
     alertsOffices: 'Oficinas del gobierno del condado',
     alertsOfficesDetail: 'Algunas oficinas tienen horarios diferentes. Consulte con el departamento antes de ir.',
     alertsRideOn: 'Autobuses Ride On y Flash',
@@ -819,9 +816,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       'Montgomery County': 'Condado de Montgomery',
       'Northwest Montgomery County': 'Noroeste del Condado de Montgomery',
       'Central and Southeast Montgomery County': 'Centro y sureste del Condado de Montgomery',
-      'Libraries': 'Bibliotecas',
-      'Ride On': 'Ride On',
-      'Trash and recycling': 'Basura y reciclaje',
       'Weekday schedule': 'Horario de lunes a viernes',
       'Saturday schedule': 'Horario de sábado',
       'Sunday schedule': 'Horario de domingo',
@@ -1092,7 +1086,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsComingUp: 'Changements à venir',
     alertsViewDetails: 'Voir les détails',
     alertsDetailsFor: 'concernant : {service}',
-    alertsHolidaySources: 'Horaires officiels des jours fériés :',
+    alertsHolidaySchedule: 'Voir le calendrier complet des jours fériés',
     alertsOffices: 'Bureaux du gouvernement du comté',
     alertsOfficesDetail: 'Certains bureaux ont des horaires différents. Vérifiez auprès du département avant de vous déplacer.',
     alertsRideOn: 'Bus Ride On et Flash',
@@ -1143,9 +1137,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       'Montgomery County': 'Comté de Montgomery',
       'Northwest Montgomery County': 'Nord-ouest du comté de Montgomery',
       'Central and Southeast Montgomery County': 'Centre et sud-est du comté de Montgomery',
-      'Libraries': 'Bibliothèques',
-      'Ride On': 'Ride On',
-      'Trash and recycling': 'Ordures et recyclage',
       'Weekday schedule': 'Horaires de semaine',
       'Saturday schedule': 'Horaires du samedi',
       'Sunday schedule': 'Horaires du dimanche',
@@ -1415,7 +1406,7 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     alertsComingUp: '近期变动',
     alertsViewDetails: '查看详情',
     alertsDetailsFor: '（{service}）',
-    alertsHolidaySources: '官方节假日安排：',
+    alertsHolidaySchedule: '查看完整的节假日安排',
     alertsOffices: '县政府办公室',
     alertsOfficesDetail: '部分办公室的办公时间不同。出发前请先向相关部门确认。',
     alertsRideOn: 'Ride On 和 Flash 公交',
@@ -1466,9 +1457,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
       'Montgomery County': '蒙哥马利县',
       'Northwest Montgomery County': '蒙哥马利县西北部',
       'Central and Southeast Montgomery County': '蒙哥马利县中部和东南部',
-      'Libraries': '图书馆',
-      'Ride On': 'Ride On',
-      'Trash and recycling': '垃圾与回收',
       'Weekday schedule': '工作日时刻表',
       'Saturday schedule': '星期六时刻表',
       'Sunday schedule': '星期日时刻表',

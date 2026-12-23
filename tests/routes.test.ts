@@ -137,7 +137,7 @@ test('the server sends stored redirects and keeps working when the database fail
 });
 
 test('resident pages are complete and sit under their collection', () => {
-  assert.equal(RESIDENT_PATHS.size, RESIDENT_COLLECTIONS.length + RESIDENT_PAGES.length);
+  assert.equal(RESIDENT_PATHS.size, RESIDENT_COLLECTIONS.length + RESIDENT_PAGES.length + 1); // and the holiday page
   for (const page of RESIDENT_PAGES) {
     const parent = RESIDENT_COLLECTIONS.find((c) => c.kind === page.kind);
     assert.ok(parent && page.path.startsWith(`${parent.path}/`), page.path);

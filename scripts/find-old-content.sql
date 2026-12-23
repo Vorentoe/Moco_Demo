@@ -59,7 +59,9 @@ WITH content AS (
     ('Old library phone', '240[^0-9]{0,3}777[^0-9]{0,3}0001'),
     ('Old library hours', 'Fri\s*[–—-]\s*Sun hours vary|9 AM\s*[–—-]\s*9 PM|Sun 1 PM\s*[–—-]\s*5 PM'),
     ('80 hours for SNAP or Medicaid', '80 (?:monthly )?hours|80 hours (?:a|per) month'),
-    ('Old ZIP code pickup lookup', 'check your ZIP code')
+    ('Old ZIP code pickup lookup', 'check your ZIP code'),
+    -- Leaves out the county systems that stay, such as www3 and apps
+    ('Link to the old county site', '//(?:(?:www|assets|mcg)\.)?montgomerycountymd\.gov')
 )
 SELECT c.table_name, c.id,
        coalesce(c.r ->> 'title', c.r ->> 'name', c.r ->> 'page_title', c.r ->> 'hub_label') AS title,

@@ -1,4 +1,4 @@
-import { RESIDENT_PAGES } from './residentPages.ts';
+import { HOLIDAY_PAGE, RESIDENT_PAGES } from './residentPages.ts';
 
 export interface LegacyRedirect {
   id: string;
@@ -39,6 +39,20 @@ export const LEGACY_REDIRECTS: LegacyRedirect[] = [
     departmentId: 'dep',
     note: 'Legacy Solid Waste collection schedule',
   },
+  {
+    id: 'default-redir-311-how-to',
+    legacyPath: '/mc311-contact-center/about-mc311/how-create-request-service',
+    targetRoute: '#mc311',
+    departmentId: 'tebs',
+    note: 'How to make a 311 request',
+  },
+  ...HOLIDAY_PAGE.replaces.map(({ path, departmentId }) => ({
+    id: `page-redir-holidays-${departmentId}`,
+    legacyPath: path,
+    targetRoute: HOLIDAY_PAGE.path,
+    departmentId,
+    note: HOLIDAY_PAGE.title,
+  })),
   ...RESIDENT_PAGES.flatMap((page) =>
     (page.replaces ?? []).map((legacyPath, i) => ({
       id: `page-redir${page.path.replaceAll('/', '-')}${i ? `-${i}` : ''}`,

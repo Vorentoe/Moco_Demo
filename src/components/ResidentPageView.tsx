@@ -19,7 +19,7 @@ type Navigate = (route: string) => void;
 
 const TTY = '301-251-4850';
 
-function InternalLink({
+export function InternalLink({
   to,
   onNavigate,
   className,
@@ -43,18 +43,22 @@ function InternalLink({
   );
 }
 
-const TEXT_LINK = 'accent-text underline underline-offset-4 inline-flex items-center min-h-[44px]';
+export const TEXT_LINK = 'accent-text underline underline-offset-4 inline-flex items-center min-h-[44px]';
 
-function PageHeader({
+export function PageHeader({
   title,
   summary,
   crumbs,
+  homeLabel = 'Home',
+  navLabel = 'Breadcrumb',
   onNavigate,
   children,
 }: {
   title: string;
   summary: string;
   crumbs: { label: string; to: string }[];
+  homeLabel?: string;
+  navLabel?: string;
   onNavigate: Navigate;
   children?: ReactNode;
 }) {
@@ -67,9 +71,9 @@ function PageHeader({
   return (
     <header className="surface-card border-b border-hairline">
       <div className="page-shell pt-4 pb-8">
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={navLabel}>
           <ol className="flex flex-wrap items-center gap-x-2 text-sm">
-            {[{ label: 'Home', to: '#top' }, ...crumbs].map((crumb) => (
+            {[{ label: homeLabel, to: '#top' }, ...crumbs].map((crumb) => (
               <li key={crumb.to} className="flex items-center gap-2">
                 <InternalLink to={crumb.to} onNavigate={onNavigate} className={TEXT_LINK}>
                   {crumb.label}
@@ -98,7 +102,7 @@ function PageHeader({
   );
 }
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+export function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="space-y-3">
       <h2 className="font-display text-2xl font-semibold text-primary-ink">{title}</h2>
@@ -130,24 +134,30 @@ function Facts({ rows }: { rows: [string, string][] }) {
   );
 }
 
-function LinkList({ links }: { links: PageLink[] }) {
+function LinkList({ links, onNavigate }: { links: PageLink[]; onNavigate: Navigate }) {
   return (
     <ul className="space-y-1">
       {links.map((link) => (
         <li key={link.url}>
-          <OfficialSourceLink href={link.url} label={link.label} />
+          {link.url.startsWith('/') ? (
+            <InternalLink to={`#${link.url}`} onNavigate={onNavigate} className={`${TEXT_LINK} text-sm font-semibold`}>
+              {link.label}
+            </InternalLink>
+          ) : (
+            <OfficialSourceLink href={link.url} label={link.label} />
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-function BusRouteDetails({ page }: { page: BusRoutePage }) {
+function BusRouteDetails({ page, onNavigate }: { page: BusRoutePage; onNavigate: Navigate }) {
   return (
     <>
       <Section title="When it runs">
         <p>{page.days}</p>
-        <LinkList links={page.timetables} />
+        <LinkList links={page.timetables} onNavigate={onNavigate} />
       </Section>
       <Section title="Main stops">
         <ol className="list-decimal pl-6 space-y-1.5">
@@ -248,7 +258,7 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
               </ol>
             </Section>
           )}
-          {page.kind === 'bus-route' && <BusRouteDetails page={page} />}
+          {page.kind === 'bus-route' && <BusRouteDetails page={page} onNavigate={onNavigate} />}
           {page.kind === 'parking' && <ParkingDetails page={page} />}
           {page.kind === 'home-permit' && <HomePermitDetails page={page} />}
           {page.goodToKnow && (
@@ -258,7 +268,7 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
           )}
           {page.links && (
             <Section title="More help">
-              <LinkList links={page.links} />
+              <LinkList links={page.links} onNavigate={onNavigate} />
             </Section>
           )}
         </div>

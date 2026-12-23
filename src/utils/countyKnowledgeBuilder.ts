@@ -61,6 +61,7 @@ function holidayText(): string {
         h.libraries === 'closed' && 'libraries closed',
         h.libraries === 'early' && 'libraries close by 6 PM',
         h.rideOn && `Ride On: ${h.rideOn}`,
+        h.parking === 'Free' && 'county parking free',
       ].filter(Boolean);
       return `${date} ${h.name} (${changes.join(', ')})`;
     })

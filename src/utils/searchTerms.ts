@@ -19,6 +19,12 @@ export interface SearchTopic {
 
 export const SEARCH_TOPICS: SearchTopic[] = [
   {
+    id: 'holidays',
+    find: ['holiday schedule'],
+    words: ['feriado', 'dia feriado', 'dia festivo', 'festivo', 'jour ferie', 'ferie'],
+    cjk: ['节假日', '節假日', '假日', '공휴일'],
+  },
+  {
     id: 'property-tax',
     find: ['property tax'],
     boost: ['tax', 'pay'],

@@ -297,7 +297,7 @@ export function WixInspectorPanel({
                     onChange={(e) =>
                       onUpdateDraft((prev) => ({ ...prev, heroImageUrl: e.target.value }))
                     }
-                    placeholder="https://www.montgomerycountymd.gov/media/..."
+                    placeholder="https://..."
                     className="w-full min-h-[38px] px-3 rounded-lg surface-canvas border border-hairline text-xs text-primary-ink disabled:opacity-60"
                   />
                   {draft.heroImageUrl && !isValidHttpsImageUrl(draft.heroImageUrl) && (
@@ -565,7 +565,7 @@ export function WixInspectorPanel({
                         maxLength={500}
                         value={selectedBlock.imageUrl || ''}
                         onChange={(e) => updateSelectedBlock({ imageUrl: e.target.value })}
-                        placeholder="https://www.montgomerycountymd.gov/media/..."
+                        placeholder="https://..."
                         className="w-full min-h-[38px] px-3 rounded-lg surface-canvas border border-hairline text-xs text-primary-ink"
                       />
                     </label>

@@ -53,7 +53,7 @@ import {
   routeToPath,
   toRoute,
 } from './lib/routes';
-import { RESIDENT_COLLECTIONS, RESIDENT_PAGES } from './data/residentPages';
+import { HOLIDAY_PAGE, RESIDENT_COLLECTIONS, RESIDENT_PAGES } from './data/residentPages';
 import { buildAllEditablePages, type EditablePortalPage } from './lib/portalPages';
 import { WixPageEditorBar, type WixViewportMode } from './components/WixPageEditorBar';
 import { WixInspectorPanel, type WixInspectorTab } from './components/WixInspectorPanel';
@@ -86,6 +86,8 @@ import { MobileNavSheet } from './components/MobileNavSheet';
 import { Footer } from './components/Footer';
 import { CountyAssistant } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
+import { translateToolText } from './data/toolTranslations';
+import { HolidaysPage } from './components/HolidaysPage';
 import { ResidentCollectionView, ResidentPageView } from './components/ResidentPageView';
 import { NotFoundPage } from './components/NotFoundPage';
 import { CivicPolicyModal, type CivicPolicyType } from './components/CivicPolicyModal';
@@ -93,6 +95,7 @@ import { PageHelpBar } from './components/PageHelpBar';
 import { PICKUP_NOTICE_ID, pickupNotice } from './utils/pickupNotice';
 import { buildCountyRagChunks } from './utils/countyKnowledgeBuilder';
 import type { SearchResultType } from './utils/portalSearchIndex';
+import { oldSiteUrl } from './data/oldSiteLinks';
 
 function isUnknownDepartment(route: string): boolean {
   return (
@@ -1443,7 +1446,13 @@ export default function App() {
   const residentCollection = RESIDENT_COLLECTIONS.find((c) => c.path === residentPath);
   const residentPage = RESIDENT_PAGES.find((p) => p.path === residentPath);
 
+  const holidayPageActive = residentPath === HOLIDAY_PAGE.path;
+
   const currentPageMeta = useMemo(() => {
+    if (holidayPageActive) {
+      const title = translateToolText(prefs.language, HOLIDAY_PAGE.title);
+      return { key: `page:${HOLIDAY_PAGE.path}`, label: title, title: `${title} | Montgomery County, MD` };
+    }
     const resident = residentPage ?? residentCollection;
     if (resident) {
       return {
@@ -1518,6 +1527,8 @@ export default function App() {
       title: 'Montgomery County, Maryland — Resident Portal',
     };
   }, [
+    holidayPageActive,
+    prefs.language,
     residentPage,
     residentCollection,
     notFound,
@@ -1592,7 +1603,7 @@ export default function App() {
             </span>
           </p>
           <a
-            href="https://www.montgomerycountymd.gov"
+            href={oldSiteUrl('home')}
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold underline underline-offset-4 hover:opacity-85 min-[360px]:whitespace-nowrap text-current"
@@ -1814,11 +1825,12 @@ export default function App() {
           !residentPath &&
           !notFound;
 
-        // Only the home, alerts and housing pages are translated so far, plus the tools on the benefits page.
+        // The other pages, such as the 311 and department pages, are still in English.
         const isTranslatedPage =
           isHomePage ||
           alertsPageActive ||
           housingPageActive ||
+          holidayPageActive ||
           hhsPageActive ||
           businessPageActive ||
           governmentPageActive ||
@@ -1867,6 +1879,8 @@ export default function App() {
                   onOpenVisualEditorForPage={handleOpenVisualEditorForPage}
                   onGoHome={() => handleNavigate('#top')}
                 />
+              ) : holidayPageActive ? (
+                <HolidaysPage t={t} language={prefs.language} onNavigate={handleNavigate} />
               ) : residentPage ? (
                 <ResidentPageView key={residentPage.path} page={residentPage} onNavigate={handleNavigate} />
               ) : residentCollection ? (

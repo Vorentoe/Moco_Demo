@@ -78,6 +78,7 @@ const VALID_SEARCH_TYPES = new Set<SearchResultType | 'all'>([
   'news',
   'event',
   'alert',
+  'mc311',
 ]);
 
 function parseSearchHashParams(hash: string): {

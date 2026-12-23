@@ -64,7 +64,10 @@ test('rent searches lead with the rent guide or housing hub', () => {
 
 const FOOD = ['cupones de alimentos', 'aide alimentaire', 'bons alimentaires', '食品券', '食物', 'comida'];
 const HEALTH = ['医疗补助', '醫療補助', '白卡', 'asistencia médica', 'seguro médico', 'assurance maladie', '医疗保险'];
-const HELP_PAGES = ['doc-doc-snap-medicaid-checklist', 'hub-hhs', 'svc-health-assistance', 'dept-dhhs'];
+const HELP_PAGES = [
+  'doc-doc-snap-medicaid-checklist', 'hub-hhs', 'svc-health-assistance', 'dept-dhhs',
+  'mc311-apply-for-or-renew-snap-cash-help-or-medicaid', 'mc311-holiday-food-and-gift-help',
+];
 
 test('food and health coverage searches find only food and health pages', () => {
   for (const query of [...FOOD, ...HEALTH]) {

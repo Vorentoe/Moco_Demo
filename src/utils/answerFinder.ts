@@ -258,7 +258,7 @@ function isWordWithEnding(short: string, long: string): boolean {
   );
 }
 
-function isSameWord(a: string, b: string): boolean {
+export function isSameWord(a: string, b: string): boolean {
   const formsA = baseForms(a);
   const formsB = baseForms(b);
   return formsA.some((x) =>

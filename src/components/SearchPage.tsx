@@ -63,6 +63,7 @@ const TYPE_OPTIONS: { id: SearchResultType | 'all'; label: string }[] = [
   { id: 'document', label: 'Documents & PDFs' },
   { id: 'hub', label: 'Hubs & Guides' },
   { id: 'department', label: 'Departments' },
+  { id: 'mc311', label: 'County 311' },
   { id: 'news', label: 'News' },
   { id: 'event', label: 'Events' },
   { id: 'alert', label: 'Alerts' },
@@ -196,7 +197,6 @@ export function SearchPage({
     [query],
   );
   const benefitAnswers = quickAnswers.filter(isBenefitAnswer);
-  const otherAnswers = quickAnswers.filter((a) => !isBenefitAnswer(a));
 
   const renderQuickAnswer = (ans: SiteAnswer) => (
     <div key={ans.id} className="surface-subtle border border-hairline rounded-xl p-5 space-y-2">
@@ -237,6 +237,14 @@ export function SearchPage({
     }
     return out;
   }, [index, query, aiRankMap]);
+
+  // When a county topic fits best, this site has no page for it and a quick answer would be off topic.
+  const bestMatch = scoredPool.reduce<(typeof scoredPool)[number] | null>(
+    (best, entry) => (!best || entry.score > best.score ? entry : best),
+    null,
+  );
+  const otherAnswers =
+    bestMatch?.doc.type === 'mc311' ? [] : quickAnswers.filter((a) => !isBenefitAnswer(a));
 
   const typeCounts = useMemo(() => {
     const counts: Record<string, number> = { all: 0 };
@@ -304,6 +312,8 @@ export function SearchPage({
       onOpenDepartment(doc.target.departmentId);
     } else if (doc.target.kind === 'document') {
       setActiveDoc(doc.target.document);
+    } else if (doc.target.kind === 'external') {
+      window.open(doc.target.url, '_blank', 'noopener,noreferrer');
     } else {
       onNavigate(doc.target.hash);
     }
@@ -727,42 +737,63 @@ export function SearchPage({
                   {visibleResults.map(({ doc, aiMatched }) => {
                     const isSaved =
                       doc.target.kind === 'service' && savedServiceIds.includes(doc.target.service.id);
+                    const resultClass =
+                      'flex-1 min-w-0 text-left flex items-center justify-between gap-4 group';
+                    const details = (
+                      <div className="min-w-0 space-y-1">
+                        <p className="text-xs font-medium text-muted-ink truncate">
+                          <span className="font-semibold text-primary-ink">{doc.typeLabel}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{doc.departmentName}</span>
+                          <span aria-hidden="true"> · </span>
+                          <span>{doc.metaLine}</span>
+                          {aiMatched && (
+                            <>
+                              <span aria-hidden="true"> · </span>
+                              <span className="accent-text font-semibold">Best AI match</span>
+                            </>
+                          )}
+                        </p>
+                        <h3 className="text-base font-semibold text-primary-ink leading-snug group-hover:underline underline-offset-4">
+                          {doc.title}
+                        </h3>
+                        <p
+                          // Never cut off a phone number.
+                          className={`text-sm text-secondary-ink leading-relaxed ${doc.mc311 ? '' : 'line-clamp-2'}`}
+                        >
+                          {doc.summary}
+                        </p>
+                      </div>
+                    );
                     return (
                       <div
                         key={doc.id}
                         className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-[var(--surface-subtle)] transition-colors"
                       >
-                        <button
-                          type="button"
-                          onClick={() => handleOpenDoc(doc)}
-                          className="flex-1 min-w-0 text-left flex items-center justify-between gap-4 cursor-pointer group"
-                        >
-                          <div className="min-w-0 space-y-1">
-                            <p className="text-xs font-medium text-muted-ink truncate">
-                              <span className="font-semibold text-primary-ink">{doc.typeLabel}</span>
-                              <span aria-hidden="true"> · </span>
-                              <span>{doc.departmentName}</span>
-                              <span aria-hidden="true"> · </span>
-                              <span>{doc.metaLine}</span>
-                              {aiMatched && (
-                                <>
-                                  <span aria-hidden="true"> · </span>
-                                  <span className="accent-text font-semibold">Best AI match</span>
-                                </>
-                              )}
-                            </p>
-                            <h3 className="text-base font-semibold text-primary-ink leading-snug group-hover:underline underline-offset-4">
-                              {doc.title}
-                            </h3>
-                            <p className="text-sm text-secondary-ink line-clamp-2 leading-relaxed">
-                              {doc.summary}
-                            </p>
-                          </div>
-                          <ArrowRight
-                            className="w-4 h-4 accent-text shrink-0 transition-transform group-hover:translate-x-0.5"
-                            aria-hidden="true"
-                          />
-                        </button>
+                        {doc.target.kind === 'external' ? (
+                          <a
+                            href={doc.target.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={resultClass}
+                          >
+                            {details}
+                            <span className="sr-only">(opens in a new tab)</span>
+                            <ExternalLink className="w-4 h-4 accent-text shrink-0" aria-hidden="true" />
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleOpenDoc(doc)}
+                            className={`${resultClass} cursor-pointer`}
+                          >
+                            {details}
+                            <ArrowRight
+                              className="w-4 h-4 accent-text shrink-0 transition-transform group-hover:translate-x-0.5"
+                              aria-hidden="true"
+                            />
+                          </button>
+                        )}
                         {doc.target.kind === 'service' && (
                           <button
                             type="button"

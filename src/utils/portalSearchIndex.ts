@@ -6,9 +6,11 @@ import type {
   CountyService,
   NewsItem,
 } from '../types/county';
+import type { Mc311Topic } from '../data/mc311Topics';
+import { buildMc311Documents, scoreMc311Topic } from './mc311Search';
 import { dropForeignFiller, foldForSearch, translateSearch, type TranslatedSearch } from './searchTerms';
 
-export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 'event' | 'hub' | 'alert';
+export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 'event' | 'hub' | 'alert' | 'mc311';
 
 export type SearchAudienceFilter = 'all' | 'online' | 'residents' | 'business';
 
@@ -30,7 +32,10 @@ export interface UnifiedSearchDocument {
     | { kind: 'service'; service: CountyService }
     | { kind: 'department'; departmentId: string }
     | { kind: 'document'; document: CMSDocument }
-    | { kind: 'route'; hash: string };
+    | { kind: 'route'; hash: string }
+    | { kind: 'external'; url: string };
+  /** Set on County 311 results, which are scored by their own rules. */
+  mc311?: Mc311Topic;
 }
 
 const HUB_DOCUMENTS: Omit<UnifiedSearchDocument, 'searchText'>[] = [
@@ -448,6 +453,8 @@ export function buildUnifiedSearchIndex(input: {
     }
   }
 
+  docs.push(...buildMc311Documents(input.departments));
+
   return docs;
 }
 
@@ -599,9 +606,11 @@ export function scoreSearchDocument(doc: UnifiedSearchDocument, query: string): 
   if (!q) return doc.type === 'hub' ? 12 : doc.type === 'service' ? 10 : doc.type === 'department' ? 8 : 5;
 
   const translated = translateOnce(q);
-  if (translated) return scoreTranslatedSearch(doc, q, translated);
+  if (translated) return scoreTranslatedSearch(doc, q, translated) * (doc.mc311 ? 0.5 : 1);
 
   const { coreTokens, expandedTokens } = extractMeaningfulTokens(q);
+  if (doc.mc311) return scoreMc311Topic(doc.mc311, q, coreTokens);
+
   const titleLower = doc.title.toLowerCase();
   const summaryLower = doc.summary.toLowerCase();
   const deptLower = doc.departmentName.toLowerCase();

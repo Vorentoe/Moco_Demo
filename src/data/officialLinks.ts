@@ -1,19 +1,9 @@
-import { LIBRARY_HOLIDAYS_URL, RIDE_ON_HOLIDAYS_URL } from './countyHolidays.ts';
 import { oldSiteUrl } from './oldSiteLinks.ts';
 
 export interface OfficialLink {
   label: string;
   url: string;
 }
-
-export const COUNTY_HOLIDAY_SOURCES: OfficialLink[] = [
-  { label: 'Libraries', url: LIBRARY_HOLIDAYS_URL },
-  { label: 'Ride On', url: RIDE_ON_HOLIDAYS_URL },
-  {
-    label: 'Trash and recycling',
-    url: oldSiteUrl('holidaysTrash'),
-  },
-];
 
 /** National Weather Service forecast and hazards for central and southeast Montgomery County. */
 export const WEATHER_ALERTS_URL = 'https://forecast.weather.gov/MapClick.php?zoneid=MDZ504';

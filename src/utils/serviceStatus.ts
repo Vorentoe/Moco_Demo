@@ -37,6 +37,13 @@ const rideOn: Describe = (t, date, holiday) =>
     holiday?.rideOn ?? { 0: 'Sunday schedule', 6: 'Saturday schedule' }[weekday(date)] ?? 'Weekday schedule',
   );
 
+/** How a weekday holiday moves trash and recycling pickup that week. */
+export function pickupChange(holiday: string, t: TranslationPack, language: LanguageCode): string {
+  if (weekday(holiday) === 5) return t.alertsTrashFriday;
+  const day = new Intl.DateTimeFormat(language, { weekday: 'long', timeZone: 'UTC' }).format(new Date(`${holiday}T00:00:00Z`));
+  return t.alertsTrashFrom.replace('{day}', day);
+}
+
 export function plannedServices(
   today: string,
   t: TranslationPack = TRANSLATIONS.en,
@@ -60,10 +67,7 @@ export function plannedServices(
 
   const slide = slideHolidayInWeek(today);
   const nextSlide = slide ? null : slideHolidayInWeek(addDays(today, 7));
-  const slideText = (holiday: string) =>
-    weekday(holiday) === 5
-      ? t.alertsTrashFriday
-      : t.alertsTrashFrom.replace('{day}', format(holiday, { weekday: 'long' }));
+  const slideText = (holiday: string) => pickupChange(holiday, t, language);
 
   return [
     {

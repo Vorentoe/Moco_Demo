@@ -9,6 +9,7 @@ import { oldSiteUrl } from './oldSiteLinks.ts';
  */
 export interface PageLink {
   label: string;
+  /** A path such as `/holidays` opens on this site. */
   url: string;
 }
 
@@ -87,7 +88,7 @@ const PERMIT_LINKS: PageLink[] = [
 const FARES: PageLink = { label: 'Read about fares and transfers', url: oldSiteUrl('rideOnFares') };
 const RIDE_ON_LINKS: PageLink[] = [
   { label: 'Check delays and detours', url: oldSiteUrl('rideOnDelays') },
-  { label: 'See holiday schedules', url: oldSiteUrl('holidaysRideOn') },
+  { label: 'See holiday schedules', url: '/holidays' },
 ];
 
 export const RESIDENT_COLLECTIONS: ResidentCollection[] = [
@@ -327,7 +328,23 @@ export const RESIDENT_PAGES: ResidentPage[] = [
   },
 ];
 
+/** Has its own layout, in HolidaysPage.tsx. Title and summary are translated in toolTranslations.ts. */
+export const HOLIDAY_PAGE = {
+  path: '/holidays',
+  title: 'County holiday schedule',
+  summary: 'See what is closed, how buses run and when trash pickup moves.',
+  replaces: [
+    { path: '/montgomery-county-public-libraries/library-locations/holidays-library-closings', departmentId: 'mcpl' },
+    { path: '/department-transportation/holiday-schedules', departmentId: 'dot' },
+    {
+      path: '/department-environmental-protection/trash-recycling-yard-trim/holiday-slide-schedule-residential-recycling-trash-collections-shady-grove-transfer-station-recycling-center',
+      departmentId: 'dep',
+    },
+  ],
+};
+
 export const RESIDENT_PATHS: ReadonlySet<string> = new Set([
+  HOLIDAY_PAGE.path,
   ...RESIDENT_COLLECTIONS.map((c) => c.path),
   ...RESIDENT_PAGES.map((p) => p.path),
 ]);

@@ -12,17 +12,6 @@ export const MC311_PHONE = '240-777-0311';
 export const MC311_ALL_SERVICES_URL = 'https://www3.montgomerycountymd.gov/311/AllDepartments.aspx';
 /** Asks for the request number and the email address given with the request. */
 export const MC311_STATUS_URL = 'https://www3.montgomerycountymd.gov/311/CheckStatus.aspx';
-export const MC311_HOW_TO_URL = oldSiteUrl('mc311HowTo');
-
-export const MC311_LANGUAGE_PAGES: { lang: string; label: string; url: string }[] = [
-  { lang: 'es', label: 'Español', url: oldSiteUrl('mc311Spanish') },
-  { lang: 'zh', label: '中文', url: oldSiteUrl('mc311Chinese') },
-  { lang: 'fr', label: 'Français', url: oldSiteUrl('mc311French') },
-  { lang: 'ko', label: '한국어', url: oldSiteUrl('mc311Korean') },
-  { lang: 'vi', label: 'Tiếng Việt', url: oldSiteUrl('mc311Vietnamese') },
-  { lang: 'am', label: 'አማርኛ', url: oldSiteUrl('mc311Amharic') },
-  { lang: 'ar', label: 'العربية', url: oldSiteUrl('mc311Arabic') },
-];
 
 const request = (label: string, solutionId: string): OfficialLink => ({
   label,

@@ -8,7 +8,8 @@ import type {
 } from '../types/county';
 import type { Mc311Topic } from '../data/mc311Topics';
 import { buildMc311Documents, scoreMc311Topic } from './mc311Search';
-import { RESIDENT_COLLECTIONS, RESIDENT_PAGES } from '../data/residentPages.ts';
+import { COUNTY_HOLIDAYS } from '../data/countyHolidays.ts';
+import { HOLIDAY_PAGE, RESIDENT_COLLECTIONS, RESIDENT_PAGES } from '../data/residentPages.ts';
 import { dropForeignFiller, foldForSearch, translateSearch, type TranslatedSearch } from './searchTerms';
 
 export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 'event' | 'hub' | 'alert' | 'mc311';
@@ -228,6 +229,23 @@ export function buildUnifiedSearchIndex(input: {
       searchText: `${hub.title} ${hub.summary} ${hub.departmentName} ${hub.metaLine}`.toLowerCase(),
     });
   }
+
+  const holidayNames = [...new Set(Object.values(COUNTY_HOLIDAYS).map((h) => h.name))].join(' ');
+  docs.push({
+    id: `page-${HOLIDAY_PAGE.path}`,
+    type: 'hub',
+    typeLabel: 'Page',
+    title: HOLIDAY_PAGE.title,
+    summary: HOLIDAY_PAGE.summary,
+    departmentId: 'pio',
+    departmentName: 'Montgomery County',
+    metaLine: 'Page',
+    sortDate: 20261223,
+    onlineAvailable: true,
+    audiences: ['residents'],
+    searchText: `${HOLIDAY_PAGE.title} ${HOLIDAY_PAGE.summary} holidays closures ${holidayNames}`.toLowerCase(),
+    target: { kind: 'route', hash: `#${HOLIDAY_PAGE.path}` },
+  });
 
   for (const page of [...RESIDENT_COLLECTIONS, ...RESIDENT_PAGES]) {
     const details =

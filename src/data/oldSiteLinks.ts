@@ -41,52 +41,6 @@ export const OLD_SITE_LINKS = {
     url: `${PAGES}/government/policies/privacy-policy`,
     step: 'adoption', replacement: 'Privacy policy on this site', owner: 'pio',
   },
-  // 311 help
-  mc311HowTo: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/how-create-request-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311Spanish: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/espanol-spanish-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311Chinese: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/chinese-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311French: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/francais-french-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311Korean: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/korean-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311Vietnamese: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/vietnamese-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311Amharic: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/amharic-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  mc311Arabic: {
-    url: `${PAGES}/mc311-contact-center/about-mc311/arabic-mc311-translation-service`,
-    step: 'content', replacement: '/mc311', owner: 'tebs',
-  },
-  // Holiday schedules
-  holidaysLibraries: {
-    url: `${PAGES}/montgomery-county-public-libraries/library-locations/holidays-library-closings`,
-    step: 'content', replacement: 'Holiday schedule page', owner: 'mcpl',
-  },
-  holidaysRideOn: {
-    url: `${PAGES}/department-transportation/holiday-schedules`,
-    step: 'content', replacement: 'Holiday schedule page', owner: 'dot',
-  },
-  holidaysTrash: {
-    url: `${PAGES}/department-environmental-protection/trash-recycling-yard-trim/holiday-slide-schedule-residential-recycling-trash-collections-shady-grove-transfer-station-recycling-center`,
-    step: 'content', replacement: 'Holiday schedule page', owner: 'dep',
-  },
   // Services
   alertSignup: {
     url: `${PAGES}/office-emergency-management-homeland-security/get-emergency-alerts`,
@@ -127,6 +81,10 @@ export const OLD_SITE_LINKS = {
   // Ride On and parking
   rideOnRoutes: {
     url: `${PAGES}/department-transportation/ride-montgomery-county/routes-schedules-ride`,
+    step: 'content', replacement: '/ride-on/routes', owner: 'dot',
+  },
+  holidayBusTimes: {
+    url: `${PAGES}/department-transportation/about-mcdot/divisions/transit-services/special-holiday-schedules`,
     step: 'content', replacement: '/ride-on/routes', owner: 'dot',
   },
   rideOnFares: {

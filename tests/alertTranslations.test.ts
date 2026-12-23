@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toWeatherAlerts } from '../server/weatherAlerts.ts';
 import { COUNTY_HOLIDAYS } from '../src/data/countyHolidays.ts';
-import { COUNTY_HOLIDAY_SOURCES } from '../src/data/officialLinks.ts';
 import { TRANSLATIONS } from '../src/data/translations.ts';
 import { plannedServices } from '../src/utils/serviceStatus.ts';
 
@@ -46,7 +45,6 @@ test('covers every holiday, schedule, link label and forecast area in the data',
     )[0].area;
   const used = [
     ...Object.values(COUNTY_HOLIDAYS).flatMap((h) => [h.name, h.rideOn ?? []].flat()),
-    ...COUNTY_HOLIDAY_SOURCES.map((s) => s.label),
     ...[['MDC031'], ['MDZ503'], ['MDZ504']].map(area),
     'Weekday schedule', 'Saturday schedule', 'Sunday schedule',
   ];

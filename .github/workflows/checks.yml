@@ -1,0 +1,56 @@
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A newer push to the same pull request replaces the run in progress.
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: Type check, build and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      # Empty database for tests/dataApi.test.ts, thrown away after each run.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: tester
+          POSTGRES_DB: moco_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U tester -d moco_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.5.0
+      - run: bun install --frozen-lockfile
+      - name: Type check
+        run: npm run lint
+      - name: Build
+        if: ${{ !cancelled() }}
+        run: npm run build
+      - name: Tests
+        if: ${{ !cancelled() }}
+        run: npm test
+        env:
+          TEST_DATABASE_URL: postgres://tester:tester@127.0.0.1:5432/moco_test

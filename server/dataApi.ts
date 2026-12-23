@@ -14,6 +14,7 @@ import {
 import type { FeedbackAlerts } from './feedbackAlerts.ts';
 import { ensureSchema, fromRow, toSqlValue, type Row } from './db.ts';
 import { getCollection, isValidId, recordProblem, toColumn, type CollectionSpec } from './schema.ts';
+import { visitorAddress } from './visitor.ts';
 import { contactHref } from '../src/utils/feedback.ts';
 
 const MAX_ROWS = 200;
@@ -276,8 +277,7 @@ export function createDataRouter(options: {
     for (const [key, times] of recentSends) {
       if (now - times[times.length - 1] > FEEDBACK_WINDOW_MS) recentSends.delete(key);
     }
-    // Railway puts the visitor's address in X-Real-IP; the socket is its proxy.
-    const visitor = (req.get('x-real-ip') || req.socket.remoteAddress || 'unknown').slice(0, 64);
+    const visitor = visitorAddress(req);
     const times = (recentSends.get(visitor) ?? []).filter((t) => now - t < FEEDBACK_WINDOW_MS);
     if (times.length >= FEEDBACK_PER_VISITOR) throw new ApiError(429, 'Too many notes. Please try again later.');
     times.push(now);

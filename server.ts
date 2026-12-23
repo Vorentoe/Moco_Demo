@@ -3,6 +3,7 @@ import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { GoogleGenAI } from '@google/genai';
+import { createAiLimits } from './server/aiLimits.ts';
 import { createFirebaseVerifier } from './server/auth.ts';
 import { createCollectionDayRouter } from './server/collectionDay.ts';
 import { createDataRouter } from './server/dataApi.ts';
@@ -265,6 +266,9 @@ async function startServer() {
   app.use('/api/collection-day', createCollectionDayRouter());
   app.use('/api/weather-alerts', createWeatherAlertsRouter());
 
+  // AI search and the guide share one limit.
+  const aiLimits = createAiLimits(process.env);
+
   app.post('/api/search', async (req, res) => {
     const ai = getAiClient();
     if (!ai) {
@@ -311,6 +315,17 @@ async function startServer() {
       typeof body?.knowledgeContext === 'string' ? body.knowledgeContext.slice(0, 28000) : '';
 
     const promptText = `${todayLine()}\n\n<site_catalog>\n${catalogLines}\n</site_catalog>\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nResident search query: "${query}"\n\nFind the best matching Montgomery County site items first from <site_catalog>, then write a concise, accurate answer grounded strictly in the provided content.`;
+
+    const limitReached = aiLimits.take(req);
+    if (limitReached) {
+      res.status(429).json({
+        error:
+          limitReached === 'visitor'
+            ? 'You have used AI search many times in the last hour. Try again later. Matching pages from the site are shown below.'
+            : 'AI search has reached its limit for today. Matching pages from the site are shown below.',
+      });
+      return;
+    }
 
     try {
       const interaction = await createGroundedJsonInteraction(ai, {
@@ -445,6 +460,17 @@ async function startServer() {
       .join('\n\n');
 
     const promptText = `${todayLine()}\n\n<county_knowledge>\n${knowledgeContext}\n</county_knowledge>\n\nConversation so far:\n${transcriptText}\n\nRespond to the resident's latest message using strictly the <county_knowledge> packet above.`;
+
+    const limitReached = aiLimits.take(req);
+    if (limitReached) {
+      res.status(429).json({
+        error:
+          limitReached === 'visitor'
+            ? 'You have asked many questions in the last hour. Try again later, or call 311 or 240-777-0311. In an emergency, call 911.'
+            : 'The guide has reached its limit for today. Call 311 or 240-777-0311. In an emergency, call 911.',
+      });
+      return;
+    }
 
     try {
       const interaction = await createGroundedJsonInteraction(ai, {

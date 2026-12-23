@@ -2020,6 +2020,8 @@ export default function App() {
       {!staffCmsActive && (
         <PageHelpBar
           pageKey={currentPageMeta.key}
+          pageLabel={currentPageMeta.label}
+          language={prefs.language}
           t={t}
           onOpenMC311={mc311PageActive ? undefined : () => handleOpenMC311()}
         />

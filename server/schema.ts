@@ -1,3 +1,10 @@
+import {
+  FEEDBACK_CONTACT_MAX,
+  FEEDBACK_LANGUAGES,
+  FEEDBACK_MESSAGE_MAX,
+  FEEDBACK_STATUSES,
+} from '../src/utils/feedback.ts';
+
 /**
  * Single definition of every stored collection. It drives the Postgres tables,
  * the request validation and the role checks, so the three cannot drift apart.
@@ -18,6 +25,7 @@ export type WritePolicy =
   | 'department' // admins, plus editors (and status-only reviewers) of the record's department
   | 'own-department' // admins create; editors of the department the record describes may edit
   | 'audit' // any staff member may append; nobody may edit or delete
+  | 'feedback' // residents send it through POST /feedback; only admins read or change it
   | 'staff-request'; // anyone verified may file their own; admins set the status
 
 export interface CollectionSpec {
@@ -280,6 +288,25 @@ export const COLLECTIONS: Record<string, CollectionSpec> = {
       role,
       departmentId: deptId,
       active: bool,
+    },
+  },
+  page_feedback: {
+    idMax: 64,
+    policy: 'feedback',
+    stamps: { updatedAt: true },
+    listAll: 'admin',
+    // Finished notes last, so the row limit never hides open ones behind them.
+    orderBy: `("status" = 'done'), "created_at" DESC`,
+    updatable: ['status', 'staffNote', 'handledByName'],
+    fields: {
+      pageKey: text(120),
+      pageLabel: text(160),
+      language: oneOf(...FEEDBACK_LANGUAGES),
+      message: text(FEEDBACK_MESSAGE_MAX, 3),
+      contact: optText(FEEDBACK_CONTACT_MAX),
+      status: oneOf(...FEEDBACK_STATUSES),
+      staffNote: optText(1000),
+      handledByName: optText(120),
     },
   },
   staff_requests: {

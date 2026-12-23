@@ -31,6 +31,7 @@ import {
   declineStaffRequest,
   deleteCMSDoc,
   loadAdminStaffDirectory,
+  loadFeedback,
   removeStaffMember,
   saveAlertToDatabase,
   saveDepartmentToDatabase,
@@ -40,6 +41,7 @@ import {
   seedStarterCountyContent,
   submitStaffAccessRequest,
   upsertStaffMember,
+  type FeedbackRecord,
   type StaffRequestRecord,
   type StaffUserRecord,
 } from '../services/cmsData';
@@ -55,6 +57,7 @@ import { CMSBulkImporter } from './CMSBulkImporter';
 import { CMSDocumentsLibrary } from './CMSDocumentsLibrary';
 import { CMSHubMediaPanel } from './CMSHubMediaPanel';
 import { CMSGovernancePanel } from './CMSGovernancePanel';
+import { CMSFeedbackInbox } from './CMSFeedbackInbox';
 
 interface PersistedIdSets {
   alerts: Set<string>;
@@ -95,6 +98,7 @@ type CMSTab =
   | 'import'
   | 'revisions'
   | 'staff'
+  | 'feedback'
   | 'architecture';
 
 const STATUS_LABELS: Record<WorkflowStatus, string> = {
@@ -164,6 +168,8 @@ export function StaffCMSPage({
   const [staffRequests, setStaffRequests] = useState<StaffRequestRecord[]>([]);
   const [staffDirLoading, setStaffDirLoading] = useState(false);
   const [requestRoleChoices, setRequestRoleChoices] = useState<Record<string, StaffRole>>({});
+  const [feedback, setFeedback] = useState<FeedbackRecord[]>([]);
+  const [feedbackLoading, setFeedbackLoading] = useState(false);
   const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
 
   useEffect(() => {
@@ -239,6 +245,22 @@ export function StaffCMSPage({
       void loadStaffTab();
     }
   }, [tab, isAdmin, user, loadStaffTab]);
+
+  const reloadFeedback = useCallback(async () => {
+    setFeedbackLoading(true);
+    try {
+      setFeedback(await loadFeedback());
+    } catch (err) {
+      reportError(err);
+    } finally {
+      setFeedbackLoading(false);
+    }
+  }, []);
+
+  // Loaded on sign-in, so the tab shows how many notes are waiting.
+  useEffect(() => {
+    if (isAdmin && user) void reloadFeedback();
+  }, [isAdmin, user, reloadFeedback]);
 
   const runAction = async (fn: () => Promise<void>, successMessage: string) => {
     setBusy(true);
@@ -485,7 +507,16 @@ export function StaffCMSPage({
     { id: 'documents', label: 'Documents & PDFs', count: store.documents.length },
     { id: 'import', label: 'Bulk Import' },
     { id: 'revisions', label: 'History', count: store.revisions.length },
-    ...(isAdmin ? [{ id: 'staff' as CMSTab, label: 'Staff & Roles' }] : []),
+    ...(isAdmin
+      ? [
+          {
+            id: 'feedback' as CMSTab,
+            label: 'Feedback',
+            count: feedback.filter((item) => item.status !== 'done').length,
+          },
+          { id: 'staff' as CMSTab, label: 'Staff & Roles' },
+        ]
+      : []),
     { id: 'architecture', label: 'Governance & Launch' },
   ];
 
@@ -2155,6 +2186,21 @@ export function StaffCMSPage({
               )}
             </div>
           </section>
+        )}
+
+        {/* RESIDENT FEEDBACK TAB (Admin Only) */}
+        {tab === 'feedback' && isAdmin && (
+          <CMSFeedbackInbox
+            items={feedback}
+            loading={feedbackLoading}
+            staffName={actor.displayName}
+            onReload={reloadFeedback}
+            onFlash={flash}
+            onError={(msg) => {
+              setToast(null);
+              setActionError(msg);
+            }}
+          />
         )}
 
         {/* STAFF & ROLES TAB (Admin Only) */}

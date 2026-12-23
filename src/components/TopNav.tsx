@@ -1,6 +1,7 @@
 import { Menu, Search, X } from 'lucide-react';
 import mocoOfficialSeal from '../assets/images/moco-official-apple-icon.png';
 import type { TranslationPack } from '../data/translations';
+import { routeToPath } from '../lib/routes';
 
 export type ActiveNavKey =
   | 'home'
@@ -48,8 +49,9 @@ export function TopNav({
       <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 md:gap-6">
         {/* Zone 1: County shield logo + crisp responsive brand wordmark */}
         <a
-          href="#top"
+          href={routeToPath('#top')}
           onClick={(e) => {
+            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
             e.preventDefault();
             onNavigate('#top');
           }}
@@ -80,9 +82,10 @@ export function TopNav({
             return (
               <a
                 key={item.href}
-                href={item.href}
+                href={routeToPath(item.href)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
                   onNavigate(item.href);
                 }}

@@ -2,6 +2,7 @@ import { ArrowRight, ExternalLink } from 'lucide-react';
 import type { TranslationPack } from '../data/translations';
 import { MC311_STATUS_URL } from '../data/mc311Requests';
 import { COUNCILMEMBER_LOOKUP_URL } from '../data/officialLinks';
+import { routeToPath } from '../lib/routes';
 
 interface ResidentToolsProps {
   t: TranslationPack;
@@ -45,7 +46,7 @@ export function ResidentTools({ t, onNavigate }: ResidentToolsProps) {
             return (
               <li key={tool.href}>
                 <a
-                  href={tool.href}
+                  href={routeToPath(tool.href)}
                   {...(external
                     ? { target: '_blank', rel: 'noopener noreferrer' }
                     : {

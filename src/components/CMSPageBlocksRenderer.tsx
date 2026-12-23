@@ -68,7 +68,7 @@ export function CMSPageBlocksRenderer({
       onOpenMC311(raw.slice('mc311:'.length).trim());
       return;
     }
-    if (raw.startsWith('#')) {
+    if (raw.startsWith('#') || /^\/(?!\/)/.test(raw)) {
       onNavigate(raw);
       return;
     }

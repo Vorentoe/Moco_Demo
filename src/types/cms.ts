@@ -5,6 +5,7 @@ import type {
   CountyService,
   NewsItem,
 } from './county';
+import { LEGACY_REDIRECTS } from '../data/legacyRedirects';
 import { DEFAULT_HUB_MEDIA_CONFIGS } from '../lib/countyMedia';
 
 export type WorkflowStatus = 'draft' | 'review' | 'published' | 'archived';
@@ -301,7 +302,7 @@ export const DEFAULT_COUNTY_DOCUMENTS: CMSDocument[] = [
     // Checked Dec 22, 2026: https://www.montgomerycountymd.gov/department-housing-community-affairs/rent-stabilization
     extractedText:
       'Montgomery County Rent Stabilization Law (Bill 15-23) caps rent increases for rent-stabilized units at 5.2% from July 1, 2026 to June 30, 2027. Licensed rentals at least 23 years old are rent-stabilized unless exempt. Exempt units are not under this cap; the county strongly encourages their landlords to stay within the Voluntary Rent Guideline, 3.3% since March 1, 2026. That guideline is required for MPDUs and units under other regulatory agreements. Landlords must provide at least 90 days advance written notice of any rent increase. Rockville, Gaithersburg, and Takoma Park are not covered by the county law, so renters there should contact their city. File rent complaints with DHCA Landlord-Tenant Affairs via MC311 or 240-777-0311.',
-    fileUrl: 'https://www.montgomerycountymd.gov/DHCA/housing/landlordtenant/index.html',
+    fileUrl: 'https://www.montgomerycountymd.gov/department-housing-community-affairs/information-renters/office-landlord-tenant-affairs',
     fileName: 'moco-rent-stabilization-guide-fy26-27.pdf',
     fileSizeLabel: '420 KB · PDF',
     altText: 'Montgomery County Rent Stabilization handbook cover and tenant rights summary',
@@ -323,7 +324,7 @@ export const DEFAULT_COUNTY_DOCUMENTS: CMSDocument[] = [
       'Documents to gather before applying or renewing SNAP, Medicaid, WIC, or Maryland Energy Assistance Program (MEAP/OHEP) benefits.',
     extractedText:
       'Required documents for DHHS benefits applications: photo ID for head of household, proof of Montgomery County residency (lease, utility bill, or mail), proof of household income from the last 30 days (pay stubs, Social Security award letter, or employer statement), recent utility bill for OHEP/MEAP energy help, and Social Security numbers for applying household members if available. Free language interpretation in 150+ languages is available by calling 240-777-0311.',
-    fileUrl: 'https://www.montgomerycountymd.gov/HHS/ProgramIndex/IncomeSupportsIndex.html',
+    fileUrl: 'https://www.montgomerycountymd.gov/department-health-human-services/about-us/social-services-office',
     fileName: 'dhhs-benefits-checklist-multilingual.pdf',
     fileSizeLabel: '285 KB · Accessible PDF',
     altText: 'DHHS benefits application document checklist form in plain language',
@@ -368,7 +369,7 @@ export const DEFAULT_COUNTY_DOCUMENTS: CMSDocument[] = [
       'Step-by-step ePlans submission guide, typical review turnaround times, and inspection scheduling phone numbers.',
     extractedText:
       'Department of Permitting Services (DPS) accepts online residential permit applications through ePlans for decks, roofs, solar panels, additions, and electrical/plumbing upgrades. Fast-track residential solar and simple mechanical permits are often issued within 1 to 5 business days. Schedule inspections online or via MC311 at 240-777-0311.',
-    fileUrl: 'https://www.montgomerycountymd.gov/DPS/Process/rbs/residential-building.html',
+    fileUrl: 'https://www.montgomerycountymd.gov/department-permitting-services/all-permits/residential-permits',
     fileName: 'dps-residential-permit-quickguide.pdf',
     fileSizeLabel: '510 KB · PDF',
     altText: 'Step-by-step flowchart for Montgomery County residential building permits',
@@ -382,58 +383,12 @@ export const DEFAULT_COUNTY_DOCUMENTS: CMSDocument[] = [
   },
 ];
 
-export const DEFAULT_LEGACY_REDIRECTS: CMSRedirectRecord[] = [
-  {
-    id: 'default-redir-tax',
-    legacyPath: '/finance/taxes/credit-info',
-    targetRoute: '#services',
-    departmentId: 'finance',
-    disposition: 'redirect',
-    statusCode: 301,
-    note: 'Legacy Finance property tax credits path',
-    updatedAtLabel: 'Default map',
-  },
-  {
-    id: 'default-redir-rent',
-    legacyPath: '/dhca/housing/landlordtenant',
-    targetRoute: '#housing',
-    departmentId: 'dhca',
-    disposition: 'redirect',
-    statusCode: 301,
-    note: 'Legacy DHCA Landlord-Tenant path',
-    updatedAtLabel: 'Default map',
-  },
-  {
-    id: 'default-redir-hhs',
-    legacyPath: '/hhs/programindex/incomesupportsindex.html',
-    targetRoute: '#hhs',
-    departmentId: 'dhhs',
-    disposition: 'redirect',
-    statusCode: 301,
-    note: 'Legacy DHHS benefits index',
-    updatedAtLabel: 'Default map',
-  },
-  {
-    id: 'default-redir-trash',
-    legacyPath: '/sws/collection',
-    targetRoute: '#schedule',
-    departmentId: 'dep',
-    disposition: 'redirect',
-    statusCode: 301,
-    note: 'Legacy Solid Waste collection schedule',
-    updatedAtLabel: 'Default map',
-  },
-  {
-    id: 'default-redir-311',
-    legacyPath: '/mc311',
-    targetRoute: '#mc311',
-    departmentId: 'mc311',
-    disposition: 'redirect',
-    statusCode: 301,
-    note: 'Legacy MC311 portal path',
-    updatedAtLabel: 'Default map',
-  },
-];
+export const DEFAULT_LEGACY_REDIRECTS: CMSRedirectRecord[] = LEGACY_REDIRECTS.map((r) => ({
+  ...r,
+  disposition: 'redirect',
+  statusCode: 301,
+  updatedAtLabel: 'Default map',
+}));
 
 export function getTodayIsoDate(): string {
   const now = new Date();

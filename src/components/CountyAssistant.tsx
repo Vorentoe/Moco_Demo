@@ -9,6 +9,7 @@ import {
   Send,
   X,
 } from 'lucide-react';
+import type { TranslationPack } from '../data/translations';
 import mocoOfficialSeal from '../assets/images/moco-official-apple-icon.png';
 import {
   retrieveCountyKnowledgeForQuery,
@@ -38,6 +39,9 @@ interface GuideMessage {
 }
 
 interface CountyAssistantProps {
+  t: TranslationPack;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
   ragChunks: RagKnowledgeChunk[];
   onNavigate: (hash: string) => void;
   onOpenMC311: (topic?: string) => void;
@@ -51,11 +55,14 @@ const STARTER_PROMPTS = [
 ];
 
 export function CountyAssistant({
+  t,
+  open,
+  onOpenChange: setOpen,
   ragChunks,
   onNavigate,
   onOpenMC311,
 }: CountyAssistantProps) {
-  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [messages, setMessages] = useState<GuideMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -63,6 +70,14 @@ export function CountyAssistant({
 
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+
+  // Shrink to an icon while reading, so the button covers as little as possible.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 120);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -75,7 +90,7 @@ export function CountyAssistant({
       window.removeEventListener('keydown', onKeyDown);
       window.clearTimeout(timer);
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -156,16 +171,20 @@ export function CountyAssistant({
 
   return (
     <>
-      {/* Calm Floating Launcher (positioned safely above mobile bottom nav) */}
+      {/* Floating launcher. Phones open the guide from the bottom bar instead. */}
       {!open && (
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open Montgomery County multilingual guide"
-          className="no-print fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-40 btn-civic-primary min-h-[48px] px-4 py-2.5 rounded-full shadow-lg inline-flex items-center gap-2 text-sm font-semibold cursor-pointer"
+          aria-label={t.guideButton}
+          title={scrolled ? t.guideButton : undefined}
+          aria-haspopup="dialog"
+          className={`no-print hidden md:inline-flex fixed bottom-6 right-6 z-40 btn-civic-primary min-h-[48px] min-w-[48px] justify-center rounded-full shadow-lg items-center gap-2 text-sm font-semibold cursor-pointer ${
+            scrolled ? 'p-3' : 'px-4 py-2.5'
+          }`}
         >
           <MessageSquareText className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Ask Guide</span>
+          {!scrolled && <span>{t.guideButton}</span>}
         </button>
       )}
 
@@ -198,10 +217,10 @@ export function CountyAssistant({
                     id="county-guide-title"
                     className="font-display text-base font-semibold text-primary-ink leading-tight truncate"
                   >
-                    County Guide
+                    {t.guideTitle}
                   </h2>
                   <p className="text-[11px] text-muted-ink truncate">
-                    Multilingual · Cited from county pages
+                    {t.guideSubtitle}
                   </p>
                 </div>
               </div>
@@ -209,7 +228,7 @@ export function CountyAssistant({
                 {messages.length > 0 && (
                   <button
                     type="button"
-                    aria-label="Start new conversation"
+                    aria-label={t.guideRestart}
                     onClick={() => {
                       setMessages([]);
                       setError(null);
@@ -221,7 +240,7 @@ export function CountyAssistant({
                 )}
                 <button
                   type="button"
-                  aria-label="Close County Guide"
+                  aria-label={t.guideClose}
                   onClick={() => setOpen(false)}
                   className="min-w-[40px] min-h-[40px] -mr-1 rounded-lg flex items-center justify-center text-secondary-ink hover:text-primary-ink cursor-pointer"
                 >
@@ -232,8 +251,7 @@ export function CountyAssistant({
 
             {/* Grounded Scope & Safety Notice */}
             <div className="surface-subtle border-b border-hairline px-4 sm:px-5 py-2.5 text-[11px] sm:text-xs text-secondary-ink leading-snug">
-              Not for emergencies—call <strong className="text-primary-ink">911</strong>. Do not
-              share SSNs, bank numbers, or passwords.
+              {t.guideSafety}
             </div>
 
             {/* Messages Area */}
@@ -245,16 +263,14 @@ export function CountyAssistant({
                 <div className="space-y-4">
                   <div className="surface-card border border-hairline rounded-xl p-4 space-y-1.5">
                     <p className="text-sm font-semibold text-primary-ink">
-                      Ask in any language
+                      {t.guideIntroTitle}
                     </p>
                     <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
-                      I answer strictly from live Montgomery County services, schedules, housing,
-                      HHS, and office guides. I can also point you to the right MC311 page or phone
-                      number.
+                      {t.guideIntro}
                     </p>
                   </div>
                   <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-ink">Try asking:</p>
+                    <p className="text-xs font-medium text-muted-ink">{t.guideTry}</p>
                     {STARTER_PROMPTS.map((prompt) => (
                       <button
                         key={prompt}
@@ -394,7 +410,7 @@ export function CountyAssistant({
               className="surface-card border-t border-hairline p-3.5 sm:p-4 flex items-end gap-2.5"
             >
               <label htmlFor="county-guide-input" className="sr-only">
-                Ask a question about Montgomery County services in any language
+                {t.guideInput}
               </label>
               <textarea
                 id="county-guide-input"
@@ -409,13 +425,13 @@ export function CountyAssistant({
                     void sendQuestion(input);
                   }
                 }}
-                placeholder="Ask a question in any language…"
+                placeholder={t.guideInput}
                 className="flex-1 min-h-[44px] max-h-28 px-3.5 py-2.5 rounded-xl surface-canvas border border-hairline text-sm text-primary-ink resize-none"
               />
               <button
                 type="submit"
                 disabled={loading || !input.trim()}
-                aria-label="Send question"
+                aria-label={t.guideSend}
                 className="btn-civic-primary min-w-[44px] min-h-[44px] rounded-xl flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />

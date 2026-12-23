@@ -15,7 +15,7 @@ registerHooks({
 const county = await import('../src/data/countyData.ts');
 const { ALL_DEPARTMENTS } = await import('../src/data/departmentDetails.ts');
 const { DEFAULT_COUNTY_DOCUMENTS } = await import('../src/types/cms.ts');
-const { buildUnifiedSearchIndex, scoreSearchDocument } = await import('../src/utils/portalSearchIndex.ts');
+const { buildUnifiedSearchIndex, scoreSearchDocument, weakMatchCutoff } = await import('../src/utils/portalSearchIndex.ts');
 const { SEARCH_TOPICS, foldForSearch, translateSearch } = await import('../src/utils/searchTerms.ts');
 
 // News, events and alerts change often, so these tests cover the lasting pages only.
@@ -123,6 +123,20 @@ const ENGLISH_FIRST: Record<string, string> = {
 
 test('English searches keep their first result', () => {
   for (const [query, id] of Object.entries(ENGLISH_FIRST)) assert.equal(search(query)[0], id, query);
+});
+
+test('unrelated pages that share one common word are left out', () => {
+  const shown = (query: string) => {
+    const scores = index.map((doc) => ({ id: doc.id, score: scoreSearchDocument(doc, query) }));
+    const cutoff = weakMatchCutoff(Math.max(...scores.map((hit) => hit.score)));
+    return scores.filter((hit) => hit.score > 0 && hit.score >= cutoff).map((hit) => hit.id);
+  };
+  const trash = shown('trash pickup');
+  assert.ok(trash.includes('hub-schedule') && trash.includes('svc-trash-recycling'));
+  for (const id of ['svc-library-card', 'svc-building-permits', 'svc-ride-on-transit']) {
+    assert.ok(!trash.includes(id), id);
+  }
+  assert.ok(shown('pay property tax').length > 1);
 });
 
 test('every term is written the way it is matched and belongs to one topic', () => {

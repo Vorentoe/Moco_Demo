@@ -9,7 +9,7 @@ import {
 import { isUpcomingEvent } from './utils/upcomingEvents';
 import { ALL_DEPARTMENTS } from './data/departmentDetails';
 import { TRANSLATIONS } from './data/translations';
-import type { AccessibilityPrefs, CountyService } from './types/county';
+import type { AccessibilityPrefs, CountyAlert, CountyService } from './types/county';
 import {
   buildDefaultCMSStore,
   createStarterPageBlock,
@@ -68,6 +68,7 @@ import { CountyAssistant } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
 import { CivicPolicyModal, type CivicPolicyType } from './components/CivicPolicyModal';
 import { PageHelpBar } from './components/PageHelpBar';
+import { PICKUP_NOTICE_ID, pickupNotice } from './utils/pickupNotice';
 import { buildCountyRagChunks } from './utils/countyKnowledgeBuilder';
 import type { SearchResultType } from './utils/portalSearchIndex';
 
@@ -147,6 +148,7 @@ export default function App() {
   const [mc311DepartmentId, setMc311DepartmentId] = useState<string | undefined>(undefined);
   const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [activeMobileTab, setActiveMobileTab] = useState('home');
   const [mc311PageActive, setMc311PageActive] = useState<boolean>(
     () => window.location.hash === '#mc311',
@@ -826,7 +828,7 @@ export default function App() {
     mc311PageActive
       ? 'mc311'
       : searchPageActive
-        ? 'services'
+        ? 'search'
         : businessPageActive ||
             governmentPageActive ||
             newsEventsPageActive ||
@@ -847,7 +849,19 @@ export default function App() {
     );
   }, []);
 
-  const visibleAlerts = cmsStore.alerts.filter((a) => previewDrafts || isPublished(a));
+  // The built-in pickup notice gets this week's dates, and goes away when no change is coming up.
+  // Wording that staff have edited is left alone.
+  const isBuiltInPickupNotice = (a: CountyAlert) =>
+    a.id === PICKUP_NOTICE_ID && COUNTY_ALERTS.some((b) => b.id === a.id && b.detail === a.detail);
+  const currentAlerts = useMemo(() => {
+    const notice = pickupNotice(TRANSLATIONS.en, 'en');
+    return cmsStore.alerts.flatMap((a) => {
+      if (!isBuiltInPickupNotice(a)) return [a];
+      return notice ? [{ ...a, title: notice.title, detail: notice.detail, actionText: notice.action }] : [];
+    });
+  }, [cmsStore.alerts]);
+  const hasDatedPickupNotice = cmsStore.alerts.some(isBuiltInPickupNotice);
+  const visibleAlerts = currentAlerts.filter((a) => previewDrafts || isPublished(a));
   const visibleNews = cmsStore.news.filter((n) => previewDrafts || isPublished(n));
   const visibleEvents = cmsStore.events.filter(
     (e) => previewDrafts || (isPublished(e) && isUpcomingEvent(e)),
@@ -1402,7 +1416,7 @@ export default function App() {
   const ragChunks = useMemo(
     () =>
       buildCountyRagChunks({
-        alerts: cmsStore.alerts.filter((a) => isPublished(a)),
+        alerts: currentAlerts.filter((a) => isPublished(a)),
         services: cmsStore.services.filter((s) => isPublished(s)),
         departments: cmsStore.departments,
         news: cmsStore.news.filter((n) => isPublished(n)),
@@ -1410,7 +1424,7 @@ export default function App() {
         documents: cmsStore.documents.filter((d) => isPublished(d)),
         pageLayouts: cmsStore.pageLayouts.filter((l) => isPublished(l)),
       }),
-    [cmsStore],
+    [cmsStore, currentAlerts],
   );
 
   const activeAlerts = visibleAlerts.filter((a) => !dismissedAlertIds.includes(a.id));
@@ -1482,7 +1496,11 @@ export default function App() {
       )}
 
       {/* Official Notice Banner (dismissible, explicit text label, non-sticky) */}
-      {activeAlerts.map((alert) => (
+      {activeAlerts.map((alert) => {
+        const dated =
+          hasDatedPickupNotice && alert.id === PICKUP_NOTICE_ID ? pickupNotice(t, prefs.language) : null;
+        const noticeLang = dated ? undefined : 'en';
+        return (
         <div
           key={alert.id}
           role="region"
@@ -1500,15 +1518,21 @@ export default function App() {
                 <strong className="font-semibold">
                   {alert.level === 'Advisory' ? t.alertsLevelAdvisory : t.alertsLevelNotice}:
                 </strong>{' '}
-                <span lang="en">{alert.title}</span>
-                <span lang="en" className="hidden md:inline text-secondary-ink"> — {alert.detail}</span>{' '}
+                {/* On phones the dates matter more than the title, so the title makes room for them. */}
+                <span lang={noticeLang} className={dated ? 'hidden md:inline' : undefined}>
+                  {dated?.title ?? alert.title}
+                </span>
+                <span lang={noticeLang} className={dated ? undefined : 'hidden md:inline text-secondary-ink'}>
+                  <span className={dated ? 'hidden md:inline' : undefined}> — </span>
+                  {dated?.detail ?? alert.detail}
+                </span>{' '}
                 <button
                   type="button"
-                  lang="en"
+                  lang={noticeLang}
                   onClick={() => handleNavigate(alert.targetSection)}
                   className="underline font-semibold cursor-pointer whitespace-nowrap"
                 >
-                  {alert.actionText}
+                  {dated?.action ?? alert.actionText}
                 </button>
               </p>
             </div>
@@ -1522,7 +1546,8 @@ export default function App() {
             </button>
           </div>
         </div>
-      ))}
+        );
+      })}
 
       {/* Draft Preview Mode Bar (shown only when enabled from Staff Content Studio) */}
       {previewDrafts && !staffCmsActive && (
@@ -1650,8 +1675,8 @@ export default function App() {
           !mc311PageActive &&
           !activeDepartmentId;
 
-        // Only the home and alerts pages are translated so far.
-        const isEnglishOnlyPage = !isHomePage && !alertsPageActive;
+        // Only the home, alerts and housing pages are translated so far, plus the tools on the benefits page.
+        const isEnglishOnlyPage = !isHomePage && !alertsPageActive && !housingPageActive;
 
         const stageWidthClass = isLiveWixStage
           ? wixViewport === 'mobile'
@@ -1673,7 +1698,7 @@ export default function App() {
                 lang={prefs.language}
                 className="surface-subtle border-b border-hairline px-4 py-3 text-center text-base font-semibold text-primary-ink"
               >
-                {t.pageInEnglish}
+                {hhsPageActive ? t.pageToolsTranslated : t.pageInEnglish}
               </p>
             )}
             <div className={stageWidthClass}>
@@ -1740,6 +1765,7 @@ export default function App() {
                 />
               ) : hhsPageActive ? (
                 <HHSPage
+                  language={prefs.language}
                   section={pageSection}
                   hubMedia={getMergedHubMedia('hhs')}
                   heroOverride={activeHeroOverride}
@@ -1815,6 +1841,7 @@ export default function App() {
                 />
               ) : housingPageActive ? (
                 <HousingSupportPage
+                  language={prefs.language}
                   section={pageSection}
                   hubMedia={getMergedHubMedia('housing')}
                   heroOverride={activeHeroOverride}
@@ -1881,77 +1908,50 @@ export default function App() {
 
                   <ResidentTools t={t} onNavigate={handleNavigate} />
 
-                  {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
-                  <section
-                    aria-labelledby="hubs-heading"
-                    className="surface-subtle border-b border-hairline py-6"
-                  >
-                    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                      <h2
-                        id="hubs-heading"
-                        className="font-display text-xl sm:text-2xl font-semibold text-primary-ink tracking-tight mb-4"
-                      >
-                        {t.hubsHeading}
-                      </h2>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                        {[
-                          {
-                            label: t.hubHhsTitle,
-                            meta: t.hubHhsMeta,
-                            onClick: handleOpenHHS,
-                          },
-                          {
-                            label: t.hubHousingTitle,
-                            meta: t.hubHousingMeta,
-                            onClick: handleOpenHousing,
-                          },
-                          {
-                            label: t.hubTransitTitle,
-                            meta: t.hubTransitMeta,
-                            onClick: handleOpenTransit,
-                          },
-                          {
-                            label: t.hubParksTitle,
-                            meta: t.hubParksMeta,
-                            onClick: handleOpenParksRec,
-                          },
-                          {
-                            label: t.hubBusinessTitle,
-                            meta: t.hubBusinessMeta,
-                            onClick: handleOpenBusiness,
-                          },
-                          {
-                            label: t.hubAlertsTitle,
-                            meta: t.hubAlertsMeta,
-                            onClick: handleOpenAlerts,
-                          },
-                          {
-                            label: t.hubVotingTitle,
-                            meta: t.hubVotingMeta,
-                            onClick: handleOpenVoting,
-                          },
-                          {
-                            label: t.hubGovTitle,
-                            meta: t.hubGovMeta,
-                            onClick: handleOpenGovernment,
-                          },
-                        ].map((hub) => (
-                          <button
-                            key={hub.label}
-                            type="button"
-                            onClick={hub.onClick}
-                            className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl px-4 py-3.5 transition-colors cursor-pointer"
-                          >
-                            <p className="text-sm font-semibold text-primary-ink">{hub.label}</p>
-                            <p className="text-xs text-muted-ink mt-0.5">{hub.meta}</p>
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  </section>
-
                   <ServicesSection
                     t={t}
+                    topics={[
+                      {
+                        label: t.hubHhsTitle,
+                        meta: t.hubHhsMeta,
+                        onClick: handleOpenHHS,
+                      },
+                      {
+                        label: t.hubHousingTitle,
+                        meta: t.hubHousingMeta,
+                        onClick: handleOpenHousing,
+                      },
+                      {
+                        label: t.hubTransitTitle,
+                        meta: t.hubTransitMeta,
+                        onClick: handleOpenTransit,
+                      },
+                      {
+                        label: t.hubParksTitle,
+                        meta: t.hubParksMeta,
+                        onClick: handleOpenParksRec,
+                      },
+                      {
+                        label: t.hubBusinessTitle,
+                        meta: t.hubBusinessMeta,
+                        onClick: handleOpenBusiness,
+                      },
+                      {
+                        label: t.hubAlertsTitle,
+                        meta: t.hubAlertsMeta,
+                        onClick: handleOpenAlerts,
+                      },
+                      {
+                        label: t.hubVotingTitle,
+                        meta: t.hubVotingMeta,
+                        onClick: handleOpenVoting,
+                      },
+                      {
+                        label: t.hubGovTitle,
+                        meta: t.hubGovMeta,
+                        onClick: handleOpenGovernment,
+                      },
+                    ]}
                     services={visibleServices}
                     savedIds={savedServiceIds}
                     showSavedOnly={showSavedOnly}
@@ -2048,10 +2048,9 @@ export default function App() {
         <MobileBottomNav
           t={t}
           activeTab={effectiveMobileTab}
-          menuOpen={mobileMenuOpen}
           onNavigate={handleNavigate}
           onOpenMC311={() => handleOpenMC311()}
-          onOpenMenu={() => setMobileMenuOpen((prev) => !prev)}
+          onOpenGuide={staffCmsActive ? undefined : () => setGuideOpen(true)}
         />
       )}
 
@@ -2084,6 +2083,9 @@ export default function App() {
 
       {!staffCmsActive && (
         <CountyAssistant
+          t={t}
+          open={guideOpen}
+          onOpenChange={setGuideOpen}
           ragChunks={ragChunks}
           onNavigate={handleNavigate}
           onOpenMC311={handleOpenMC311}

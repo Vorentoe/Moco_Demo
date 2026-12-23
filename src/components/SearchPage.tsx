@@ -4,6 +4,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  ChevronDown,
   ExternalLink,
   FileText,
   Loader2,
@@ -28,6 +29,7 @@ import { findQuickAnswers, isBenefitAnswer } from '../utils/quickAnswers';
 import {
   buildUnifiedSearchIndex,
   scoreSearchDocument,
+  weakMatchCutoff,
   type SearchAudienceFilter,
   type SearchResultType,
   type UnifiedSearchDocument,
@@ -115,6 +117,8 @@ export function SearchPage({
       }),
     [services, departments, news, events, alerts, documents, pageLayouts],
   );
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const triggerAiSearch = useCallback(
     async (rawQuery: string) => {
@@ -227,12 +231,13 @@ export function SearchPage({
   const scoredPool = useMemo(() => {
     const q = query.trim();
     const out: { doc: UnifiedSearchDocument; score: number; aiMatched: boolean }[] = [];
-    for (const doc of index) {
-      const directScore = scoreSearchDocument(doc, q);
+    const scored = index.map((doc) => ({ doc, directScore: scoreSearchDocument(doc, q) }));
+    const cutoff = weakMatchCutoff(Math.max(0, ...scored.map((entry) => entry.directScore)));
+    for (const { doc, directScore } of scored) {
       const aiIdx = aiRankMap.get(doc.id);
       const aiBoost = aiIdx !== undefined ? 180 - aiIdx * 18 : 0;
       const totalScore = directScore + aiBoost;
-      if (q && totalScore <= 0) continue;
+      if (q && (totalScore <= 0 || totalScore < cutoff)) continue;
       out.push({ doc, score: totalScore, aiMatched: aiIdx !== undefined });
     }
     return out;
@@ -345,7 +350,7 @@ export function SearchPage({
               Search Montgomery County
             </h1>
             <p className="mt-2 text-sm sm:text-base text-secondary-ink leading-relaxed">
-              Ask a question or enter keywords to search county services, hubs, departments, documents, news, and events first—with AI summaries grounded in published site content.
+              Type a few words or ask a question.
             </p>
           </div>
 
@@ -414,10 +419,7 @@ export function SearchPage({
                   <span>Searching…</span>
                 </>
               ) : (
-                <>
-                  <Sparkles className="w-4 h-4" aria-hidden="true" />
-                  <span>AI Search</span>
-                </>
+                <span>Search</span>
               )}
             </button>
           </form>
@@ -460,10 +462,31 @@ export function SearchPage({
           {/* Facet Sidebar */}
           <aside
             aria-label="Search filters"
-            className="lg:col-span-3 surface-card border border-hairline rounded-xl p-5 space-y-5"
+            className="lg:col-span-3 surface-card border border-hairline rounded-xl p-2 lg:p-5"
           >
+            {/* On phones the filters stay closed, so results come first */}
+            <button
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-controls="search-filters"
+              onClick={() => setFiltersOpen((prev) => !prev)}
+              className="lg:hidden w-full min-h-[44px] px-3 flex items-center justify-between gap-2 text-base font-semibold text-primary-ink cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-muted-ink" aria-hidden="true" />
+                Refine results
+              </span>
+              <ChevronDown
+                className={`w-4 h-4 transition-transform ${filtersOpen ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+            <div
+              id="search-filters"
+              className={`${filtersOpen ? 'block' : 'hidden'} lg:block p-3 lg:p-0 space-y-5`}
+            >
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
-              <div className="flex items-center gap-2 text-sm font-semibold text-primary-ink">
+              <div className="hidden lg:flex items-center gap-2 text-sm font-semibold text-primary-ink">
                 <SlidersHorizontal className="w-4 h-4 text-muted-ink" aria-hidden="true" />
                 <span>Refine results</span>
               </div>
@@ -558,6 +581,7 @@ export function SearchPage({
               >
                 Can&apos;t find a page? Contact MC311
               </button>
+            </div>
             </div>
           </aside>
 
@@ -666,7 +690,7 @@ export function SearchPage({
                   className="text-xs sm:text-sm font-semibold accent-text hover:underline inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Generate AI summary &amp; semantic matches</span>
+                  <span>Get an AI summary</span>
                 </button>
               </div>
             )}
@@ -692,7 +716,7 @@ export function SearchPage({
                 <p className="text-sm text-secondary-ink max-w-md mx-auto">
                   {isFreshAi
                     ? 'Try clearing a filter, trying a related search above, or contacting MC311 for help locating a county form or service.'
-                    : 'Click AI Search to match your question semantically across the whole site, or clear one of your filters.'}
+                    : 'Try other words, or clear one of your filters.'}
                 </p>
                 <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
                   {!isFreshAi && query.trim().length >= 2 && (
@@ -701,8 +725,7 @@ export function SearchPage({
                       onClick={() => void triggerAiSearch(query)}
                       className="btn-civic-primary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer inline-flex items-center gap-1.5"
                     >
-                      <Sparkles className="w-4 h-4" aria-hidden="true" />
-                      <span>Run AI site search</span>
+                      <span>Search again</span>
                     </button>
                   )}
                   <button

@@ -145,9 +145,22 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     links: [OFFICIAL_SERVICE_LINKS['parking-ticket']],
   },
   {
+    title: 'Eviction and emergency rent help',
+    names: ['Eviction or Emergency Rent Help'],
+    keywords: ['eviction', 'evicted', 'evict', 'behind on rent', 'pay my rent', 'pay rent'],
+    links: [
+      {
+        label: 'County eviction help and who qualifies',
+        url: 'https://www.montgomerycountymd.gov/department-health-human-services/about-us/services-end-prevent-homelessness/housing-stabilization-services',
+      },
+    ],
+    phone: '240-777-4550',
+    note: 'Call 311 and say you are facing eviction. At night, on weekends and on holidays, call 211.',
+  },
+  {
     title: 'Rental housing and tenant rights',
     names: ['Tenant Rights or Code Inspection'],
-    keywords: ['landlord', 'tenant', 'rent', 'eviction', 'mold', 'no heat', 'housing', 'apartment', 'tall grass'],
+    keywords: ['landlord', 'tenant', 'rent', 'mold', 'no heat', 'housing', 'apartment', 'tall grass'],
     links: [HOUSING, LANDLORD, TALL_GRASS],
     note: 'In Rockville or Gaithersburg, contact the city instead.',
   },

@@ -14,7 +14,7 @@ interface ScheduleLookupProps {
   language: LanguageCode;
 }
 
-type LookupState = { status: 'idle' } | { status: 'loading' } | { status: 'error' } | CollectionLookupResult;
+type LookupState = { status: 'idle' } | { status: 'empty' } | { status: 'loading' } | { status: 'error' } | CollectionLookupResult;
 
 const INPUT_ID = 'collection-address';
 
@@ -32,7 +32,8 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
   const runLookup = async (value: string) => {
     const request = (latestRequest.current += 1);
     if (!value.trim()) {
-      setLookup({ status: 'not_found' });
+      setLookup({ status: 'empty' });
+      document.getElementById(INPUT_ID)?.focus();
       return;
     }
     setLookup({ status: 'loading' });
@@ -126,6 +127,7 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
                   value={address}
                   maxLength={150}
                   autoComplete="street-address"
+                  aria-invalid={lookup.status === 'empty' || undefined}
                   aria-describedby={`${INPUT_ID}-hint ${INPUT_ID}-privacy`}
                   onChange={(e) => setAddress(e.target.value)}
                   className="flex-1 min-w-0 min-h-[48px] px-4 rounded-lg border border-[var(--border-strong)] surface-card text-base text-primary-ink"
@@ -205,6 +207,9 @@ export function ScheduleLookup({ t, language }: ScheduleLookupProps) {
                   <h3 className="text-base font-semibold text-primary-ink">{lookup.address}</h3>
                   <p className="mt-2 text-base text-secondary-ink leading-relaxed">{t.scheduleNoService}</p>
                 </div>
+              )}
+              {lookup.status === 'empty' && (
+                <p className="text-base font-semibold text-primary-ink leading-relaxed">{t.scheduleEmpty}</p>
               )}
               {lookup.status === 'not_found' && (
                 <p className="text-base text-primary-ink leading-relaxed">{t.scheduleNotFound}</p>

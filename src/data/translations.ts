@@ -219,14 +219,12 @@ export interface TranslationPack {
   footerFindCouncilmember: string;
   footerTrashSchedule: string;
   footerMc311Center: string;
-  feedbackQuestion: string;
-  feedbackYes: string;
-  feedbackNo: string;
-  feedbackThanksYes: string;
-  feedbackPromptNo: string;
-  feedbackPlaceholder: string;
-  feedbackSubmit: string;
-  feedbackThanksNo: string;
+  pageHelpQuestion: string;
+  pageHelpYes: string;
+  pageHelpNo: string;
+  pageHelpYesReply: string;
+  pageHelpNoReply: string;
+  pageHelpMc311: string;
   mobileHome: string;
   mobileServices: string;
   mobileSchedule: string;
@@ -514,14 +512,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     footerFindCouncilmember: 'Find my Councilmember',
     footerTrashSchedule: 'Trash & Recycling Schedule',
     footerMc311Center: 'MC311 Service Center',
-    feedbackQuestion: 'Was this page helpful?',
-    feedbackYes: 'Yes',
-    feedbackNo: 'No',
-    feedbackThanksYes: 'Thank you for letting us know. Your feedback helps keep county information clear.',
-    feedbackPromptNo: 'Tell us what was missing or unclear (optional):',
-    feedbackPlaceholder: 'Example: broken link, missing form, or unclear instructions',
-    feedbackSubmit: 'Send feedback',
-    feedbackThanksNo: 'Thank you — your note has been recorded for our content team.',
+    pageHelpQuestion: 'Did you find what you needed?',
+    pageHelpYes: 'Yes',
+    pageHelpNo: 'No',
+    pageHelpYesReply: 'Glad it helped.',
+    pageHelpNoReply: 'MC311 can help. Call 311 or 240-777-0311, Monday to Friday, 7 AM to 7 PM.',
+    pageHelpMc311: 'See online requests and phone numbers',
     mobileHome: 'Home',
     mobileServices: 'Services',
     mobileSchedule: 'Schedule',
@@ -807,14 +803,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     footerFindCouncilmember: 'Buscar a mi Concejal',
     footerTrashSchedule: 'Horario de Basura y Reciclaje',
     footerMc311Center: 'Centro de Servicio MC311',
-    feedbackQuestion: '¿Le resultó útil esta página?',
-    feedbackYes: 'Sí',
-    feedbackNo: 'No',
-    feedbackThanksYes: 'Gracias por informarnos. Sus comentarios ayudan a mejorar la información del condado.',
-    feedbackPromptNo: 'Cuéntenos qué faltó o no quedó claro (opcional):',
-    feedbackPlaceholder: 'Ejemplo: enlace roto, formulario faltante o instrucciones poco claras',
-    feedbackSubmit: 'Enviar comentario',
-    feedbackThanksNo: 'Gracias — hemos registrado su comentario para nuestro equipo editorial.',
+    pageHelpQuestion: '¿Encontró lo que necesitaba?',
+    pageHelpYes: 'Sí',
+    pageHelpNo: 'No',
+    pageHelpYesReply: 'Nos alegra haberle ayudado.',
+    pageHelpNoReply: 'El MC311 puede ayudarle. Llame al 311 o al 240-777-0311, de lunes a viernes, de 7 a. m. a 7 p. m. Presione 2 para español.',
+    pageHelpMc311: 'Ver solicitudes en línea y teléfonos',
     mobileHome: 'Inicio',
     mobileServices: 'Servicios',
     mobileSchedule: 'Horario',
@@ -1100,14 +1094,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     footerFindCouncilmember: 'Trouver mon Conseiller',
     footerTrashSchedule: 'Calendrier Déchets et Recyclage',
     footerMc311Center: 'Centre de Service MC311',
-    feedbackQuestion: 'Cette page vous a-t-elle été utile ?',
-    feedbackYes: 'Oui',
-    feedbackNo: 'Non',
-    feedbackThanksYes: 'Merci pour votre retour. Cela nous aide à garder les informations claires.',
-    feedbackPromptNo: 'Dites-nous ce qui manquait ou n’était pas clair (facultatif) :',
-    feedbackPlaceholder: 'Exemple : lien brisé, formulaire manquant ou instructions peu claires',
-    feedbackSubmit: 'Envoyer',
-    feedbackThanksNo: 'Merci — votre remarque a été enregistrée pour notre équipe.',
+    pageHelpQuestion: 'Avez-vous trouvé ce que vous cherchiez ?',
+    pageHelpYes: 'Oui',
+    pageHelpNo: 'Non',
+    pageHelpYesReply: 'Ravis d’avoir pu vous aider.',
+    pageHelpNoReply: 'Le MC311 peut vous aider. Appelez le 311 ou le 240-777-0311, du lundi au vendredi, de 7 h à 19 h. Restez en ligne et demandez un interprète.',
+    pageHelpMc311: 'Voir les demandes en ligne et les numéros',
     mobileHome: 'Accueil',
     mobileServices: 'Services',
     mobileSchedule: 'Collecte',
@@ -1388,14 +1380,12 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     footerFindCouncilmember: '查找所在选区议员',
     footerTrashSchedule: '垃圾与回收时间表',
     footerMc311Center: 'MC311 客服中心',
-    feedbackQuestion: '此页面对您有帮助吗？',
-    feedbackYes: '有帮助',
-    feedbackNo: '没有帮助',
-    feedbackThanksYes: '感谢反馈！您的意见有助于我们保持政务信息清晰准确。',
-    feedbackPromptNo: '请告诉我们缺少或不清楚的内容（选填）：',
-    feedbackPlaceholder: '例如：链接失效、缺少表格或说明不够清晰',
-    feedbackSubmit: '提交反馈',
-    feedbackThanksNo: '感谢反馈，我们已记录您的意见供内容团队改进。',
+    pageHelpQuestion: '您找到需要的信息了吗？',
+    pageHelpYes: '找到了',
+    pageHelpNo: '没找到',
+    pageHelpYesReply: '很高兴能帮到您。',
+    pageHelpNoReply: 'MC311 可以帮助您。请拨打 311 或 240-777-0311，周一至周五，上午 7 点至晚上 7 点。请不要挂断，并要求提供口译员。',
+    pageHelpMc311: '查看在线请求和电话号码',
     mobileHome: '首页',
     mobileServices: '服务',
     mobileSchedule: '收运日',

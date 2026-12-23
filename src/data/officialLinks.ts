@@ -22,6 +22,10 @@ export const ALERT_MONTGOMERY_URL =
   'https://www.montgomerycountymd.gov/office-emergency-management-homeland-security/get-emergency-alerts';
 export const ALERT_MONTGOMERY_TRANSLATIONS_URL = `${ALERT_MONTGOMERY_URL}/alert-montgomery-translations`;
 
+/** Official county map that finds council districts by street address. */
+export const COUNCILMEMBER_LOOKUP_URL =
+  'https://mcgov-gis.maps.arcgis.com/apps/instant/lookup/index.html?appid=b57d3f11b2b847c5a7342e73f5079e98';
+
 /** Official county lookup. Pickup days depend on the street address, not the ZIP code. */
 export const COLLECTION_DAY_LOOKUP_URL =
   'https://apps.montgomerycountymd.gov/depcollectionday/default.aspx';

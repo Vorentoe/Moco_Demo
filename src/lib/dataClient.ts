@@ -66,6 +66,17 @@ export async function deleteRecord(collection: string, id: string): Promise<void
   await commitWrites([{ op: 'delete', collection, id }]);
 }
 
+/** Sends a resident's note about a page. No sign-in is needed. */
+export async function sendFeedback(note: {
+  pageKey: string;
+  pageLabel: string;
+  language: string;
+  message: string;
+  contact: string;
+}): Promise<void> {
+  await request('/feedback', { method: 'POST', body: JSON.stringify(note) }, false);
+}
+
 export async function loadMyAccess(): Promise<{
   isAdmin: boolean;
   profile: Record<string, unknown> | null;

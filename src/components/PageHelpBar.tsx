@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Phone } from 'lucide-react';
 import type { TranslationPack } from '../data/translations';
+import type { LanguageCode } from '../types/county';
+import { FeedbackForm } from './FeedbackForm';
 
 interface PageHelpBarProps {
   pageKey: string;
+  pageLabel: string;
+  language: LanguageCode;
   t: TranslationPack;
   /** Left out on the MC311 page itself. */
   onOpenMC311?: () => void;
 }
 
-/** Points residents to 311 when a page did not help. Answers are not saved or sent anywhere. */
-export function PageHelpBar({ pageKey, t, onOpenMC311 }: PageHelpBarProps) {
+/** Points residents to 311 when a page did not help, and takes a note for the site team. */
+export function PageHelpBar({ pageKey, pageLabel, language, t, onOpenMC311 }: PageHelpBarProps) {
   const [found, setFound] = useState<boolean | null>(null);
 
   useEffect(() => setFound(null), [pageKey]);
@@ -67,6 +71,11 @@ export function PageHelpBar({ pageKey, t, onOpenMC311 }: PageHelpBarProps) {
                 <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
               </button>
             )}
+          </div>
+        )}
+        {found === false && (
+          <div className="mt-6 pt-5 border-t border-hairline">
+            <FeedbackForm key={pageKey} pageKey={pageKey} pageLabel={pageLabel} language={language} t={t} />
           </div>
         )}
       </div>

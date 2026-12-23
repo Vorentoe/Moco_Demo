@@ -102,6 +102,7 @@ export function MobileNavSheet({
   ];
 
   const portalLinks: { key?: ActiveNavKey; label: string; href: string }[] = [
+    { label: t.toolsHeading, href: '#tools' },
     { key: 'services', label: t.navServices, href: '#services' },
     { key: 'departments', label: `${t.navDepartments} (28)`, href: '#departments' },
     { key: 'news-events', label: t.navNews, href: '#news-events' },

@@ -168,6 +168,11 @@ export function CivicPolicyModal({
                     grounded response.
                   </li>
                   <li>
+                    <strong>Page feedback:</strong> Notes you send from the bottom of a page, and any
+                    contact details you add, are saved so the team that runs this site can review
+                    them and reply. They are kept until the team deletes them.
+                  </li>
+                  <li>
                     <strong>Public records notice:</strong> Formal submissions to county agencies
                     may be subject to the Maryland Public Information Act (MPIA).
                   </li>

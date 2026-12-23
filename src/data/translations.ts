@@ -30,6 +30,20 @@ export interface TranslationPack {
   searchAria: string;
   popularTasks: string;
   noResults: string;
+  toolsHeading: string;
+  toolsSubheading: string;
+  toolPickupTitle: string;
+  toolPickupMeta: string;
+  toolBenefitsTitle: string;
+  toolBenefitsMeta: string;
+  toolRentTitle: string;
+  toolRentMeta: string;
+  toolMedicaidTitle: string;
+  toolMedicaidMeta: string;
+  toolComplaintTitle: string;
+  toolComplaintMeta: string;
+  toolCouncilTitle: string;
+  toolCouncilMeta: string;
   hubsHeading: string;
   hubHhsTitle: string;
   hubHhsMeta: string;
@@ -225,6 +239,14 @@ export interface TranslationPack {
   pageHelpYesReply: string;
   pageHelpNoReply: string;
   pageHelpMc311: string;
+  feedbackMessageLabel: string;
+  feedbackHint: string;
+  feedbackContactLabel: string;
+  feedbackContactError: string;
+  feedbackSend: string;
+  feedbackSending: string;
+  feedbackSent: string;
+  feedbackFailed: string;
   mobileHome: string;
   mobileServices: string;
   mobileSchedule: string;
@@ -284,6 +306,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Search Montgomery County services, departments, news, and events',
     popularTasks: 'Common tasks',
     noResults: 'No matching county resources found. Try another keyword or contact MC311.',
+    toolsHeading: 'Tools for residents',
+    toolsSubheading: 'Enter an address or answer a few questions to get an answer for your situation. No sign-in needed.',
+    toolPickupTitle: 'When is my trash and recycling pickup?',
+    toolPickupMeta: 'Enter your street address',
+    toolBenefitsTitle: 'What benefits could my household get?',
+    toolBenefitsMeta: 'Enter household size and income',
+    toolRentTitle: 'Is my rent increase allowed?',
+    toolRentMeta: 'Enter your current and new rent',
+    toolMedicaidTitle: 'Do the Medicaid work rules apply to me?',
+    toolMedicaidMeta: '3 questions, about 3 minutes',
+    toolComplaintTitle: 'Where do I file a housing complaint?',
+    toolComplaintMeta: '4 questions, about 1 minute',
+    toolCouncilTitle: 'Who is my councilmember?',
+    toolCouncilMeta: 'Opens the county’s district map in a new tab',
     hubsHeading: 'Browse by topic',
     hubHhsTitle: 'Food, Health & Bills (HHS)',
     hubHhsMeta: 'SNAP · Medicaid rules · Energy aid',
@@ -518,6 +554,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: 'Glad it helped.',
     pageHelpNoReply: 'MC311 can help. Call 311 or 240-777-0311, Monday to Friday, 7 AM to 7 PM.',
     pageHelpMc311: 'See online requests and phone numbers',
+    feedbackMessageLabel: 'What was missing or unclear?',
+    feedbackHint: 'This goes to the team that runs this demo site, not to MC311. Please leave out Social Security numbers, account numbers and medical details.',
+    feedbackContactLabel: 'Email or phone, if you want a reply (optional)',
+    feedbackContactError: 'Enter an email address, or a phone number with area code.',
+    feedbackSend: 'Send note',
+    feedbackSending: 'Sending…',
+    feedbackSent: 'Thank you. Your note was sent to the site team.',
+    feedbackFailed: 'Your note was not sent. Please try again later. For help now, call 311.',
     mobileHome: 'Home',
     mobileServices: 'Services',
     mobileSchedule: 'Schedule',
@@ -575,6 +619,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Buscar servicios, departamentos, noticias y eventos del Condado de Montgomery',
     popularTasks: 'Tareas frecuentes',
     noResults: 'No se encontraron resultados. Intente otra palabra o llame al 311 (MC311).',
+    toolsHeading: 'Herramientas para residentes',
+    toolsSubheading: 'Escriba una dirección o responda unas preguntas para obtener una respuesta según su situación. No necesita iniciar sesión.',
+    toolPickupTitle: '¿Cuándo recogen mi basura y reciclaje?',
+    toolPickupMeta: 'Escriba su dirección',
+    toolBenefitsTitle: '¿Qué beneficios podría recibir mi hogar?',
+    toolBenefitsMeta: 'Indique el tamaño del hogar y los ingresos',
+    toolRentTitle: '¿Está permitido mi aumento de alquiler?',
+    toolRentMeta: 'Indique su alquiler actual y el nuevo',
+    toolMedicaidTitle: '¿Se me aplican las reglas de trabajo de Medicaid?',
+    toolMedicaidMeta: '3 preguntas, unos 3 minutos',
+    toolComplaintTitle: '¿Dónde presento una queja de vivienda?',
+    toolComplaintMeta: '4 preguntas, alrededor de 1 minuto',
+    toolCouncilTitle: '¿Quién es mi concejal?',
+    toolCouncilMeta: 'Abre el mapa de distritos del condado en otra pestaña',
     hubsHeading: 'Explorar por tema',
     hubHhsTitle: 'Alimentos, Salud y Facturas (HHS)',
     hubHhsMeta: 'SNAP · Medicaid · Ayuda de energía',
@@ -809,6 +867,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: 'Nos alegra haberle ayudado.',
     pageHelpNoReply: 'El MC311 puede ayudarle. Llame al 311 o al 240-777-0311, de lunes a viernes, de 7 a. m. a 7 p. m. Presione 2 para español.',
     pageHelpMc311: 'Ver solicitudes en línea y teléfonos',
+    feedbackMessageLabel: '¿Qué faltaba o no quedó claro?',
+    feedbackHint: 'Esto llega al equipo que administra este sitio de demostración, no al MC311. No incluya números de Seguro Social, números de cuenta ni datos médicos.',
+    feedbackContactLabel: 'Correo electrónico o teléfono, si desea una respuesta (opcional)',
+    feedbackContactError: 'Escriba un correo electrónico o un número de teléfono con código de área.',
+    feedbackSend: 'Enviar nota',
+    feedbackSending: 'Enviando…',
+    feedbackSent: 'Gracias. Su nota se envió al equipo del sitio.',
+    feedbackFailed: 'Su nota no se envió. Inténtelo de nuevo más tarde. Si necesita ayuda ahora, llame al 311.',
     mobileHome: 'Inicio',
     mobileServices: 'Servicios',
     mobileSchedule: 'Horario',
@@ -866,6 +932,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: 'Rechercher des services, départements, actualités et événements du comté de Montgomery',
     popularTasks: 'Tâches courantes',
     noResults: 'Aucun résultat trouvé. Essayez un autre mot-clé ou appelez le 311 (MC311).',
+    toolsHeading: 'Outils pour les résidents',
+    toolsSubheading: 'Saisissez une adresse ou répondez à quelques questions pour obtenir une réponse adaptée à votre situation. Aucune connexion requise.',
+    toolPickupTitle: 'Quand passe la collecte des déchets et du recyclage ?',
+    toolPickupMeta: 'Saisissez votre adresse',
+    toolBenefitsTitle: 'À quelles aides mon foyer pourrait-il avoir droit ?',
+    toolBenefitsMeta: 'Indiquez la taille du foyer et les revenus',
+    toolRentTitle: 'Mon augmentation de loyer est-elle autorisée ?',
+    toolRentMeta: 'Indiquez votre loyer actuel et le nouveau',
+    toolMedicaidTitle: 'Les règles de travail de Medicaid me concernent-elles ?',
+    toolMedicaidMeta: '3 questions, environ 3 minutes',
+    toolComplaintTitle: 'Où déposer une plainte concernant mon logement ?',
+    toolComplaintMeta: '4 questions, environ 1 minute',
+    toolCouncilTitle: 'Qui est mon conseiller de comté ?',
+    toolCouncilMeta: 'Ouvre la carte des districts du comté dans un nouvel onglet',
     hubsHeading: 'Parcourir par thème',
     hubHhsTitle: 'Alimentation, Santé et Factures (HHS)',
     hubHhsMeta: 'SNAP · Medicaid · Aide énergie',
@@ -1100,6 +1180,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: 'Ravis d’avoir pu vous aider.',
     pageHelpNoReply: 'Le MC311 peut vous aider. Appelez le 311 ou le 240-777-0311, du lundi au vendredi, de 7 h à 19 h. Restez en ligne et demandez un interprète.',
     pageHelpMc311: 'Voir les demandes en ligne et les numéros',
+    feedbackMessageLabel: 'Qu’est-ce qui manquait ou n’était pas clair ?',
+    feedbackHint: 'Ce message est envoyé à l’équipe qui gère ce site de démonstration, et non au MC311. N’indiquez pas de numéro de sécurité sociale, de numéro de compte ni d’informations médicales.',
+    feedbackContactLabel: 'E-mail ou téléphone, si vous souhaitez une réponse (facultatif)',
+    feedbackContactError: 'Saisissez une adresse e-mail ou un numéro de téléphone avec l’indicatif régional.',
+    feedbackSend: 'Envoyer',
+    feedbackSending: 'Envoi en cours…',
+    feedbackSent: 'Merci. Votre message a été envoyé à l’équipe du site.',
+    feedbackFailed: 'Votre message n’a pas été envoyé. Réessayez plus tard. Pour obtenir de l’aide maintenant, appelez le 311.',
     mobileHome: 'Accueil',
     mobileServices: 'Services',
     mobileSchedule: 'Collecte',
@@ -1157,6 +1245,20 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     searchAria: '搜索蒙哥马利县的服务、部门、新闻与活动',
     popularTasks: '常用服务',
     noResults: '未找到相关结果。请更换关键词或拨打 311（MC311）。',
+    toolsHeading: '居民工具',
+    toolsSubheading: '输入地址或回答几个问题，即可获得适合您情况的答案。无需登录。',
+    toolPickupTitle: '我家的垃圾和回收物哪天收？',
+    toolPickupMeta: '输入您的街道地址',
+    toolBenefitsTitle: '我家可能获得哪些福利？',
+    toolBenefitsMeta: '输入家庭人数和收入',
+    toolRentTitle: '我的房租涨幅是否合规？',
+    toolRentMeta: '输入目前租金和新租金',
+    toolMedicaidTitle: 'Medicaid 工作规定适用于我吗？',
+    toolMedicaidMeta: '3 个问题，约 3 分钟',
+    toolComplaintTitle: '住房投诉应向哪里提交？',
+    toolComplaintMeta: '4 个问题，约 1 分钟',
+    toolCouncilTitle: '我的县议员是谁？',
+    toolCouncilMeta: '在新标签页中打开县选区地图',
     hubsHeading: '按主题浏览',
     hubHhsTitle: '食品、健康与补助 (HHS)',
     hubHhsMeta: 'SNAP · Medicaid（医疗补助）规则 · 能源补助',
@@ -1386,6 +1488,14 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     pageHelpYesReply: '很高兴能帮到您。',
     pageHelpNoReply: 'MC311 可以帮助您。请拨打 311 或 240-777-0311，周一至周五，上午 7 点至晚上 7 点。请不要挂断，并要求提供口译员。',
     pageHelpMc311: '查看在线请求和电话号码',
+    feedbackMessageLabel: '缺少什么内容，或者哪里不清楚？',
+    feedbackHint: '此留言会发送给本演示网站的管理团队，而不是 MC311。请勿填写社会安全号码、账号或医疗信息。',
+    feedbackContactLabel: '如需回复，请留下电子邮箱或电话（选填）',
+    feedbackContactError: '请输入电子邮箱，或带区号的电话号码。',
+    feedbackSend: '发送留言',
+    feedbackSending: '正在发送…',
+    feedbackSent: '谢谢。您的留言已发送给网站团队。',
+    feedbackFailed: '您的留言未能发送，请稍后再试。如需立即获得帮助，请拨打 311。',
     mobileHome: '首页',
     mobileServices: '服务',
     mobileSchedule: '收运日',

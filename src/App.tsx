@@ -33,6 +33,7 @@ import {
   savePageLayoutToDatabase,
 } from './services/cmsData';
 import { getReadableErrorMessage } from './lib/firebase';
+import { parseSectionRoute, type PageSection } from './lib/useLandOnSection';
 import { buildAllEditablePages, type EditablePortalPage } from './lib/portalPages';
 import { WixPageEditorBar, type WixViewportMode } from './components/WixPageEditorBar';
 import { WixInspectorPanel, type WixInspectorTab } from './components/WixInspectorPanel';
@@ -40,6 +41,7 @@ import { CMSPageBlocksRenderer } from './components/CMSPageBlocksRenderer';
 import { TopNav, type ActiveNavKey } from './components/TopNav';
 import { AccessibilityStrip } from './components/AccessibilityStrip';
 import { HeroSearch } from './components/HeroSearch';
+import { ResidentTools } from './components/ResidentTools';
 import { ServicesSection } from './components/ServicesSection';
 import { ScheduleLookup } from './components/ScheduleLookup';
 import { WeatherAlertBanner } from './components/WeatherAlertBanner';
@@ -151,10 +153,16 @@ export default function App() {
     () => window.location.hash === '#mc311',
   );
   const [housingPageActive, setHousingPageActive] = useState<boolean>(
-    () => window.location.hash === '#housing',
+    () =>
+      window.location.hash === '#housing' ||
+      parseSectionRoute(window.location.hash)?.page === 'housing',
   );
   const [hhsPageActive, setHhsPageActive] = useState<boolean>(
-    () => window.location.hash === '#hhs',
+    () =>
+      window.location.hash === '#hhs' || parseSectionRoute(window.location.hash)?.page === 'hhs',
+  );
+  const [pageSection, setPageSection] = useState<PageSection | null>(
+    () => parseSectionRoute(window.location.hash)?.section ?? null,
   );
   const [newsEventsPageActive, setNewsEventsPageActive] = useState<boolean>(
     () => window.location.hash === '#news-events' || window.location.hash.startsWith('#news-events/'),
@@ -237,6 +245,7 @@ export default function App() {
       setMc311PageActive(false);
       setHousingPageActive(false);
       setHhsPageActive(false);
+      setPageSection(null);
       setNewsEventsPageActive(false);
       setActiveNewsArticleId(null);
       setBusinessPageActive(false);
@@ -272,6 +281,15 @@ export default function App() {
         setMc311DepartmentId(undefined);
         setMc311PageActive(true);
         setActiveMobileTab('mc311');
+        return;
+      }
+      const sectionRoute = parseSectionRoute(h);
+      if (sectionRoute) {
+        clearPages();
+        if (sectionRoute.page === 'housing') setHousingPageActive(true);
+        else setHhsPageActive(true);
+        setPageSection(sectionRoute.section);
+        setActiveMobileTab('home');
         return;
       }
       if (h === '#housing') {
@@ -427,6 +445,7 @@ export default function App() {
     setMc311PageActive(false);
     setHousingPageActive(false);
     setHhsPageActive(false);
+    setPageSection(null);
     setNewsEventsPageActive(false);
     setActiveNewsArticleId(null);
     setBusinessPageActive(false);
@@ -580,6 +599,14 @@ export default function App() {
         setMc311PageActive(true);
         setActiveMobileTab('mc311');
         window.history.pushState(null, '', '#mc311');
+        return;
+      }
+      const sectionRoute = parseSectionRoute(hash);
+      if (sectionRoute) {
+        if (sectionRoute.page === 'housing') handleOpenHousing();
+        else handleOpenHHS();
+        setPageSection(sectionRoute.section);
+        window.history.replaceState(null, '', hash);
         return;
       }
       if (hash === '#housing') {
@@ -1714,6 +1741,7 @@ export default function App() {
                 />
               ) : hhsPageActive ? (
                 <HHSPage
+                  section={pageSection}
                   hubMedia={getMergedHubMedia('hhs')}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}
@@ -1788,6 +1816,7 @@ export default function App() {
                 />
               ) : housingPageActive ? (
                 <HousingSupportPage
+                  section={pageSection}
                   hubMedia={getMergedHubMedia('housing')}
                   heroOverride={activeHeroOverride}
                   visualEditMode={isLiveWixStage}
@@ -1850,6 +1879,8 @@ export default function App() {
                   />
 
                   {renderBlocksSlot('top')}
+
+                  <ResidentTools t={t} onNavigate={handleNavigate} />
 
                   {/* Consolidated 8-Hub Quick Access Strip (Single Source of Truth to Dedicated Hubs) */}
                   <section
@@ -1990,6 +2021,8 @@ export default function App() {
       {!staffCmsActive && (
         <PageHelpBar
           pageKey={currentPageMeta.key}
+          pageLabel={currentPageMeta.label}
+          language={prefs.language}
           t={t}
           onOpenMC311={mc311PageActive ? undefined : () => handleOpenMC311()}
         />

@@ -10,12 +10,16 @@ import {
   Vote,
 } from 'lucide-react';
 
+import type { LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface VotingHubPageProps {
+  language: LanguageCode;
   hubMedia?: CMSHubMedia;
   heroOverride?: CMSPageHeroOverride;
   visualEditMode?: boolean;
@@ -25,7 +29,18 @@ interface VotingHubPageProps {
   onOpenMC311: (topic?: string) => void;
 }
 
-const VOTER_STEPS = [
+interface VoterStep {
+  step: string;
+  title: ToolText;
+  desc: ToolText;
+  /** The rest is either an official link or a question for 311. */
+  linkLabel?: ToolText;
+  href?: string;
+  actionLabel?: ToolText;
+  topic?: string;
+}
+
+const VOTER_STEPS: VoterStep[] = [
   {
     step: '01',
     title: 'Register or Check Your Voter Status',
@@ -57,6 +72,7 @@ const VOTER_STEPS = [
 ];
 
 export function VotingHubPage({
+  language,
   hubMedia,
   heroOverride,
   visualEditMode = false,
@@ -65,6 +81,7 @@ export function VotingHubPage({
   onOpenDepartment,
   onOpenMC311,
 }: VotingHubPageProps) {
+  const tr = toolTranslator(language);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -77,7 +94,10 @@ export function VotingHubPage({
     imageUrl: hubMedia?.imageUrl,
     fallbackKey: 'votingCivicCenter',
   });
-  const heroAlt = hubMedia?.imageAlt || COUNTY_MEDIA_MAP.votingCivicCenter.defaultAlt;
+  const heroAlt = translateToolText(
+    language,
+    hubMedia?.imageAlt || COUNTY_MEDIA_MAP.votingCivicCenter.defaultAlt,
+  );
   const heroCaption =
     hubMedia?.caption ||
     'Voter registration, mail-in ballots, drop boxes, and accessible early voting.';
@@ -96,7 +116,7 @@ export function VotingHubPage({
           )}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={tr('Breadcrumb')}
               className="flex items-center gap-2 text-xs sm:text-sm text-muted-ink"
             >
               <button
@@ -104,10 +124,10 @@ export function VotingHubPage({
                 onClick={onGoHome}
                 className="hover:text-primary-ink underline-offset-4 hover:underline cursor-pointer min-h-[36px] inline-flex items-center"
               >
-                Home
+                {tr('Home')}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-primary-ink font-medium">Elections &amp; Voting</span>
+              <span className="text-primary-ink font-medium">{tr('Elections & Voting')}</span>
             </nav>
             <button
               type="button"
@@ -115,7 +135,7 @@ export function VotingHubPage({
               className="inline-flex items-center gap-2 text-sm font-semibold accent-text hover:underline underline-offset-4 min-h-[36px] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to home</span>
+              <span>{tr('Back to home')}</span>
             </button>
           </div>
 
@@ -123,18 +143,28 @@ export function VotingHubPage({
             <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
                 <Vote className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{heroOverride?.kicker?.trim() || 'Montgomery County Board of Elections'}</span>
+                <span>
+                  <DataText
+                    language={language}
+                    text={heroOverride?.kicker?.trim() || 'Montgomery County Board of Elections'}
+                  />
+                </span>
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                {heroOverride?.title?.trim() || 'Elections & Voting Hub'}
+                <DataText language={language} text={heroOverride?.title?.trim() || 'Elections & Voting Hub'} />
               </h1>
               <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
-                {heroOverride?.subtitle?.trim() ||
-                  'Register to vote, request a mail-in ballot, find ballot drop boxes and early voting centers, or apply to serve as a paid Montgomery County Election Judge.'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.subtitle?.trim() ||
+                    'Register to vote, request a mail-in ballot, find ballot drop boxes and early voting centers, or apply to serve as a paid Montgomery County Election Judge.'
+                  }
+                />
               </p>
               <div className="pt-1 flex flex-wrap gap-3">
                 <button
@@ -142,14 +172,14 @@ export function VotingHubPage({
                   onClick={() => onOpenDepartment('elections')}
                   className="btn-civic-secondary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                 >
-                  Board of Elections office info
+                  {tr('Board of Elections office info')}
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenMC311('Election Judge Application & Voter Questions')}
                   className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
                 >
-                  Ask a voting question
+                  {tr('Ask a voting question')}
                 </button>
               </div>
             </div>
@@ -160,11 +190,11 @@ export function VotingHubPage({
                   src={heroSrc}
                   alt={heroAlt}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Early Voting Center"
+                  fallbackLabel={tr('Montgomery County Early Voting Center')}
                 />
               </div>
               <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
-                {heroCaption}
+                <DataText language={language} text={heroCaption} />
               </figcaption>
             </figure>
           </div>
@@ -175,7 +205,7 @@ export function VotingHubPage({
         {/* 4-Step Voter Readiness Guide */}
         <section className="space-y-5">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-            Your 4-Step Voting Checklist
+            {tr('Your 4-Step Voting Checklist')}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {VOTER_STEPS.map((item) => (
@@ -185,22 +215,22 @@ export function VotingHubPage({
               >
                 <div className="space-y-2">
                   <span className="font-mono-tabular text-xs font-semibold px-2 py-0.5 rounded accent-soft-bg">
-                    Step {item.step}
+                    {tr('Step {step}', { step: item.step })}
                   </span>
-                  <h3 className="text-lg font-semibold text-primary-ink">{item.title}</h3>
-                  <p className="text-sm text-secondary-ink leading-relaxed">{item.desc}</p>
+                  <h3 className="text-lg font-semibold text-primary-ink">{tr(item.title)}</h3>
+                  <p className="text-sm text-secondary-ink leading-relaxed">{tr(item.desc)}</p>
                 </div>
                 <div className="pt-3 border-t border-hairline">
-                  {item.href ? (
+                  {item.href && item.linkLabel ? (
                     <a
                       href={item.href}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 min-h-[36px]"
                     >
-                      <span>{item.linkLabel}</span>
+                      <span>{tr(item.linkLabel)}</span>
                       <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span className="sr-only"> (opens in a new tab)</span>
+                      <span className="sr-only"> {tr('(opens in a new tab)')}</span>
                     </a>
                   ) : (
                     <button
@@ -208,7 +238,7 @@ export function VotingHubPage({
                       onClick={() => onOpenMC311(item.topic)}
                       className="text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
                     >
-                      {item.actionLabel}
+                      {item.actionLabel && tr(item.actionLabel)}
                     </button>
                   )}
                 </div>
@@ -222,21 +252,21 @@ export function VotingHubPage({
           <div className="lg:col-span-7 surface-card border border-hairline rounded-xl p-6 sm:p-8 space-y-4">
             <h2 className="font-display text-2xl font-semibold text-primary-ink flex items-center gap-2.5">
               <Users className="w-6 h-6 accent-text" aria-hidden="true" />
-              <span>Serve as a Paid Election Judge or Student Helper</span>
+              <span>{tr('Serve as a Paid Election Judge or Student Helper')}</span>
             </h2>
             <p className="text-sm sm:text-base text-secondary-ink leading-relaxed">
-              Montgomery County recruits thousands of registered voters—and high school students ages
-              16+ (earning SSL hours or a stipend)—to staff Early Voting centers and Election Day
-              polling places. Bilingual speakers are especially needed.
+              {tr(
+                'Montgomery County recruits thousands of registered voters—and high school students ages 16+ (earning SSL hours or a stipend)—to staff Early Voting centers and Election Day polling places. Bilingual speakers are especially needed.',
+              )}
             </p>
             <ul className="space-y-2 text-sm text-secondary-ink">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 accent-text shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Paid training plus daily stipend (or Student Service Learning hours)</span>
+                <span>{tr('Paid training plus daily stipend (or Student Service Learning hours)')}</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 accent-text shrink-0 mt-0.5" aria-hidden="true" />
-                <span>Spanish, Chinese, Korean, French, Amharic &amp; ASL volunteers encouraged</span>
+                <span>{tr('Spanish, Chinese, Korean, French, Amharic & ASL volunteers encouraged')}</span>
               </li>
             </ul>
             <div className="pt-2">
@@ -245,14 +275,14 @@ export function VotingHubPage({
                 onClick={() => onOpenMC311('Election Judge Application & Voter Questions')}
                 className="btn-civic-primary min-h-[44px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
               >
-                Ask about becoming an Election Judge
+                {tr('Ask about becoming an Election Judge')}
               </button>
             </div>
           </div>
 
           <div className="lg:col-span-5 surface-card border border-hairline rounded-xl p-6 sm:p-8 space-y-4">
             <h2 className="font-display text-xl font-semibold text-primary-ink">
-              Board of Elections Office
+              {tr('Board of Elections Office')}
             </h2>
             <dl className="space-y-3 text-sm">
               <div className="flex items-start gap-2.5">
@@ -275,7 +305,7 @@ export function VotingHubPage({
               </div>
               <div className="flex items-start gap-2.5">
                 <Mail className="w-4 h-4 text-muted-ink shrink-0 mt-0.5" aria-hidden="true" />
-                <dd className="text-secondary-ink">
+                <dd className="min-w-0 break-words text-secondary-ink">
                   <a
                     href="mailto:elections@montgomerycountymd.gov"
                     className="font-semibold accent-text underline underline-offset-4"

@@ -10,14 +10,17 @@ import {
   ShieldCheck,
   Zap,
 } from 'lucide-react';
-import type { CountyService } from '../types/county';
+import type { CountyService, LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import { AccessibleImage } from './AccessibleImage';
+import { DataText } from './DataText';
 import { ResidentCollectionLinks } from './ResidentPageView';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface TransitHubPageProps {
+  language: LanguageCode;
   onNavigate: (route: string) => void;
   services: CountyService[];
   hubMedia?: CMSHubMedia;
@@ -30,6 +33,7 @@ interface TransitHubPageProps {
   onOpenMC311: (topic?: string) => void;
 }
 
+/** Station names and landmarks stay in English, as they appear on signs. */
 const FLASH_BRT_STATIONS = [
   { name: 'Silver Spring', detail: 'Transit Center · Red Line & MARC' },
   { name: 'Four Corners', detail: 'US 29 & University Blvd' },
@@ -39,7 +43,7 @@ const FLASH_BRT_STATIONS = [
   { name: 'Burtonsville', detail: 'US 29 North Terminus' },
 ];
 
-const PARKING_DISTRICTS = [
+const PARKING_DISTRICTS: { district: string; garages: ToolText; freeHours: ToolText; evNote: ToolText }[] = [
   {
     district: 'Bethesda',
     garages: '12+ County garages & lots (Woodmont, Waverly, Elm St)',
@@ -60,7 +64,7 @@ const PARKING_DISTRICTS = [
   },
 ];
 
-const ROAD_REPORT_ACTIONS = [
+const ROAD_REPORT_ACTIONS: { title: ToolText; detail: ToolText; topic: string }[] = [
   {
     title: 'Report a Pothole or Road Damage',
     detail: 'County-maintained streets inspected and patched by DOT Highway Services.',
@@ -84,6 +88,7 @@ const ROAD_REPORT_ACTIONS = [
 ];
 
 export function TransitHubPage({
+  language,
   onNavigate,
   services,
   hubMedia,
@@ -95,6 +100,7 @@ export function TransitHubPage({
   onOpenDepartment,
   onOpenMC311,
 }: TransitHubPageProps) {
+  const tr = toolTranslator(language);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -109,12 +115,20 @@ export function TransitHubPage({
     imageUrl: hubMedia?.imageUrl,
     fallbackKey: 'transitBus',
   });
-  const heroAlt = hubMedia?.imageAlt || COUNTY_MEDIA_MAP.transitBus.defaultAlt;
+  const heroAlt = translateToolText(language, hubMedia?.imageAlt || COUNTY_MEDIA_MAP.transitBus.defaultAlt);
   const heroCaption =
     hubMedia?.caption ||
     'Ride On serves 80+ wheelchair-accessible routes across Montgomery County.';
 
-  const visualPrograms = [
+  const visualPrograms: {
+    title: ToolText;
+    meta: ToolText | { places: string };
+    desc: ToolText;
+    image: string;
+    imageAlt: string;
+    actionLabel: ToolText;
+    mc311Topic: string;
+  }[] = [
     {
       title: 'Ride On Bus, Flex & Call-n-Ride',
       meta: '80+ routes · Accessible low-floor fleet',
@@ -126,7 +140,7 @@ export function TransitHubPage({
     },
     {
       title: 'Public Parking Garages & EV Charging',
-      meta: 'Bethesda · Silver Spring · Wheaton',
+      meta: { places: 'Bethesda · Silver Spring · Wheaton' },
       desc: 'County-operated garages offer hourly pay-by-plate kiosks, monthly commuter permits, ground-level EV charging stations, bike lockers, and free parking on Sundays and County holidays.',
       image: COUNTY_MEDIA_MAP.parkingDowntown.src,
       imageAlt: COUNTY_MEDIA_MAP.parkingDowntown.defaultAlt,
@@ -156,7 +170,7 @@ export function TransitHubPage({
           {visualEditMode && <WixHeroEditButton onClick={onEditHero} label="Edit Transit hero" />}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <nav
-              aria-label="Breadcrumb"
+              aria-label={tr('Breadcrumb')}
               className="flex items-center gap-2 text-xs sm:text-sm text-muted-ink"
             >
               <button
@@ -164,10 +178,10 @@ export function TransitHubPage({
                 onClick={onGoHome}
                 className="hover:text-primary-ink underline-offset-4 hover:underline cursor-pointer min-h-[36px] inline-flex items-center"
               >
-                Home
+                {tr('Home')}
               </button>
               <span aria-hidden="true">/</span>
-              <span className="text-primary-ink font-medium">Transit, Ride On &amp; Roads</span>
+              <span className="text-primary-ink font-medium">{tr('Transit, Ride On & Roads')}</span>
             </nav>
             <button
               type="button"
@@ -175,7 +189,7 @@ export function TransitHubPage({
               className="inline-flex items-center gap-2 text-sm font-semibold accent-text hover:underline underline-offset-4 min-h-[36px] cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>Back to home</span>
+              <span>{tr('Back to home')}</span>
             </button>
           </div>
 
@@ -183,36 +197,46 @@ export function TransitHubPage({
             <div className="lg:col-span-7 flex flex-col justify-center space-y-4">
               <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
                 <Bus className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{heroOverride?.kicker?.trim() || 'Department of Transportation (MCDOT)'}</span>
+                <span>
+                  <DataText
+                    language={language}
+                    text={heroOverride?.kicker?.trim() || 'Department of Transportation (MCDOT)'}
+                  />
+                </span>
               </p>
               <h1
                 ref={headingRef}
                 tabIndex={-1}
                 className="font-display text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold text-primary-ink leading-[1.12] tracking-tight focus:outline-none"
               >
-                {heroOverride?.title?.trim() || 'Transit, Ride On & Roads'}
+                <DataText language={language} text={heroOverride?.title?.trim() || 'Transit, Ride On & Roads'} />
               </h1>
               <p className="text-base sm:text-lg text-secondary-ink leading-relaxed max-w-[60ch]">
-                {heroOverride?.subtitle?.trim() ||
-                  'Plan accessible bus trips on Ride On and Flash BRT, check public parking garages, and report potholes, streetlights, or winter road issues directly to MCDOT.'}
+                <DataText
+                  language={language}
+                  text={
+                    heroOverride?.subtitle?.trim() ||
+                    'Plan accessible bus trips on Ride On and Flash BRT, check public parking garages, and report potholes, streetlights, or winter road issues directly to MCDOT.'
+                  }
+                />
               </p>
 
               {/* Operational Fare & Fleet Ribbon */}
               <dl className="pt-2 border-t border-hairline grid grid-cols-2 sm:grid-cols-4 gap-4">
                 <div>
-                  <dt className="text-xs text-muted-ink">Ride On &amp; Flash fare</dt>
-                  <dd className="text-lg font-semibold text-primary-ink">Free</dd>
+                  <dt className="text-xs text-muted-ink">{tr('Ride On & Flash fare')}</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">{tr('Free')}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-ink">Who rides free</dt>
-                  <dd className="text-lg font-semibold text-primary-ink">Everyone</dd>
+                  <dt className="text-xs text-muted-ink">{tr('Who rides free')}</dt>
+                  <dd className="text-lg font-semibold text-primary-ink">{tr('Everyone')}</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-ink">Accessible routes</dt>
+                  <dt className="text-xs text-muted-ink">{tr('Accessible routes')}</dt>
                   <dd className="text-lg font-semibold text-primary-ink tabular-nums">80+</dd>
                 </div>
                 <div>
-                  <dt className="text-xs text-muted-ink">Rapid corridor</dt>
+                  <dt className="text-xs text-muted-ink">{tr('Rapid corridor')}</dt>
                   <dd className="text-lg font-semibold text-primary-ink">US 29 Flash</dd>
                 </div>
               </dl>
@@ -223,14 +247,14 @@ export function TransitHubPage({
                   onClick={() => onOpenMC311('Pothole or Road Repair')}
                   className="btn-civic-primary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
                 >
-                  <span>Report a road issue</span>
+                  <span>{tr('Report a road issue')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenDepartment('dot')}
                   className="btn-civic-secondary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold cursor-pointer"
                 >
-                  Full MCDOT directory
+                  {tr('Full MCDOT directory')}
                 </button>
               </div>
             </div>
@@ -241,11 +265,11 @@ export function TransitHubPage({
                   src={heroSrc}
                   alt={heroAlt}
                   className="w-full h-full object-cover"
-                  fallbackLabel="Montgomery County Ride On Transit"
+                  fallbackLabel={tr('Montgomery County Ride On Transit')}
                 />
               </div>
               <figcaption className="mt-2 text-xs text-muted-ink leading-snug">
-                {heroCaption}
+                <DataText language={language} text={heroCaption} />
               </figcaption>
             </figure>
           </div>
@@ -255,20 +279,21 @@ export function TransitHubPage({
       <div className="page-shell py-12 lg:py-16 space-y-14">
         <section className="space-y-5">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-            Find a bus route or parking
+            {tr('Find a bus route or parking')}
           </h2>
-          <ResidentCollectionLinks kinds={['bus-route', 'parking']} onNavigate={onNavigate} />
+          <ResidentCollectionLinks language={language} kinds={['bus-route', 'parking']} onNavigate={onNavigate} />
         </section>
 
         {/* Visual Programs Showcase */}
         <section className="space-y-5">
           <div className="max-w-2xl">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Transit, Parking &amp; Safer Streets
+              {tr('Transit, Parking & Safer Streets')}
             </h2>
             <p className="mt-1.5 text-sm sm:text-base text-secondary-ink">
-              Core MCDOT transportation programs serving commuters, cyclists, pedestrians, and
-              neighborhood drivers.
+              {tr(
+                'Core MCDOT transportation programs serving commuters, cyclists, pedestrians, and neighborhood drivers.',
+              )}
             </p>
           </div>
 
@@ -281,18 +306,18 @@ export function TransitHubPage({
                 <div className="aspect-[16/10] w-full overflow-hidden border-b border-hairline">
                   <AccessibleImage
                     src={card.image}
-                    alt={card.imageAlt}
+                    alt={translateToolText(language, card.imageAlt)}
                     className="w-full h-full object-cover"
-                    fallbackLabel={card.title}
+                    fallbackLabel={tr(card.title)}
                   />
                 </div>
                 <div className="p-6 flex-1 flex flex-col justify-between gap-4">
                   <div className="space-y-2">
-                    <p className="text-xs font-medium text-muted-ink">{card.meta}</p>
+                    <p className="text-xs font-medium text-muted-ink">{typeof card.meta === 'string' ? tr(card.meta) : card.meta.places}</p>
                     <h3 className="text-lg font-semibold text-primary-ink leading-snug">
-                      {card.title}
+                      {tr(card.title)}
                     </h3>
-                    <p className="text-sm text-secondary-ink leading-relaxed">{card.desc}</p>
+                    <p className="text-sm text-secondary-ink leading-relaxed">{tr(card.desc)}</p>
                   </div>
                   <div className="pt-3 border-t border-hairline">
                     <button
@@ -300,7 +325,7 @@ export function TransitHubPage({
                       onClick={() => onOpenMC311(card.mc311Topic)}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
                     >
-                      <span>{card.actionLabel}</span>
+                      <span>{tr(card.actionLabel)}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
@@ -319,17 +344,18 @@ export function TransitHubPage({
             <div className="space-y-1.5 max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
                 <Zap className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Bus Rapid Transit · US 29 / Colesville Road</span>
+                <span>{tr('Bus Rapid Transit · US 29 / Colesville Road')}</span>
               </p>
               <h2
                 id="flash-brt-heading"
                 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink"
               >
-                Flash BRT Corridor at a Glance
+                {tr('Flash BRT Corridor at a Glance')}
               </h2>
               <p className="text-sm text-secondary-ink leading-relaxed">
-                Level boarding at every station, real-time arrival displays, free onboard Wi-Fi, USB
-                charging, and dedicated interior bike racks between Silver Spring and Burtonsville.
+                {tr(
+                  'Level boarding at every station, real-time arrival displays, free onboard Wi-Fi, USB charging, and dedicated interior bike racks between Silver Spring and Burtonsville.',
+                )}
               </p>
             </div>
             <button
@@ -337,12 +363,12 @@ export function TransitHubPage({
               onClick={() => onOpenMC311('Ride On Bus & Transit Assistance')}
               className="btn-civic-secondary min-h-[42px] px-4 py-2 rounded-lg text-sm font-semibold cursor-pointer"
             >
-              Ask about Flash schedules
+              {tr('Ask about Flash schedules')}
             </button>
           </div>
 
           <ol
-            aria-label="US 29 Flash BRT major corridor stations"
+            aria-label={tr('US 29 Flash BRT major corridor stations')}
             className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 pt-2"
           >
             {FLASH_BRT_STATIONS.map((station, idx) => (
@@ -362,18 +388,19 @@ export function TransitHubPage({
                   )}
                 </div>
                 <div>
-                  <p className="text-sm font-semibold text-primary-ink leading-snug">
+                  <p lang="en" className="text-sm font-semibold text-primary-ink leading-snug">
                     {station.name}
                   </p>
-                  <p className="mt-0.5 text-xs text-muted-ink leading-snug">{station.detail}</p>
+                  <p lang="en" className="mt-0.5 text-xs text-muted-ink leading-snug">{station.detail}</p>
                 </div>
               </li>
             ))}
           </ol>
 
           <p className="text-xs text-muted-ink pt-1 border-t border-hairline">
-            Orange Line serves Silver Spring ↔ Briggs Chaney daily; Blue Line extends peak service
-            to Burtonsville Park &amp; Ride. Flash is free for all riders.
+            {tr(
+              'Orange Line serves Silver Spring ↔ Briggs Chaney daily; Blue Line extends peak service to Burtonsville Park & Ride. Flash is free for all riders.',
+            )}
           </p>
         </section>
 
@@ -383,11 +410,12 @@ export function TransitHubPage({
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink flex items-center gap-2.5">
                 <ParkingCircle className="w-6 h-6 accent-text" aria-hidden="true" />
-                <span>County Public Parking Districts</span>
+                <span>{tr('County Public Parking Districts')}</span>
               </h2>
               <p className="mt-1.5 text-sm text-secondary-ink">
-                Pay by license plate at kiosks or mobile apps. County garages are free on Sundays
-                and County holidays.
+                {tr(
+                  'Pay by license plate at kiosks or mobile apps. County garages are free on Sundays and County holidays.',
+                )}
               </p>
             </div>
           </div>
@@ -401,11 +429,11 @@ export function TransitHubPage({
                 <h3 className="font-display text-xl font-semibold text-primary-ink">
                   {zone.district}
                 </h3>
-                <p className="text-sm text-secondary-ink leading-relaxed">{zone.garages}</p>
+                <p className="text-sm text-secondary-ink leading-relaxed">{tr(zone.garages)}</p>
                 <p className="text-xs font-semibold text-primary-ink pt-1 border-t border-hairline">
-                  {zone.freeHours}
+                  {tr(zone.freeHours)}
                 </p>
-                <p className="text-xs text-muted-ink">{zone.evNote}</p>
+                <p className="text-xs text-muted-ink">{tr(zone.evNote)}</p>
               </article>
             ))}
           </div>
@@ -417,10 +445,10 @@ export function TransitHubPage({
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink flex items-center gap-2.5">
                 <Construction className="w-6 h-6 accent-text" aria-hidden="true" />
-                <span>Report Street, Sidewalk &amp; Signal Issues</span>
+                <span>{tr('Report Street, Sidewalk & Signal Issues')}</span>
               </h2>
               <p className="mt-1.5 text-sm text-secondary-ink">
-                Choose a problem to find the county’s own request page or the number to call.
+                {tr('Choose a problem to find the county’s own request page or the number to call.')}
               </p>
             </div>
           </div>
@@ -435,14 +463,14 @@ export function TransitHubPage({
               >
                 <div className="space-y-1.5">
                   <h3 className="text-base font-semibold text-primary-ink leading-snug">
-                    {item.title}
+                    {tr(item.title)}
                   </h3>
                   <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
-                    {item.detail}
+                    {tr(item.detail)}
                   </p>
                 </div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold accent-text">
-                  <span>How to report it</span>
+                  <span>{tr('How to report it')}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
               </button>
@@ -454,7 +482,7 @@ export function TransitHubPage({
         {transitServices.length > 0 && (
           <section className="space-y-5">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink">
-              Step-by-Step Transit &amp; Road Services
+              {tr('Step-by-Step Transit & Road Services')}
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {transitServices.map((svc) => (
@@ -464,11 +492,14 @@ export function TransitHubPage({
                 >
                   <div>
                     <p className="text-xs font-medium text-muted-ink">
-                      {svc.estimatedTime} · {svc.fee}
+                      <DataText language={language} text={svc.estimatedTime} /> ·{' '}
+                      <DataText language={language} text={svc.fee} />
                     </p>
-                    <h3 className="mt-1 text-base font-semibold text-primary-ink">{svc.title}</h3>
+                    <h3 className="mt-1 text-base font-semibold text-primary-ink">
+                      <DataText language={language} text={svc.title} />
+                    </h3>
                     <p className="mt-1.5 text-sm text-secondary-ink leading-relaxed">
-                      {svc.shortDesc}
+                      <DataText language={language} text={svc.shortDesc} />
                     </p>
                   </div>
                   <button
@@ -476,7 +507,7 @@ export function TransitHubPage({
                     onClick={() => onSelectService(svc)}
                     className="text-sm font-semibold accent-text underline underline-offset-4 self-start cursor-pointer min-h-[36px]"
                   >
-                    View steps &amp; requirements
+                    {tr('View steps & requirements')}
                   </button>
                 </article>
               ))}
@@ -492,42 +523,48 @@ export function TransitHubPage({
               <span>Vision Zero</span>
             </p>
             <h3 className="text-base font-semibold text-primary-ink">
-              Safer Streets &amp; Crosswalks
+              {tr('Safer Streets & Crosswalks')}
             </h3>
             <p className="text-sm text-secondary-ink">
-              Request neighborhood traffic calming, speed studies, or Safe Routes to School reviews.
+              {tr(
+                'Request neighborhood traffic calming, speed studies, or Safe Routes to School reviews.',
+              )}
             </p>
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
               <Car className="w-4 h-4" aria-hidden="true" />
-              <span>Commuter Services</span>
+              <span>{tr('Commuter Services')}</span>
             </p>
-            <h3 className="text-base font-semibold text-primary-ink">Bikeways &amp; Bikeshare</h3>
+            <h3 className="text-base font-semibold text-primary-ink">{tr('Bikeways & Bikeshare')}</h3>
             <p className="text-sm text-secondary-ink">
-              Capital Bikeshare stations, protected bike lanes, and employer transit benefit
-              guidance.
+              {tr(
+                'Capital Bikeshare stations, protected bike lanes, and employer transit benefit guidance.',
+              )}
             </p>
           </div>
           <div className="space-y-1.5">
             <p className="text-xs font-semibold uppercase tracking-wide accent-text inline-flex items-center gap-1.5">
               <MapPin className="w-4 h-4" aria-hidden="true" />
-              <span>Ride On Transit Info</span>
+              <span>{tr('Ride On Transit Info')}</span>
             </p>
-            <h3 className="text-base font-semibold text-primary-ink">Call 311 for Route Help</h3>
+            <h3 className="text-base font-semibold text-primary-ink">{tr('Call 311 for Route Help')}</h3>
             <p className="text-sm text-secondary-ink tabular-nums">
-              MC311 transit agents help plan trips in 150+ languages at{' '}
-              <a href="tel:311" className="font-semibold accent-text underline underline-offset-4">
-                311
-              </a>{' '}
-              or{' '}
-              <a
-                href="tel:2407770311"
-                className="font-semibold accent-text underline underline-offset-4"
-              >
-                240-777-0311
-              </a>
-              .
+              {tr('MC311 transit agents help plan trips in 150+ languages at 311 or 240-777-0311.')
+                .split(/(240-777-0311|\b311\b)/)
+                .map((part, i) =>
+                  i % 2 ? (
+                    <a
+                      key={i}
+                      href={`tel:${part.replace(/-/g, '')}`}
+                      className="font-semibold accent-text underline underline-offset-4"
+                    >
+                      {part}
+                    </a>
+                  ) : (
+                    part
+                  ),
+                )}
             </p>
           </div>
         </section>

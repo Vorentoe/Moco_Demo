@@ -8,7 +8,6 @@ export interface TranslationPack {
   conceptVisitOfficial: string;
   conceptRegion: string;
   pageInEnglish: string;
-  pageToolsTranslated: string;
   searchTry: string;
   searchTryRent: string;
   searchTryTrash: string;
@@ -294,7 +293,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: 'Unofficial redesign demo — not the official Montgomery County website.',
     conceptVisitOfficial: 'Visit official montgomerycountymd.gov',
     conceptRegion: 'Concept prototype notice',
-    pageToolsTranslated: 'The tools on this page are in English.',
     searchTry: 'Try:',
     searchTryRent: 'Rent cap',
     searchTryTrash: 'Trash pickup day',
@@ -619,7 +617,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: 'Este no es el sitio web oficial del Condado de Montgomery.',
     conceptVisitOfficial: 'Ir al sitio oficial: montgomerycountymd.gov',
     conceptRegion: 'Aviso: sitio no oficial',
-    pageToolsTranslated: 'Las herramientas de esta página están en español. El resto está en inglés. Para ayuda, llame al 311 y presione 2.',
     searchTry: 'Pruebe:',
     searchTryRent: 'Límite de alquiler',
     searchTryTrash: 'Día de basura',
@@ -944,7 +941,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: 'Ceci n’est pas le site officiel du comté de Montgomery.',
     conceptVisitOfficial: 'Aller au site officiel : montgomerycountymd.gov',
     conceptRegion: 'Avis : site non officiel',
-    pageToolsTranslated: 'Les outils de cette page sont en français. Le reste est en anglais. Pour obtenir de l’aide, appelez le 311 et demandez un interprète.',
     searchTry: 'Essayez :',
     searchTryRent: 'Plafond des loyers',
     searchTryTrash: 'Jour de collecte',
@@ -1269,7 +1265,6 @@ export const TRANSLATIONS: Record<LanguageCode, TranslationPack> = {
     conceptNotice: '本网站不是蒙哥马利县政府的官方网站。',
     conceptVisitOfficial: '前往官方网站 montgomerycountymd.gov',
     conceptRegion: '非官方网站提示',
-    pageToolsTranslated: '本页的工具提供中文版，其余内容为英文。如需帮助，请拨打 311 并要求提供口译。',
     searchTry: '试试：',
     searchTryRent: '房租涨幅上限',
     searchTryTrash: '垃圾收运日',

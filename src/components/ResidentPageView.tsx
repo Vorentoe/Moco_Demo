@@ -10,6 +10,8 @@ import {
   type ResidentCollection,
   type ResidentPage,
 } from '../data/residentPages';
+import { translateToolText } from '../data/toolTranslations';
+import type { LanguageCode } from '../types/county';
 import { routeToPath } from '../lib/routes';
 import { OfficialSourceLink } from './OfficialSourceLink';
 
@@ -360,15 +362,21 @@ function PageCards({
 
 /** Cards that link a hub page to its collections. */
 export function ResidentCollectionLinks({
+  language,
   kinds,
   onNavigate,
 }: {
+  language: LanguageCode;
   kinds: ResidentCollection['kind'][];
   onNavigate: Navigate;
 }) {
   return (
     <PageCards
-      items={RESIDENT_COLLECTIONS.filter((c) => kinds.includes(c.kind))}
+      items={RESIDENT_COLLECTIONS.filter((c) => kinds.includes(c.kind)).map((c) => ({
+        ...c,
+        title: translateToolText(language, c.title),
+        summary: translateToolText(language, c.summary),
+      }))}
       onNavigate={onNavigate}
     />
   );

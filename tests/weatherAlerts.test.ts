@@ -48,7 +48,7 @@ test('shares requests, rides out short outages, then admits it has no data', asy
   }) as unknown as typeof fetch;
   t.mock.method(console, 'error', () => {});
   const app = express().use(createWeatherAlertsRouter(upstream, () => now));
-  const server = app.listen(0);
+  const server = app.listen(0, '127.0.0.1');
   t.after(() => server.close());
   await new Promise((r) => server.once('listening', r));
   const get = () => fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
@@ -64,7 +64,7 @@ test('shares requests, rides out short outages, then admits it has no data', asy
     failOnce = false;
     return new Response('', { status: 502 });
   }) as unknown as typeof fetch;
-  const second = express().use(createWeatherAlertsRouter(flaky, () => now)).listen(0);
+  const second = express().use(createWeatherAlertsRouter(flaky, () => now)).listen(0, '127.0.0.1');
   t.after(() => second.close());
   await new Promise((r) => second.once('listening', r));
   assert.equal((await fetch(`http://127.0.0.1:${(second.address() as AddressInfo).port}/`)).status, 200);

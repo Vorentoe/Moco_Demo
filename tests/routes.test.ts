@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import express from 'express';
 import type { AddressInfo } from 'node:net';
 import type pg from 'pg';
 import { buildRules, createRedirects, findRedirect } from '../server/redirects.ts';
+import { DEPARTMENT_IDS } from '../src/data/departmentIds.ts';
 import { LEGACY_REDIRECTS } from '../src/data/legacyRedirects.ts';
 import { RESIDENT_COLLECTIONS, RESIDENT_PAGES, RESIDENT_PATHS } from '../src/data/residentPages.ts';
 import { isPagePath, locationToRoute, routeToPath, toRoute } from '../src/lib/routes.ts';
@@ -47,6 +49,15 @@ test('unknown addresses are not found', () => {
     assert.equal(at(path), '#not-found', path);
   }
   assert.equal(isPagePath('/housing'), true);
+});
+
+test('only departments with a page have an address', () => {
+  const source = readFileSync(new URL('../src/data/departmentDetails.ts', import.meta.url), 'utf8');
+  const ids = [...source.matchAll(/^    id: '([^']+)',$/gm)].map((m) => m[1]);
+  assert.deepEqual([...DEPARTMENT_IDS].sort(), ids.sort());
+  assert.equal(isPagePath('/departments/dot'), true);
+  assert.equal(isPagePath('/departments/nope'), false);
+  assert.deepEqual(findRedirect('/departments/DOT', buildRules()), { status: 301, location: '/departments/dot' });
 });
 
 test('staff may enter an address or a route key', () => {

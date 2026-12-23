@@ -1467,7 +1467,7 @@ export default function App() {
       return { key: 'mc311', label: 'MC311 Customer Service Center', title: 'MC311 Service Center | Montgomery County, MD' };
     }
     if (housingPageActive) {
-      return { key: 'housing', label: 'Housing & Rent Support', title: 'Housing & Rent Support | Montgomery County, MD' };
+      return { key: 'housing', label: 'Housing & Rent Support', title: `${t.hubHousingTitle} | Montgomery County, MD` };
     }
     if (hhsPageActive) {
       return { key: 'hhs', label: 'Health & Human Services', title: 'Food, Health & Bills (HHS) | Montgomery County, MD' };
@@ -1834,7 +1834,6 @@ export default function App() {
               {staffCmsActive ? (
                 <StaffCMSPage
                   store={cmsStore}
-                  defaults={DEFAULT_CMS_STORE}
                   persistedCount={persistedCount}
                   persistedIds={persistedIds}
                   activeRedirects={activeRedirects}

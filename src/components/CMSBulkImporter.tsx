@@ -336,7 +336,6 @@ export function CMSBulkImporter({
               email: 'mc311@montgomerycountymd.gov',
               address: '101 Monroe Street, Rockville, MD 20850',
               hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-              servicesCount: 0,
               category: row.category || 'Operations',
             },
             effectiveStatus,

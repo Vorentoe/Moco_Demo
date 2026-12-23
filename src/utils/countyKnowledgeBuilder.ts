@@ -144,7 +144,7 @@ export function buildCountyRagChunks(data: {
       id: 'hub-transit',
       title: 'Transit, Ride On & Roads Hub',
       route: '#transit',
-      text: 'Route #transit — Transit, Ride On & Roads (MCDOT): Ride On, Ride On extRa, Flex, and Flash buses are free for everyone with no card needed; Metrobus still charges a fare, with free rides on select routes for youth, seniors 65+, and riders with disabilities using an eligible SmarTrip card. Ride On bus routes, Flash BRT on US 29, Ride On Flex & Call-n-Ride, Bethesda/Silver Spring/Wheaton public parking garages (free Sundays & county holidays), pothole, streetlight, sidewalk, and snow plowing requests.',
+      text: 'Route #transit — Transit, Ride On & Roads (MCDOT): Ride On, Ride On extRa, Flex, and Flash buses are free for everyone with no card needed; Metrobus still charges a fare, with free rides on select routes for youth, seniors 65+, and riders with disabilities who tap an eligible SmarTrip card. Ride On bus routes, Flash BRT on US 29, Ride On Flex & Call-n-Ride, Bethesda/Silver Spring/Wheaton public parking garages (free Sundays & county holidays), pothole, streetlight, sidewalk, and snow plowing requests.',
     },
     {
       id: 'hub-parks-rec',

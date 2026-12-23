@@ -13,7 +13,7 @@ WHERE table_schema = current_schema()
                      'cms_documents', 'cms_hub_media', 'cms_page_layouts', 'cms_revisions')
 ORDER BY table_name;
 
--- 2. Was the "Load starter county records" button ever used?
+-- 2. Was the "Load starter county records" button (since removed) ever used?
 SELECT id, created_at, editor_name, title, action
 FROM cms_revisions
 WHERE content_type = 'seed' OR doc_id = 'starter-pack'
@@ -73,7 +73,7 @@ ORDER BY c.table_name, c.id, p.problem, f.key;
 
 -- 5. Every published row. Each replaces the built-in item with the same id, or is
 --    added as an extra item, so later corrections in the code will not reach it.
---    The starter button writes: alert-winter-schedule, property-tax, parking-ticket,
+--    The old starter button wrote: alert-winter-schedule, property-tax, parking-ticket,
 --    dhhs, dot, and the first two news items and events of that version.
 SELECT table_name, id, title, updated_at, updated_by_name
 FROM (

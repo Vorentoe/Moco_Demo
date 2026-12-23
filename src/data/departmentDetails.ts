@@ -28,7 +28,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'HHSmail@montgomerycountymd.gov',
     address: '401 Hungerford Drive, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 42,
     category: 'Health & Social',
     heroImage: COUNTY_IMAGES.heroCivic,
     heroImageAlt: 'Accessible Montgomery County civic center plaza with sunlit walkways and green oak trees.',
@@ -129,7 +128,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '101 Monroe Street, 10th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
-    servicesCount: 28,
     category: 'Transit & Roads',
     heroImage: COUNTY_IMAGES.transitBus,
     heroImageAlt: 'Accessible electric Ride On transit bus deploying its boarding ramp for a senior passenger in a Maryland town center.',
@@ -161,7 +159,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
       {
         title: 'Zero-Fare Ride On & Flash',
         description: 'Ride On, Ride On extRa, Flex, and Flash buses are free for everyone. Youth, seniors 65+, and riders with disabilities can also ride select Metrobus routes free.',
-        eligibility: 'No card needed on Ride On or Flash; free Metrobus rides need an eligible SmarTrip card',
+        eligibility: 'No card needed on Ride On or Flash; for free Metrobus rides, tap an eligible SmarTrip card each time',
         actionLabel: 'Ask about SmarTrip cards',
         mc311Topic: 'Ride On Bus Stop or Accessibility',
       },
@@ -223,7 +221,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     // Hours, checked Dec 22, 2026: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/library-locations
     // Accessibility: https://www.montgomerycountymd.gov/montgomery-county-public-libraries/accessibility-inclusion-library
     hours: 'Most branches: Mon–Thu 10 AM – 8 PM · Fri–Sat 10 AM – 6 PM · Some open Sun 10 AM – 6 PM',
-    servicesCount: 19,
     category: 'Parks & Libraries',
     heroImage: COUNTY_IMAGES.libraryCommunity,
     heroImageAlt: 'Sunlit Montgomery County public library interior with accessible aisles, wooden bookshelves, and diverse residents reading.',
@@ -320,7 +317,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '2425 Reedie Drive, 7th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 7:30 AM – 4:00 PM',
-    servicesCount: 24,
     category: 'Business & Consumer',
     overview:
       'The Department of Permitting Services (DPS) ensures homes, commercial buildings, solar installations, decks, and public gathering spaces meet safety, structural, zoning, and accessibility standards across Montgomery County.',
@@ -396,7 +392,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '2425 Reedie Drive, 4th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 17,
     category: 'Environment & Property',
     heroImage: COUNTY_IMAGES.parkGreenway,
     heroImageAlt: 'Wide paved accessible greenway trail winding through healthy mature oak and maple trees in Montgomery County.',
@@ -459,7 +454,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         answer: 'Bring household hazardous waste and electronics to the Shady Grove Transfer Station during posted drop-off hours at no charge for residents.',
       },
     ],
-    accessibilityNote: 'Residents unable to roll heavy trash or recycling carts to the curb due to disability or mobility limitations may apply for Backyard Collection Assistance via MC311.',
+    accessibilityNote: 'If the county collects your trash or recycling and no one in your home can physically bring it to the curb, call 311 (240-777-0311) to ask for a curbside exemption. County staff will interview you. If you qualify, crews collect from another spot they can see from the street, such as the top of your driveway.',
     languagesNote: 'Recycling guides and My Green Montgomery resources are offered in multiple languages.',
     featuredServiceIds: ['trash-recycling'],
     mc311Topic: 'Missed Trash or Recycling Pickup',
@@ -481,7 +476,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'recreation.customerservice@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 10th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 8:30 AM – 4:30 PM',
-    servicesCount: 22,
     category: 'Parks & Libraries',
     heroImage: COUNTY_IMAGES.parkGreenway,
     heroImageAlt: 'Sunlit community greenway trail welcoming walkers and cyclists in Montgomery County.',
@@ -560,7 +554,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '101 Monroe Street, 15th Floor, Rockville, MD 20850',
     hours: 'Treasury counter, 27 Courthouse Square: Mon–Fri, 8:00 AM – 4:30 PM',
-    servicesCount: 14,
     category: 'Business & Consumer',
     overview:
       'The Department of Finance manages Montgomery County’s tax billing, tax credit programs, treasury investments, debt management, risk management, and transparent public financial reporting.',
@@ -630,7 +623,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '1401 Rockville Pike, 4th Floor, Rockville, MD 20852',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 16,
     category: 'Health & Social',
     overview:
       'DHCA preserves and expands affordable housing, administers the nationally recognized Moderately Priced Dwelling Unit (MPDU) program, protects tenant and landlord rights, and enforces residential property maintenance codes.',
@@ -701,7 +693,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
-    servicesCount: 12,
     category: 'Safety & Justice',
     overview:
       'The Montgomery County Department of Police serves more than 1 million residents through six district stations, traffic safety patrols, and school crossing guards.',
@@ -744,7 +735,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         answer: 'Call 911 for any emergency involving immediate danger, injury, or crime in progress. Use 301-279-8000 for non-emergency police reports and follow-ups.',
       },
     ],
-    accessibilityNote: 'Text-to-911 and TTY relay services are supported across Montgomery County emergency communications.',
+    accessibilityNote: 'In an emergency, text 911 if you are deaf or hard of hearing, have a speech disability, or cannot safely call. Text in English if you can. You cannot text 311 or 301-279-8000.',
     mc311Topic: 'General County Question',
     responseNote: 'Emergency calls dispatch immediately; non-emergency calls are triaged by priority.',
     relatedIds: ['fire', 'oemhs', 'mcasac'],
@@ -762,7 +753,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
-    servicesCount: 9,
     category: 'Safety & Justice',
     overview:
       'Montgomery County Fire and Rescue Service delivers career and volunteer fire suppression, emergency medical services, technical rescue, hazardous materials response, and year-round fire prevention education.',
@@ -824,7 +814,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'elections@montgomerycountymd.gov',
     address: '18753 N. Frederick Avenue, Suite 210, Gaithersburg, MD 20879',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 8,
     category: 'Government',
     heroImage: COUNTY_IMAGES.councilTownhall,
     heroImageAlt: 'Accessible civic meeting hall with wheelchair seating and clear sightlines.',
@@ -888,7 +877,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'ohr@montgomerycountymd.gov',
     address: '101 Monroe Street, 7th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:00 PM',
-    servicesCount: 7,
     category: 'Government',
     overview:
       'OHR recruits and supports Montgomery County’s diverse public-service workforce across more than 30 departments—managing job postings, benefits, employee wellness, leadership development, and workplace accessibility.',
@@ -945,7 +933,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'ABS@montgomerycountymd.gov',
     address: '201 Edison Park Drive, Gaithersburg, MD 20878',
     hours: 'Mon–Fri, 8:00 AM – 5:00 PM (Store hours vary)',
-    servicesCount: 11,
     category: 'Business & Consumer',
     overview:
       'Alcohol Beverage Services (ABS) oversees wholesale distribution for restaurants and stores, operates Montgomery County retail stores, and enforces liquor licensing laws.',
@@ -1005,7 +992,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'consumerprotection@montgomerycountymd.gov',
     address: '100 Maryland Avenue, Suite 3600, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 4:00 PM',
-    servicesCount: 10,
     category: 'Business & Consumer',
     overview:
       'The Office of Consumer Protection investigates unfair or deceptive business practices, mediates complaints between residents and merchants, licenses auto-repair, towing, and some other businesses, and warns communities about emerging scams.',
@@ -1068,7 +1054,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'Emergency.Management@montgomerycountymd.gov',
     address: '100 Edison Park Drive, Suite 1S31, Gaithersburg, MD 20878',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM. The phone is not monitored 24/7; call 911 in an emergency.',
-    servicesCount: 8,
     category: 'Safety & Justice',
     overview:
       'OEMHS prepares Montgomery County for severe weather, flooding, power outages, and major emergencies—managing Alert Montgomery notifications, coordinating the Emergency Operations Center, and helping families build practical preparedness plans.',
@@ -1130,7 +1115,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'dgsinfo@montgomerycountymd.gov',
     address: '101 Monroe Street, 9th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 11,
     category: 'Environment & Property',
     heroImage: COUNTY_IMAGES.heroCivic,
     heroImageAlt: 'Contemporary limestone and glass Montgomery County municipal building framed by accessible plaza walkways.',
@@ -1199,7 +1183,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'AdoptMCASAC@montgomerycountymd.gov',
     address: '7315 Muncaster Mill Road, Derwood, MD 20855',
     hours: 'Mon, Tue, Thu, Fri 12 PM – 7 PM · Sat–Sun 11 AM – 5 PM · Closed Wed and county holidays',
-    servicesCount: 9,
     category: 'Safety & Justice',
     overview:
       'The Montgomery County Animal Services and Adoption Center cares for lost, injured, and homeless pets, reunites families with missing animals, issues county pet licenses, and responds to animal welfare calls across the county.',
@@ -1264,7 +1247,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '101 Monroe Street, 13th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 8,
     category: 'Government',
     overview:
       'TEBS powers the digital backbone of Montgomery County—expanding affordable high-speed broadband (ultraMontgomery), maintaining county websites and open data portals, safeguarding cybersecurity, and improving online resident accessibility.',
@@ -1319,7 +1301,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'DOCRdirectoroffice@montgomerycountymd.gov',
     address: '22880 Whelan Lane, Boyds, MD 20841',
     hours: 'Administrative Mon–Fri, 8:00 AM – 4:00 PM',
-    servicesCount: 6,
     category: 'Safety & Justice',
     overview:
       'The Department of Correction and Rehabilitation protects public safety through humane detention facilities, pretrial assessment and community supervision, and evidence-based reentry education, job readiness, and recovery programming.',
@@ -1378,7 +1359,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'cupf@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 9th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 9:00 AM – 5:00 PM',
-    servicesCount: 6,
     category: 'Parks & Libraries',
     overview:
       'CUPF makes Montgomery County public schools, government meeting rooms, and athletic fields easy to reserve outside school hours for youth sports, civic associations, faith groups, arts rehearsals, and neighborhood events.',
@@ -1434,7 +1414,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'procure@montgomerycountymd.gov',
     address: '101 Monroe Street, 11th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
-    servicesCount: 11,
     category: 'Business & Permits',
     overview:
       'The Office of Procurement manages competitive bidding, vendor registration, and contract compliance for businesses seeking to do work with Montgomery County.',
@@ -1486,7 +1465,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '101 Monroe Street, 3rd Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 5,
     category: 'Government',
     overview:
       'Provides legal advice and representation to Montgomery County Government, agencies, and commissions. Note: This office cannot give private legal advice to residents.',
@@ -1549,7 +1527,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'ig@montgomerycountymd.gov',
     address: '51 Monroe Street, Suite 600, Rockville, MD 20850',
     hours: 'Hotline staffed Mon–Fri, 8:00 AM – 5:00 PM',
-    servicesCount: 4,
     category: 'Government',
     overview:
       'The Office of the Inspector General is an independent office that investigates suspected fraud, waste, or abuse involving Montgomery County government funds, contracts, or programs.',
@@ -1599,7 +1576,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'states.attorney@montgomerycountymd.gov',
     address: '50 Maryland Avenue, 5th Floor, North Tower, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 5:00 PM',
-    servicesCount: 8,
     category: 'Public Safety',
     overview:
       "The Montgomery County State's Attorney's Office is an independent elected office responsible for prosecuting criminal cases and supporting crime victims and witnesses.",
@@ -1631,7 +1607,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'sheriff@montgomerycountymd.gov',
     address: '50 Maryland Avenue, Room T400, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 4:30 PM (24/7 Domestic Violence line: 240-777-7016)',
-    servicesCount: 9,
     category: 'Public Safety',
     overview:
       "The Montgomery County Sheriff's Office secures county courts, serves civil and criminal process, supports domestic violence survivors, and executes court-ordered evictions.",
@@ -1669,7 +1644,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'omb@montgomerycountymd.gov',
     address: '101 Monroe Street, 14th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 6,
     category: 'Government',
     overview:
       'OMB prepares the County Executive’s recommended Operating Budget and Capital Improvements Program (CIP) and publishes transparent Open Budget reports for residents.',
@@ -1717,7 +1691,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'silver.spring@montgomerycountymd.gov',
     address: 'One Veterans Place, Silver Spring, MD 20910',
     hours: 'Hours vary by center; see each location below',
-    servicesCount: 10,
     category: 'Government',
     overview:
       'Montgomery County operates five Regional Services Centers—Bethesda-Chevy Chase, East County, Mid-County (Wheaton), Silver Spring, and Upcounty (Germantown)—bringing local problem-solving and community boards close to home.',
@@ -1792,7 +1765,6 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
     email: 'gilchristcenter@montgomerycountymd.gov',
     address: '11002 Veirs Mill Rd, Suite 506, Wheaton, MD 20902',
     hours: 'Phone line: Mon–Fri, 9:00 AM – 5:00 PM. Office hours vary by location.',
-    servicesCount: 9,
     category: 'Health & Social',
     overview:
       'The Gilchrist Immigrant Resource Center serves as a welcoming front door for newcomers and immigrant families—offering free English conversation classes, citizenship workshops, legal referrals, and navigation in multiple languages.',

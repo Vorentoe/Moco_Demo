@@ -436,7 +436,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     email: 'HHSmail@montgomerycountymd.gov',
     address: '401 Hungerford Drive, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 42,
     category: 'Health & Social',
   },
   {
@@ -448,7 +447,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '101 Monroe Street, 10th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:30 PM',
-    servicesCount: 28,
     category: 'Transit & Roads',
   },
   {
@@ -460,7 +458,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '21 Maryland Avenue, Suite 310, Rockville, MD 20850',
     hours: 'Most branches: Mon–Thu 10 AM – 8 PM · Fri–Sat 10 AM – 6 PM · Some open Sun 10 AM – 6 PM',
-    servicesCount: 19,
     category: 'Parks & Libraries',
   },
   {
@@ -472,7 +469,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '2425 Reedie Drive, 7th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 7:30 AM – 4:00 PM',
-    servicesCount: 24,
     category: 'Business & Permits',
   },
   {
@@ -484,7 +480,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '2425 Reedie Drive, 4th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 17,
     category: 'Property & Trash',
   },
   {
@@ -497,7 +492,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     email: 'recreation.customerservice@montgomerycountymd.gov',
     address: '2425 Reedie Drive, 10th Floor, Wheaton, MD 20902',
     hours: 'Mon–Fri, 8:30 AM – 4:30 PM',
-    servicesCount: 22,
     category: 'Parks & Libraries',
   },
   {
@@ -509,7 +503,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '101 Monroe Street, 15th Floor, Rockville, MD 20850',
     hours: 'Treasury counter, 27 Courthouse Square: Mon–Fri, 8:00 AM – 4:30 PM',
-    servicesCount: 14,
     category: 'Payments & Taxes',
   },
   {
@@ -521,7 +514,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '1401 Rockville Pike, 4th Floor, Rockville, MD 20852',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 16,
     category: 'Health & Social',
   },
   {
@@ -533,7 +525,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
-    servicesCount: 12,
     category: 'Public Safety',
   },
   {
@@ -545,7 +536,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     tty: '301-251-4850',
     address: '100 Edison Park Drive, Gaithersburg, MD 20878',
     hours: '24/7 (Call 911 for emergencies)',
-    servicesCount: 9,
     category: 'Public Safety',
   },
   {
@@ -558,7 +548,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     email: 'elections@montgomerycountymd.gov',
     address: '18753 N. Frederick Avenue, Suite 210, Gaithersburg, MD 20879',
     hours: 'Mon–Fri, 8:30 AM – 5:00 PM',
-    servicesCount: 8,
     category: 'Government',
   },
   {
@@ -571,7 +560,6 @@ export const COUNTY_DEPARTMENTS: CountyDepartment[] = [
     email: 'ohr@montgomerycountymd.gov',
     address: '101 Monroe Street, 7th Floor, Rockville, MD 20850',
     hours: 'Mon–Fri, 8:00 AM – 4:00 PM',
-    servicesCount: 7,
     category: 'Government',
   },
 ];

@@ -3,7 +3,6 @@ import {
   AlertCircle,
   ArrowLeft,
   CheckCircle2,
-  Database,
   Download,
   Image as ImageIcon,
   LogOut,
@@ -38,7 +37,6 @@ import {
   saveEventToDatabase,
   saveNewsToDatabase,
   saveServiceToDatabase,
-  seedStarterCountyContent,
   submitStaffAccessRequest,
   upsertStaffMember,
   type FeedbackRecord,
@@ -72,7 +70,6 @@ interface PersistedIdSets {
 
 interface StaffCMSPageProps {
   store: CMSContentStore;
-  defaults: CMSContentStore;
   persistedCount: number;
   persistedIds: PersistedIdSets;
   activeRedirects: CMSRedirectRecord[];
@@ -116,7 +113,6 @@ const ROLE_LABELS: Record<StaffRole, string> = {
 
 export function StaffCMSPage({
   store,
-  defaults,
   persistedCount,
   persistedIds,
   activeRedirects,
@@ -277,13 +273,6 @@ export function StaffCMSPage({
     } finally {
       setBusy(false);
     }
-  };
-
-  const handleSeedStarter = async () => {
-    await runAction(async () => {
-      const n = await seedStarterCountyContent(defaults, actor);
-      flash(`Loaded ${n} starter county records into the live database.`);
-    }, 'Starter county records loaded into the database.');
   };
 
   const handleExport = () => {
@@ -614,17 +603,6 @@ export function StaffCMSPage({
               <Download className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Export JSON backup</span>
             </button>
-            {isAdmin && persistedCount === 0 && (
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void handleSeedStarter()}
-                className="btn-civic-primary min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
-              >
-                <Database className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Load starter county records (9 items)</span>
-              </button>
-            )}
             <span className="text-xs text-muted-ink tabular-nums ml-auto">
               {persistedCount} records saved in cloud DB
             </span>

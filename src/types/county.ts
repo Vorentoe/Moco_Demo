@@ -73,7 +73,6 @@ export interface CountyDepartment {
   email?: string;
   address: string;
   hours: string;
-  servicesCount: number;
   category: string;
   overview?: string;
   divisions?: DepartmentDivision[];

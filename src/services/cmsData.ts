@@ -407,7 +407,6 @@ function mapDepartmentDoc(
       email: String(d.email || 'mc311@montgomerycountymd.gov'),
       address: String(d.address || '101 Monroe Street, Rockville, MD 20850'),
       hours: String(d.hours || 'Mon–Fri, 8:30 AM – 5:00 PM'),
-      servicesCount: Number(d.servicesCount || 0),
       category: String(d.category || 'Operations'),
     }),
     id,
@@ -419,7 +418,6 @@ function mapDepartmentDoc(
     email: String(d.email || base?.email || ''),
     address: String(d.address || base?.address || ''),
     hours: String(d.hours || base?.hours || ''),
-    servicesCount: Number(d.servicesCount ?? base?.servicesCount ?? 0),
     category: String(d.category || base?.category || 'Operations'),
     overview: d.overview ? String(d.overview) : base?.overview,
     accessibilityNote: d.accessibilityNote ? String(d.accessibilityNote) : base?.accessibilityNote,
@@ -807,7 +805,7 @@ export async function saveDepartmentToDatabase(
     email: clip(draft.email, 160, 'mc311@montgomerycountymd.gov'),
     address: clip(draft.address, 240, '101 Monroe Street, Rockville, MD 20850'),
     hours: clip(draft.hours, 160, 'Mon–Fri, 8:30 AM – 5:00 PM'),
-    servicesCount: Math.max(0, Math.min(500, Number(draft.servicesCount) || 0)),
+    servicesCount: 0, // The database still requires this column. The site no longer shows it.
     category: clip(draft.category, 80, 'Operations'),
     overview: clip(draft.overview, 1600, ''),
     accessibilityNote: clip(draft.accessibilityNote, 400, ''),
@@ -826,170 +824,6 @@ export async function saveDepartmentToDatabase(
     handleDataError(err, existsInDb ? OperationType.UPDATE : OperationType.CREATE, `cms_departments/${id}`);
   }
   await writeRevision(actor, 'department', id, editableFields.name, status);
-}
-
-/**
- * Explicit admin-only starter seed writing <= 9 starter content documents (+1 revision = 10 writes max)
- * so the database is never auto-seeded on mount and stays well within daily write quotas.
- */
-export async function seedStarterCountyContent(
-  defaults: CMSContentStore,
-  actor: EditorActor,
-): Promise<number> {
-  const writes: DataWrite[] = [];
-  let count = 0;
-
-  const name = clip(actor.displayName, 120, 'Site Admin');
-
-  for (const a of defaults.alerts.slice(0, 1)) {
-    const id = sanitizeId(a.id, 128, 'alert');
-    writes.push({
-      op: 'create',
-      collection: 'cms_alerts',
-      id,
-      data: {
-        level: a.level,
-        title: clip(a.title, 200),
-        detail: clip(a.detail, 600),
-        effectiveDate: clip(a.effectiveDate, 60),
-        actionText: clip(a.actionText, 80),
-        targetSection: clip(a.targetSection, 120),
-        status: 'published',
-        updatedByName: name,
-      },
-    });
-    count++;
-  }
-
-  for (const n of defaults.news.slice(0, 2)) {
-    const id = sanitizeId(n.id, 128, 'news');
-    writes.push({
-      op: 'create',
-      collection: 'cms_news',
-      id,
-      data: {
-        departmentId: 'pio',
-        title: clip(n.title, 220),
-        deck: clip(n.deck, 500),
-        body: clipList(n.body, 30, 1200),
-        category: clip(n.category, 80),
-        date: clip(n.date, 60),
-        readTime: clip(n.readTime, 40),
-        department: clip(n.department, 80),
-        imageAlt: clip(n.imageAlt, 300),
-        featured: Boolean(n.featured),
-        status: 'published',
-        updatedByName: name,
-      },
-    });
-    count++;
-  }
-
-  for (const e of defaults.events.slice(0, 2)) {
-    const id = sanitizeId(e.id, 128, 'evt');
-    writes.push({
-      op: 'create',
-      collection: 'cms_events',
-      id,
-      data: {
-        departmentId: 'pio',
-        title: clip(e.title, 220),
-        dateDisplay: clip(e.dateDisplay, 60),
-        isoStart: clip(e.isoStart, 32),
-        isoEnd: clip(e.isoEnd, 32),
-        timeDisplay: clip(e.timeDisplay, 60),
-        location: clip(e.location, 240),
-        category: e.category,
-        categoryLabel: clip(e.categoryLabel, 60),
-        summary: clip(e.summary, 800),
-        accessibility: clip(e.accessibility, 300),
-        status: 'published',
-        updatedByName: name,
-      },
-    });
-    count++;
-  }
-
-  for (const s of defaults.services.slice(0, 2)) {
-    const id = sanitizeId(s.id, 128, 'svc');
-    writes.push({
-      op: 'create',
-      collection: 'cms_services',
-      id,
-      data: {
-        departmentId: sanitizeId(s.departmentId, 64, 'pio'),
-        title: clip(s.title, 180),
-        shortDesc: clip(s.shortDesc, 300),
-        category: s.category,
-        categoryLabel: clip(s.categoryLabel, 80),
-        departmentName: clip(s.departmentName, 120),
-        estimatedTime: clip(s.estimatedTime, 80),
-        fee: clip(s.fee, 120),
-        summary: clip(s.summary, 1200),
-        steps: clipList(s.steps, 20, 300),
-        requiredDocs: clipList(s.requiredDocs, 20, 200),
-        phone: clip(s.phone, 60),
-        tty: clip(s.tty, 60, '711'),
-        hours: clip(s.hours, 120),
-        onlineAvailable: Boolean(s.onlineAvailable),
-        actionLabel: clip(s.actionLabel, 80),
-        keywords: clipList(s.keywords, 30, 80),
-        mc311Topic: clip(s.mc311Topic, 120),
-        status: 'published',
-        updatedByName: name,
-      },
-    });
-    count++;
-  }
-
-  for (const d of defaults.departments.slice(0, 2)) {
-    const id = sanitizeId(d.id, 64, 'dept');
-    writes.push({
-      op: 'create',
-      collection: 'cms_departments',
-      id,
-      data: {
-        name: clip(d.name, 160),
-        abbreviation: clip(d.abbreviation, 32),
-        mission: clip(d.mission, 500),
-        phone: clip(d.phone, 80),
-        tty: clip(d.tty, 80),
-        email: clip(d.email, 160),
-        address: clip(d.address, 240),
-        hours: clip(d.hours, 160),
-        servicesCount: Math.max(0, Math.min(500, d.servicesCount)),
-        category: clip(d.category, 80),
-        overview: clip(d.overview, 1600),
-        accessibilityNote: clip(d.accessibilityNote, 400),
-        languagesNote: clip(d.languagesNote, 400),
-        responseNote: clip(d.responseNote, 400),
-        status: 'published',
-        updatedByName: name,
-      },
-    });
-    count++;
-  }
-
-  const revId = sanitizeId(`rev-seed-${Date.now()}`);
-  writes.push({
-    op: 'create',
-    collection: 'cms_revisions',
-    id: revId,
-    data: {
-      editorName: name,
-      contentType: 'seed',
-      docId: 'starter-pack',
-      title: `Seeded ${count} starter county records`,
-      action: 'Initialized CMS database',
-    },
-  });
-
-  try {
-    await commitWrites(writes);
-  } catch (err) {
-    handleDataError(err, OperationType.WRITE, 'cms_starter_seed');
-  }
-  return count;
 }
 
 // -----------------------------------------------------------------------------

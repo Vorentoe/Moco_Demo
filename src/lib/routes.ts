@@ -5,6 +5,7 @@
  * Keys are stored in CMS records, so they stay as they are; residents only see the address,
  * such as `/housing` or `/departments/dot`. Old `#housing` links keep working.
  */
+import { DEPARTMENT_IDS } from '../data/departmentIds.ts';
 import { RESIDENT_PATHS } from '../data/residentPages.ts';
 
 const PAGE_PATHS: Record<string, string> = {
@@ -86,7 +87,9 @@ export function locationToRoute(loc: { pathname: string; search?: string; hash?:
 
 /** Whether the site has a page at this path. */
 export function isPagePath(pathname: string): boolean {
-  return locationToRoute({ pathname }) !== NOT_FOUND_ROUTE;
+  const route = locationToRoute({ pathname });
+  if (route.startsWith('#department/')) return DEPARTMENT_IDS.has(route.slice('#department/'.length));
+  return route !== NOT_FOUND_ROUTE;
 }
 
 /** Turns what staff may type as a link target, `/housing` or `#housing`, into a route key. */

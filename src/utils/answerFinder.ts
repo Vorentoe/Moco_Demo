@@ -453,7 +453,7 @@ function buildIndex(): SearchIndex {
       id: 'bus-fare',
       title: 'How much is the bus?',
       answer:
-        'Ride On, Flex and Flash buses are free for everyone, with no card needed. Metrobus and Metrorail charge a fare, so bring a SmarTrip card if you transfer. Youth, seniors 65+ and riders with disabilities can ride select Metrobus routes free with an eligible SmarTrip card.',
+        'Ride On, Flex and Flash buses are free for everyone, with no card needed. Metrobus and Metrorail charge a fare, so bring a SmarTrip card if you transfer. Youth, seniors 65+ and riders with disabilities can ride select Metrobus routes free by tapping an eligible SmarTrip card.',
       sourceLabel: 'Transportation · Bus Fares',
       actionLabel: 'Open Transportation page',
       searchText: 'bus fare cost price pay free pass ticket ride flash flex metro metrobus metrorail train smartrip card',

@@ -118,7 +118,7 @@ export function TransitHubPage({
     {
       title: 'Ride On Bus, Flex & Call-n-Ride',
       meta: '80+ routes · Accessible low-floor fleet',
-      desc: 'Every Ride On bus is wheelchair accessible with kneeling ramps and audio-visual stop announcements. Ride On, Flex, and Flash are free for everyone, with no card needed. Metrobus still charges a fare, but youth, seniors 65+, and riders with disabilities can ride select Metrobus routes free with an eligible SmarTrip card.',
+      desc: 'Every Ride On bus is wheelchair accessible with kneeling ramps and audio-visual stop announcements. Ride On, Flex, and Flash are free for everyone, with no card needed. Metrobus still charges a fare, but youth, seniors 65+, and riders with disabilities can ride select Metrobus routes free by tapping an eligible SmarTrip card.',
       image: COUNTY_MEDIA_MAP.transitBus.src,
       imageAlt: COUNTY_MEDIA_MAP.transitBus.defaultAlt,
       actionLabel: 'Ask about SmarTrip cards or Call-n-Ride',

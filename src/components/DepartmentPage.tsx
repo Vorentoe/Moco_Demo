@@ -227,10 +227,7 @@ export function DepartmentPage({
               ) : (
                 <div className="flex-1 surface-canvas border border-hairline rounded-xl p-6 flex flex-col justify-between gap-5">
                   <div>
-                    <p className="text-xs font-medium text-muted-ink">Department at a glance</p>
-                    <p className="mt-1.5 font-display text-2xl font-semibold text-primary-ink tabular-nums">
-                      {department.servicesCount} public services
-                    </p>
+                    <p className="font-display text-xl font-semibold text-primary-ink">Department at a glance</p>
                     <p className="mt-2 text-sm text-secondary-ink leading-relaxed">
                       {department.responseNote || 'Support is available by phone, TTY, or MC311.'}
                     </p>

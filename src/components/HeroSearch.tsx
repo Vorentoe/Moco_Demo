@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Bus,
+  ExternalLink,
   Loader2,
   Phone,
   Recycle,
@@ -170,7 +171,9 @@ export function HeroSearch({
     return q.length < 4 ? [] : findQuickAnswers(q, 8);
   }, [query]);
   const benefitAnswers = quickAnswers.filter(isBenefitAnswer);
-  const otherAnswers = quickAnswers.filter((a) => !isBenefitAnswer(a));
+  // When a county topic fits best, this site has no page for it and a quick answer would be off topic.
+  const otherAnswers =
+    directMatches[0]?.doc.type === 'mc311' ? [] : quickAnswers.filter((a) => !isBenefitAnswer(a));
 
   const openDocument = (doc: UnifiedSearchDocument) => {
     setOpen(false);
@@ -180,6 +183,8 @@ export function HeroSearch({
       onSelectDepartment(doc.target.departmentId);
     } else if (doc.target.kind === 'document') {
       onNavigate(`#search?type=document&q=${encodeURIComponent(doc.title)}`);
+    } else if (doc.target.kind === 'external') {
+      window.open(doc.target.url, '_blank', 'noopener,noreferrer');
     } else {
       onNavigate(doc.target.hash);
     }
@@ -420,7 +425,7 @@ export function HeroSearch({
                     <p className="text-xs font-medium text-secondary-ink">
                       {isCurrentAiMatch
                         ? `AI + site results for “${submittedQuery}”`
-                        : 'Matching content on this site — press Enter for a summary'}
+                        : 'Matching results — press Enter for a summary'}
                     </p>
                     <button
                       type="button"
@@ -559,7 +564,7 @@ export function HeroSearch({
                       <>
                         <div className="px-4 pt-3 pb-1.5 flex items-center justify-between gap-2">
                           <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-ink">
-                            Matching content on this site ({displayedMatches.length})
+                            Matching results ({displayedMatches.length})
                           </p>
                           {!isCurrentAiMatch && (
                             <button
@@ -606,14 +611,27 @@ export function HeroSearch({
                                   <p className="text-sm font-semibold text-primary-ink truncate mt-0.5">
                                     {doc.title}
                                   </p>
-                                  <p className="text-xs text-secondary-ink mt-0.5 line-clamp-1">
+                                  <p
+                                    // Never cut off a phone number.
+                                    className={`text-xs text-secondary-ink mt-0.5 ${doc.mc311 ? '' : 'line-clamp-1'}`}
+                                  >
                                     {doc.summary}
                                   </p>
                                 </div>
-                                <ArrowRight
-                                  className="w-4 h-4 text-muted-ink shrink-0"
-                                  aria-hidden="true"
-                                />
+                                {doc.target.kind === 'external' ? (
+                                  <>
+                                    <span className="sr-only">(opens in a new tab)</span>
+                                    <ExternalLink
+                                      className="w-4 h-4 text-muted-ink shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                  </>
+                                ) : (
+                                  <ArrowRight
+                                    className="w-4 h-4 text-muted-ink shrink-0"
+                                    aria-hidden="true"
+                                  />
+                                )}
                               </button>
                             </li>
                           ))}

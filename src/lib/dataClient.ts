@@ -80,6 +80,8 @@ export async function sendFeedback(note: {
 export async function loadMyAccess(): Promise<{
   isAdmin: boolean;
   profile: Record<string, unknown> | null;
+  /** Admins only: whether new feedback is emailed to staff. */
+  feedbackAlerts?: boolean;
 }> {
   return request('/me');
 }

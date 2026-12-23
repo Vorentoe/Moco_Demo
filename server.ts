@@ -7,6 +7,7 @@ import { createFirebaseVerifier } from './server/auth.ts';
 import { createCollectionDayRouter } from './server/collectionDay.ts';
 import { createDataRouter } from './server/dataApi.ts';
 import { createPool } from './server/db.ts';
+import { createFeedbackAlerts } from './server/feedbackAlerts.ts';
 import { createWeatherAlertsRouter } from './server/weatherAlerts.ts';
 import { safeHref, todayLine, verifiedPhone } from './src/utils/aiReplyChecks.ts';
 
@@ -254,6 +255,7 @@ async function startServer() {
     createDataRouter({
       pool: databaseUrl ? createPool(databaseUrl) : null,
       verifyToken: createFirebaseVerifier(projectId),
+      alerts: createFeedbackAlerts(process.env),
     }),
   );
 

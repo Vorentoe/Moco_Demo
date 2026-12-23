@@ -11,6 +11,8 @@ import { contactHref, type FeedbackStatus } from '../utils/feedback';
 interface CMSFeedbackInboxProps {
   items: FeedbackRecord[];
   loading: boolean;
+  /** Whether the server emails staff about new notes. */
+  emailAlerts: boolean;
   staffName: string;
   onReload: () => Promise<void>;
   onFlash: (msg: string) => void;
@@ -24,7 +26,7 @@ const STATUS_LABELS: Record<FeedbackStatus, string> = {
 };
 const LANGUAGE_LABELS: Record<string, string> = { en: 'English', es: 'Spanish', fr: 'French', zh: 'Chinese' };
 
-export function CMSFeedbackInbox({ items, loading, staffName, onReload, onFlash, onError }: CMSFeedbackInboxProps) {
+export function CMSFeedbackInbox({ items, loading, emailAlerts, staffName, onReload, onFlash, onError }: CMSFeedbackInboxProps) {
   const [showDone, setShowDone] = useState(false);
   const open = items.filter((item) => item.status !== 'done');
   const shown = showDone ? items.filter((item) => item.status === 'done') : open;
@@ -36,7 +38,12 @@ export function CMSFeedbackInbox({ items, loading, staffName, onReload, onFlash,
           <h2 className="font-display text-2xl font-semibold text-primary-ink">Resident feedback</h2>
           <p className="mt-1 text-sm text-secondary-ink leading-relaxed">
             Notes sent from the bottom of each page. Only site admins can see them, because they can include
-            contact details. No email is sent when a note arrives, so check here regularly.
+            contact details.{' '}
+            {loading
+              ? ''
+              : emailAlerts
+                ? 'Email alerts are on.'
+                : 'Email alerts are off, so check here regularly.'}
           </p>
         </div>
         <button
@@ -92,7 +99,7 @@ function FeedbackCard({
   onReload,
   onFlash,
   onError,
-}: Omit<CMSFeedbackInboxProps, 'items' | 'loading'> & { item: FeedbackRecord }) {
+}: Omit<CMSFeedbackInboxProps, 'items' | 'loading' | 'emailAlerts'> & { item: FeedbackRecord }) {
   const [status, setStatus] = useState(item.status);
   const [note, setNote] = useState(item.staffNote);
   const [busy, setBusy] = useState(false);

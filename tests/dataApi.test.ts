@@ -28,6 +28,7 @@ const people: Record<string, Identity> = {
 };
 
 let server: Server;
+let alertCount = 0;
 let base = '';
 
 async function call(who: string | null, path: string, body?: unknown) {
@@ -73,6 +74,7 @@ before(async () => {
       if (!people[token]) throw new Error('bad token');
       return people[token];
     },
+    alerts: { configured: true, noteArrived: () => { alertCount += 1; } },
   }));
   server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
@@ -325,6 +327,9 @@ test('residents can send feedback, and only admins can read or manage it', async
     assert.equal((await call(who, '/page_feedback?all=1')).status, 403, String(who));
     assert.equal((await call(who, '/page_feedback')).status, 403, String(who));
   }
+  assert.equal(alertCount, 2, 'staff are told about saved notes only');
+  assert.equal((await call('boss', '/me')).body.feedbackAlerts, true);
+  assert.equal((await call('central', '/me')).body.feedbackAlerts, undefined);
   const { records } = (await call('boss', '/page_feedback?all=1')).body;
   assert.equal(records.length, 2);
   const first = records.find((r: any) => r.contact);

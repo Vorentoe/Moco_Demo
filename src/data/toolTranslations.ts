@@ -1,11 +1,19 @@
 import type { LanguageCode } from '../types/county';
+import { BUSINESS_TEXT } from './topicText/business.ts';
+import { GOVERNMENT_TEXT } from './topicText/government.ts';
+import { HHS_TEXT } from './topicText/hhs.ts';
+import { PARKS_TEXT } from './topicText/parks.ts';
+import type { TextTable } from './topicText/row.ts';
+import { SHARED_TOPIC_TEXT } from './topicText/shared.ts';
+import { TRANSIT_TEXT } from './topicText/transit.ts';
+import { VOTING_TEXT } from './topicText/voting.ts';
 
 /**
- * Housing page and benefits tools: English wording mapped to [Spanish, French, Chinese].
+ * Topic pages and their tools: English wording mapped to [Spanish, French, Chinese].
  * `tr` only accepts wording listed here, so a new English string cannot ship untranslated.
  * Drafted Dec 23, 2026 without a professional translator. Have a native speaker check it before launch.
  */
-const TEXT = {
+const HOUSING_AND_TOOLS_TEXT = {
   // Shared
   Home: ['Inicio', 'Accueil', '首页'],
   'Back to home': ['Volver al inicio', 'Retour à l’accueil', '返回首页'],
@@ -400,12 +408,32 @@ const TEXT = {
   'effective Feb 1, 2026': ['vigentes desde el 1 de febrero de 2026', 'en vigueur depuis le 1er février 2026', '自 2026 年 2 月 1 日起生效'],
   'July 1, 2026 to June 30, 2027': ['1 de julio de 2026 al 30 de junio de 2027', 'du 1er juillet 2026 au 30 juin 2027', '2026 年 7 月 1 日至 2027 年 6 月 30 日'],
   'May 29, 2026 to June 30, 2027': ['29 de mayo de 2026 al 30 de junio de 2027', 'du 29 mai 2026 au 30 juin 2027', '2026 年 5 月 29 日至 2027 年 6 月 30 日'],
-} satisfies Record<string, [es: string, fr: string, zh: string]>;
+} satisfies TextTable;
+
+/** Each table on its own, so a test can check that no wording is listed twice. */
+export const TEXT_TABLES: Record<string, TextTable> = {
+  HOUSING_AND_TOOLS_TEXT, SHARED_TOPIC_TEXT, BUSINESS_TEXT, GOVERNMENT_TEXT, HHS_TEXT, PARKS_TEXT, TRANSIT_TEXT, VOTING_TEXT,
+};
+
+const TEXT = {
+  ...HOUSING_AND_TOOLS_TEXT,
+  ...SHARED_TOPIC_TEXT,
+  ...BUSINESS_TEXT,
+  ...GOVERNMENT_TEXT,
+  ...HHS_TEXT,
+  ...PARKS_TEXT,
+  ...TRANSIT_TEXT,
+  ...VOTING_TEXT,
+};
 
 export type ToolText = keyof typeof TEXT;
 export const TOOL_TEXT: Record<string, string[]> = TEXT;
 
 const COLUMN: Record<Exclude<LanguageCode, 'en'>, number> = { es: 0, fr: 1, zh: 2 };
+
+export function hasToolText(english: string): boolean {
+  return Object.hasOwn(TOOL_TEXT, english);
+}
 
 /** Wording that comes from data files. Falls back to English; the tests check that none is missing. */
 export function translateToolText(language: LanguageCode, english: string): string {

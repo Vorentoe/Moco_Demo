@@ -154,16 +154,27 @@ html.readable-spacing .font-display {
 }
 
 @container site-header (min-width: 62rem) {
-  html:not(:lang(fr)) .site-nav {
+  html:not(:lang(fr), :lang(es)) .site-nav {
     display: flex;
   }
 
-  html:not(:lang(fr)) .site-menu-button {
+  html:not(:lang(fr), :lang(es)) .site-menu-button {
     display: none;
   }
 }
 
-@container site-header (min-width: 68rem) {
+/* Spanish and French labels are longer. */
+@container site-header (min-width: 64rem) {
+  html:lang(es) .site-nav {
+    display: flex;
+  }
+
+  html:lang(es) .site-menu-button {
+    display: none;
+  }
+}
+
+@container site-header (min-width: 70rem) {
   .site-nav {
     display: flex;
   }
@@ -174,6 +185,21 @@ html.readable-spacing .font-display {
 }
 
 @container site-header (min-width: 78rem) {
+  html:not(:lang(fr)) .site-nav {
+    gap: 0.375rem;
+  }
+
+  html:not(:lang(fr)) .site-nav-link {
+    padding-inline: 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  html:not(:lang(fr)) .site-nav-search-label {
+    display: inline;
+  }
+}
+
+@container site-header (min-width: 82rem) {
   .site-nav {
     gap: 0.375rem;
   }

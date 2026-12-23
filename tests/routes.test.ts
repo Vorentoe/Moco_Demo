@@ -116,7 +116,9 @@ test('the server sends stored redirects and keeps working when the database fail
     const app = express();
     app.use(createRedirects(db));
     app.use((_req, res) => void res.send('page'));
-    const server = app.listen(0);
+    // Not every address: another local app could hold the same port on 127.0.0.1 and answer instead.
+    const server = app.listen(0, '127.0.0.1');
+    await new Promise((r) => server.once('listening', r));
     try {
       const { port } = server.address() as AddressInfo;
       const res = await fetch(`http://127.0.0.1:${port}${path}`, { redirect: 'manual', method });

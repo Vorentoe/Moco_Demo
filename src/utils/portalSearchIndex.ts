@@ -9,7 +9,8 @@ import type {
 import type { Mc311Topic } from '../data/mc311Topics';
 import { buildMc311Documents, scoreMc311Topic } from './mc311Search';
 import { COUNTY_HOLIDAYS } from '../data/countyHolidays.ts';
-import { HOLIDAY_PAGE, RESIDENT_COLLECTIONS, RESIDENT_PAGES } from '../data/residentPages.ts';
+import { REPORT_PROBLEMS } from '../data/mc311Requests.ts';
+import { HOLIDAY_PAGE, REPORT_PAGE, RESIDENT_COLLECTIONS, RESIDENT_PAGES } from '../data/residentPages.ts';
 import { dropForeignFiller, foldForSearch, translateSearch, type TranslatedSearch } from './searchTerms';
 
 export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 'event' | 'hub' | 'alert' | 'mc311';
@@ -245,6 +246,22 @@ export function buildUnifiedSearchIndex(input: {
     audiences: ['residents'],
     searchText: `${HOLIDAY_PAGE.title} ${HOLIDAY_PAGE.summary} holidays closures ${holidayNames}`.toLowerCase(),
     target: { kind: 'route', hash: `#${HOLIDAY_PAGE.path}` },
+  });
+
+  docs.push({
+    id: `page-${REPORT_PAGE.path}`,
+    type: 'hub',
+    typeLabel: 'Page',
+    title: REPORT_PAGE.title,
+    summary: REPORT_PAGE.summary,
+    departmentId: 'mc311',
+    departmentName: 'MC311 Customer Service Center',
+    metaLine: 'Page',
+    sortDate: 20261223,
+    onlineAvailable: true,
+    audiences: ['residents'],
+    searchText: `${REPORT_PAGE.title} ${REPORT_PAGE.summary} ${REPORT_PROBLEMS.map((p) => p.label).join(' ')}`.toLowerCase(),
+    target: { kind: 'route', hash: `#${REPORT_PAGE.path}` },
   });
 
   for (const page of [...RESIDENT_COLLECTIONS, ...RESIDENT_PAGES]) {

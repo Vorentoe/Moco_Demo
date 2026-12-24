@@ -6,8 +6,8 @@
  * businesses inside a route still show a day. Callers must say so.
  * Addresses are sent in POST bodies and are never logged or stored.
  */
-import { Router } from 'express';
-import type { CollectionLookupResult, Weekday } from '../src/types/county.ts';
+import { Router, type RequestHandler } from 'express';
+import type { CollectionLookupResult, PlaceLookupResult, Weekday } from '../src/types/county.ts';
 
 const GEOCODER =
   'https://gis3.montgomerycountymd.gov/arcgis/rest/services/geocode/Composite_Locator/GeocodeServer/findAddressCandidates';
@@ -102,10 +102,15 @@ function homeKey(address: string): string {
 
 const tidy = (value: string) => value.replace(/\s+/g, ' ').trim();
 
-export async function lookUpCollection(input: string, fetchImpl: Fetch = fetch): Promise<CollectionLookupResult> {
-  const query = tidy(input.replace(/(?:\b(?:apt|apartment|unit|suite|ste)\b\.?|#)\s*[\w-]+/gi, ' '));
-  if (!/^\d+\S*\s+\S/.test(query)) return { status: 'not_found' };
+const withoutUnit = (input: string) =>
+  tidy(input.replace(/(?:\b(?:apt|apartment|unit|suite|ste)\b\.?|#)\s*[\w-]+/gi, ' '));
 
+/** One clear match, a list to choose from, or nothing. `accepts` decides which kinds of place count. */
+async function findPlace(
+  query: string,
+  accepts: RegExp,
+  fetchImpl: Fetch,
+): Promise<{ match: Candidate } | Extract<PlaceLookupResult, { status: 'choose' | 'not_found' }>> {
   const { candidates = [] } = await askCounty<{ candidates?: Candidate[] }>(fetchImpl, GEOCODER, {
     SingleLine: query,
     outSR: '4326',
@@ -113,7 +118,7 @@ export async function lookUpCollection(input: string, fetchImpl: Fetch = fetch):
   });
   const matches = new Map<string, Candidate>();
   for (const c of [...candidates].sort((a, b) => b.score - a.score)) {
-    if (c.score >= 80 && /^\d/.test(c.address) && !matches.has(homeKey(c.address))) matches.set(homeKey(c.address), c);
+    if (c.score >= 80 && accepts.test(c.address) && !matches.has(homeKey(c.address))) matches.set(homeKey(c.address), c);
   }
   const ranked = [...matches.values()];
   if (ranked.length === 0) return { status: 'not_found' };
@@ -123,7 +128,30 @@ export async function lookUpCollection(input: string, fetchImpl: Fetch = fetch):
     matches.get(homeKey(query)) ??
     (perfect.length === 1 ? perfect[0] : undefined);
   // Neighbors can have different days, so ask instead of picking the closest match.
-  if (!match) return { status: 'choose', options: (perfect.length ? perfect : ranked).slice(0, 5).map((c) => c.address) };
+  return match
+    ? { match }
+    : { status: 'choose', options: (perfect.length ? perfect : ranked).slice(0, 5).map((c) => c.address) };
+}
+
+const townFrom = (areas: string[]) => areas.map((a) => TOWNS[a.toUpperCase()]).find(Boolean);
+
+/** Finds an address or a street corner, and the city or town it is in, if any. */
+export async function lookUpPlace(input: string, fetchImpl: Fetch = fetch): Promise<PlaceLookupResult> {
+  const query = withoutUnit(input);
+  if (!/[a-z]/i.test(query)) return { status: 'not_found' };
+  // A street name alone matches somewhere along the street, which would send a crew to the wrong spot.
+  const found = await findPlace(query, /^\d|&/, fetchImpl);
+  if ('status' in found) return found;
+  const areas = await attributesAt(fetchImpl, MUNICIPALITIES, found.match.location, 'AREA_NAME');
+  return { status: 'found', address: found.match.address, town: townFrom(areas)?.name ?? null };
+}
+
+export async function lookUpCollection(input: string, fetchImpl: Fetch = fetch): Promise<CollectionLookupResult> {
+  const query = withoutUnit(input);
+  if (!/^\d+\S*\s+\S/.test(query)) return { status: 'not_found' };
+  const found = await findPlace(query, /^\d/, fetchImpl);
+  if ('status' in found) return found;
+  const { match } = found;
 
   const [recycling, trash, areas] = await Promise.all([
     attributesAt(fetchImpl, RECYCLING_LAYER, match.location, 'DAYS'),
@@ -134,40 +162,46 @@ export async function lookUpCollection(input: string, fetchImpl: Fetch = fetch):
   const trashDay = toDay(trash);
   if (recyclingDay || trashDay) return { status: 'county', address: match.address, recyclingDay, trashDay };
 
-  const town = areas.map((a) => TOWNS[a.toUpperCase()]).find(Boolean);
+  const town = townFrom(areas);
   return town
     ? { status: 'town', address: match.address, town: town.name, url: town.url }
     : { status: 'no_service', address: match.address };
 }
 
+/** POST / looks up pickup days; POST /place finds an address or corner. They share one limit. */
 export function createCollectionDayRouter(fetchImpl: Fetch = fetch) {
   const router = Router();
   let windowStart = 0;
   let count = 0;
 
-  router.post('/', async (req, res) => {
-    const address = (req.body as { address?: unknown } | undefined)?.address;
-    if (typeof address !== 'string' || !address.trim() || address.length > 150) {
-      res.status(400).json({ error: 'Enter a street address.' });
-      return;
-    }
-    const now = Date.now();
-    if (now - windowStart > 60_000) {
-      windowStart = now;
-      count = 0;
-    }
-    count += 1;
-    if (count > MAX_LOOKUPS_PER_MINUTE) {
-      res.status(503).json({ error: 'The address lookup is busy.' });
-      return;
-    }
-    try {
-      res.set('Cache-Control', 'no-store').json(await lookUpCollection(address, fetchImpl));
-    } catch (err) {
-      console.error('Collection day lookup failed:', err instanceof Error ? err.message : 'unknown error');
-      res.status(503).json({ error: 'The county map service is not responding.' });
-    }
-  });
+  const answerWith =
+    (lookUp: (address: string, fetchImpl: Fetch) => Promise<unknown>): RequestHandler =>
+    async (req, res) => {
+      const address = (req.body as { address?: unknown } | undefined)?.address;
+      if (typeof address !== 'string' || !address.trim() || address.length > 150) {
+        res.status(400).json({ error: 'Enter a street address.' });
+        return;
+      }
+      const now = Date.now();
+      if (now - windowStart > 60_000) {
+        windowStart = now;
+        count = 0;
+      }
+      count += 1;
+      if (count > MAX_LOOKUPS_PER_MINUTE) {
+        res.status(503).json({ error: 'The address lookup is busy.' });
+        return;
+      }
+      try {
+        res.set('Cache-Control', 'no-store').json(await lookUp(address, fetchImpl));
+      } catch (err) {
+        console.error('Address lookup failed:', err instanceof Error ? err.message : 'unknown error');
+        res.status(503).json({ error: 'The county map service is not responding.' });
+      }
+    };
+
+  router.post('/', answerWith(lookUpCollection));
+  router.post('/place', answerWith(lookUpPlace));
 
   return router;
 }

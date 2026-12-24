@@ -53,7 +53,7 @@ import {
   routeToPath,
   toRoute,
 } from './lib/routes';
-import { HOLIDAY_PAGE, RESIDENT_COLLECTIONS, RESIDENT_PAGES } from './data/residentPages';
+import { HOLIDAY_PAGE, REPORT_PAGE, RESIDENT_COLLECTIONS, RESIDENT_PAGES } from './data/residentPages';
 import { buildAllEditablePages, type EditablePortalPage } from './lib/portalPages';
 import { WixPageEditorBar, type WixViewportMode } from './components/WixPageEditorBar';
 import { WixInspectorPanel, type WixInspectorTab } from './components/WixInspectorPanel';
@@ -88,6 +88,7 @@ import { CountyAssistant } from './components/CountyAssistant';
 import { SearchPage } from './components/SearchPage';
 import { translateToolText } from './data/toolTranslations';
 import { HolidaysPage } from './components/HolidaysPage';
+import { ReportProblemPage } from './components/ReportProblemPage';
 import { ResidentCollectionView, ResidentPageView } from './components/ResidentPageView';
 import { NotFoundPage } from './components/NotFoundPage';
 import { CivicPolicyModal, type CivicPolicyType } from './components/CivicPolicyModal';
@@ -1447,11 +1448,13 @@ export default function App() {
   const residentPage = RESIDENT_PAGES.find((p) => p.path === residentPath);
 
   const holidayPageActive = residentPath === HOLIDAY_PAGE.path;
+  const reportPageActive = residentPath === REPORT_PAGE.path;
 
   const currentPageMeta = useMemo(() => {
-    if (holidayPageActive) {
-      const title = translateToolText(prefs.language, HOLIDAY_PAGE.title);
-      return { key: `page:${HOLIDAY_PAGE.path}`, label: title, title: `${title} | Montgomery County, MD` };
+    if (holidayPageActive || reportPageActive) {
+      const page = holidayPageActive ? HOLIDAY_PAGE : REPORT_PAGE;
+      const title = translateToolText(prefs.language, page.title);
+      return { key: `page:${page.path}`, label: title, title: `${title} | Montgomery County, MD` };
     }
     const resident = residentPage ?? residentCollection;
     if (resident) {
@@ -1831,6 +1834,7 @@ export default function App() {
           alertsPageActive ||
           housingPageActive ||
           holidayPageActive ||
+          reportPageActive ||
           hhsPageActive ||
           businessPageActive ||
           governmentPageActive ||
@@ -1881,6 +1885,8 @@ export default function App() {
                 />
               ) : holidayPageActive ? (
                 <HolidaysPage t={t} language={prefs.language} onNavigate={handleNavigate} />
+              ) : reportPageActive ? (
+                <ReportProblemPage t={t} language={prefs.language} onNavigate={handleNavigate} />
               ) : residentPage ? (
                 <ResidentPageView key={residentPage.path} page={residentPage} onNavigate={handleNavigate} />
               ) : residentCollection ? (
@@ -2038,6 +2044,7 @@ export default function App() {
                   onEditHero={handleFocusHeroInspector}
                   onGoHome={() => handleNavigate('#top')}
                   onOpenDepartment={handleSelectDepartment}
+                  onNavigate={handleNavigate}
                 />
               ) : activeDepartmentId ? (
                 (() => {

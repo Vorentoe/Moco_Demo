@@ -13,10 +13,11 @@ import {
 import type { CountyService, LanguageCode } from '../types/county';
 import type { CMSHubMedia, CMSPageHeroOverride } from '../types/cms';
 import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
+import { REPORT_PAGE } from '../data/residentPages';
 import { toolTranslator, translateToolText, type ToolText } from '../data/toolTranslations';
 import { AccessibleImage } from './AccessibleImage';
 import { DataText } from './DataText';
-import { ResidentCollectionLinks } from './ResidentPageView';
+import { InternalLink, ResidentCollectionLinks } from './ResidentPageView';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface TransitHubPageProps {
@@ -242,13 +243,13 @@ export function TransitHubPage({
               </dl>
 
               <div className="pt-2 flex flex-wrap gap-3">
-                <button
-                  type="button"
-                  onClick={() => onOpenMC311('Pothole or Road Repair')}
-                  className="btn-civic-primary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+                <InternalLink
+                  to={`#${REPORT_PAGE.path}`}
+                  onNavigate={onNavigate}
+                  className="btn-civic-primary min-h-[46px] px-5 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center"
                 >
-                  <span>{tr('Report a road issue')}</span>
-                </button>
+                  {tr('Report a road issue')}
+                </InternalLink>
                 <button
                   type="button"
                   onClick={() => onOpenDepartment('dot')}

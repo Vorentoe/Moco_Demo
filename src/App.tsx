@@ -1458,11 +1458,8 @@ export default function App() {
     }
     const resident = residentPage ?? residentCollection;
     if (resident) {
-      return {
-        key: `page:${resident.path}`,
-        label: resident.title,
-        title: `${resident.title} | Montgomery County, MD`,
-      };
+      const title = resident.kind === 'guide' ? translateToolText(prefs.language, resident.title) : resident.title;
+      return { key: `page:${resident.path}`, label: title, title: `${title} | Montgomery County, MD` };
     }
     if (notFound) {
       return { key: 'not-found', label: 'Page not found', title: 'Page not found | Montgomery County, MD' };
@@ -1840,7 +1837,8 @@ export default function App() {
           governmentPageActive ||
           transitPageActive ||
           parksRecPageActive ||
-          votingPageActive;
+          votingPageActive ||
+          residentPage?.kind === 'guide';
         const isEnglishOnlyPage = !isTranslatedPage;
 
         const stageWidthClass = isLiveWixStage
@@ -1888,7 +1886,13 @@ export default function App() {
               ) : reportPageActive ? (
                 <ReportProblemPage t={t} language={prefs.language} onNavigate={handleNavigate} />
               ) : residentPage ? (
-                <ResidentPageView key={residentPage.path} page={residentPage} onNavigate={handleNavigate} />
+                <ResidentPageView
+                  key={residentPage.path}
+                  page={residentPage}
+                  t={t}
+                  language={prefs.language}
+                  onNavigate={handleNavigate}
+                />
               ) : residentCollection ? (
                 <ResidentCollectionView
                   key={residentCollection.path}

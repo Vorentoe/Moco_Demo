@@ -18,6 +18,8 @@ export type SearchResultType = 'service' | 'department' | 'document' | 'news' | 
 export type SearchAudienceFilter = 'all' | 'online' | 'residents' | 'business';
 
 export interface UnifiedSearchDocument {
+  /** Below 1 ranks a page under others that match as well. */
+  weight?: number;
   id: string;
   type: SearchResultType;
   typeLabel: string;
@@ -270,15 +272,20 @@ export function buildUnifiedSearchIndex(input: {
         ? `ride on bus ${page.stops.join(' ')}`
         : page.kind === 'parking' && 'address' in page
           ? `parking garage ${page.area} ${page.address}`
-          : '';
+          : 'searchTerms' in page
+            ? page.searchTerms
+            : '';
+    const departmentId = 'departmentId' in page ? page.departmentId : page.kind === 'home-permit' ? 'dps' : 'dot';
     docs.push({
       id: `page-${page.path}`,
+      // A guide covers one task, so the main page on the same subject comes first.
+      weight: 'searchTerms' in page ? 0.6 : undefined,
       type: 'hub',
       typeLabel: 'Page',
       title: page.title,
       summary: page.summary,
-      departmentId: page.kind === 'home-permit' ? 'dps' : 'dot',
-      departmentName: page.kind === 'home-permit' ? 'Permitting Services' : 'Department of Transportation',
+      departmentId,
+      departmentName: input.departments.find((d) => d.id === departmentId)?.name ?? 'Montgomery County',
       metaLine: 'Page',
       sortDate: 20261222,
       onlineAvailable: true,
@@ -670,6 +677,10 @@ export function weakMatchCutoff(topScore: number): number {
 }
 
 export function scoreSearchDocument(doc: UnifiedSearchDocument, query: string): number {
+  return scoreDocument(doc, query) * (doc.weight ?? 1);
+}
+
+function scoreDocument(doc: UnifiedSearchDocument, query: string): number {
   const q = query.trim().toLowerCase();
   if (!q) return doc.type === 'hub' ? 12 : doc.type === 'service' ? 10 : doc.type === 'department' ? 8 : 5;
 

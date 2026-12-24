@@ -67,6 +67,7 @@ const HEALTH = ['医疗补助', '醫療補助', '白卡', 'asistencia médica', 
 const HELP_PAGES = [
   'doc-doc-snap-medicaid-checklist', 'hub-hhs', 'svc-health-assistance', 'dept-dhhs',
   'mc311-apply-for-or-renew-snap-cash-help-or-medicaid', 'mc311-holiday-food-and-gift-help',
+  'page-/health/benefits', 'page-/health/food',
 ];
 
 test('food and health coverage searches find only food and health pages', () => {
@@ -126,6 +127,20 @@ const ENGLISH_FIRST: Record<string, string> = {
 
 test('English searches keep their first result', () => {
   for (const [query, id] of Object.entries(ENGLISH_FIRST)) assert.equal(search(query)[0], id, query);
+});
+
+test('resident guides are found by what people call them', () => {
+  const expected: Record<string, string> = {
+    'tenant rights': 'page-/housing/tenant-rights',
+    'security deposit': 'page-/housing/tenant-rights',
+    'behind on rent': 'page-/housing/rent-help',
+    'food pantry': 'page-/health/food',
+    'permit fees': 'page-/permits/status-inspections-fees',
+    'bus fares': 'page-/ride-on/fares',
+    'citizenship class': 'page-/immigrants',
+    'apply for snap': 'page-/health/benefits',
+  };
+  for (const [query, id] of Object.entries(expected)) assert.ok(search(query).slice(0, 5).includes(id), `${query}: ${search(query).slice(0, 5)}`);
 });
 
 test('unrelated pages that share one common word are left out', () => {

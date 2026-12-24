@@ -40,8 +40,8 @@ export const OFFICIAL_SERVICE_PHONES: Record<string, { label: string; phone: str
 
 /** Walk-in food sites, provider map, hot meals and home delivery. Checked Dec 22, 2026. */
 export const FOOD_ASSISTANCE_LINK: OfficialLink = {
-  label: 'Find food on the county site',
-  url: oldSiteUrl('foodHelp'),
+  label: 'See where to get food',
+  url: '/health/food',
 };
 
 /**
@@ -103,8 +103,8 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
     url: ALERT_MONTGOMERY_URL,
   },
   'gilchrist-center': {
-    label: 'Visit the Gilchrist Center site',
-    url: oldSiteUrl('gilchristCenter'),
+    label: 'See hours, classes and legal help',
+    url: '/immigrants',
   },
   'facility-rental': {
     label: 'Reserve on ActiveMONTGOMERY',

@@ -59,6 +59,7 @@ export function ServiceDetailSheet({
   };
 
   const officialLink = OFFICIAL_SERVICE_LINKS[service.id];
+  const isOnThisSite = officialLink?.url.startsWith('/');
   const officialPhone = OFFICIAL_SERVICE_PHONES[service.id];
   const phoneDigits = service.phone.replace(/[^0-9]/g, '');
   const ttyDigits = service.tty ? service.tty.replace(/[^0-9]/g, '') : '';
@@ -207,13 +208,16 @@ export function ServiceDetailSheet({
           {officialLink && (
             <a
               href={officialLink.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(isOnThisSite ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
               className="btn-civic-primary min-h-[46px] px-4 py-2.5 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2"
             >
               <span>{officialLink.label}</span>
-              <ExternalLink className="w-4 h-4" aria-hidden="true" />
-              <span className="sr-only">(opens in a new tab)</span>
+              {!isOnThisSite && (
+                <>
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                  <span className="sr-only">(opens in a new tab)</span>
+                </>
+              )}
             </a>
           )}
           <div className="flex flex-col sm:flex-row gap-2.5">

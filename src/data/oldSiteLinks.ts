@@ -56,15 +56,15 @@ export const OLD_SITE_LINKS = {
   },
   benefitsOffices: {
     url: `${PAGES}/department-health-human-services/about-us/social-services-office`,
-    step: 'content', replacement: '/health/benefits', owner: 'dhhs',
+    step: 'source', replacement: '/health/benefits', owner: 'dhhs',
   },
   evictionHelp: {
     url: `${PAGES}/department-health-human-services/about-us/services-end-prevent-homelessness/housing-stabilization-services`,
-    step: 'content', replacement: '/housing/rent-help', owner: 'dhhs',
+    step: 'source', replacement: '/housing/rent-help', owner: 'dhhs',
   },
   landlordTenantOffice: {
     url: `${PAGES}/department-housing-community-affairs/information-renters/office-landlord-tenant-affairs`,
-    step: 'content', replacement: '/housing/tenant-rights', owner: 'dhca',
+    step: 'source', replacement: '/housing/tenant-rights', owner: 'dhca',
   },
   libraryLocations: {
     url: `${PAGES}/montgomery-county-public-libraries/library-locations`,
@@ -72,7 +72,7 @@ export const OLD_SITE_LINKS = {
   },
   gilchristCenter: {
     url: `${PAGES}/community-engagement-cluster/gilchrist-immigrant-resource-center`,
-    step: 'content', replacement: '/immigrants', owner: 'gilchrist',
+    step: 'source', replacement: '/immigrants', owner: 'gilchrist',
   },
   businessPermits: {
     url: `${PAGES}/businesses/permits-licenses-regulations`,
@@ -89,7 +89,7 @@ export const OLD_SITE_LINKS = {
   },
   rideOnFares: {
     url: `${PAGES}/department-transportation/ride-montgomery-county/fares-ride`,
-    step: 'content', replacement: '/ride-on/fares', owner: 'dot',
+    step: 'source', replacement: '/ride-on/fares', owner: 'dot',
   },
   rideOnDelays: {
     url: `${PAGES}/department-transportation/ride-montgomery-county/delays-detours-news`,
@@ -130,7 +130,7 @@ export const OLD_SITE_LINKS = {
   },
   permitFees: {
     url: `${PAGES}/department-permitting-services/fees/residential-building-fees`,
-    step: 'content', replacement: '/permits/status-inspections-fees', owner: 'dps',
+    step: 'source', replacement: '/permits/status-inspections-fees', owner: 'dps',
   },
   deckPermitSource: {
     url: `${PAGES}/department-permitting-services/all-permits/residential-permits/residential-decks-permit-process`,

@@ -1,6 +1,7 @@
 import type { LanguageCode } from '../types/county';
 import { BUSINESS_TEXT } from './topicText/business.ts';
 import { GOVERNMENT_TEXT } from './topicText/government.ts';
+import { GUIDE_TEXT } from './topicText/guides.ts';
 import { HHS_TEXT } from './topicText/hhs.ts';
 import { HOLIDAY_TEXT } from './topicText/holidays.ts';
 import { PARKS_TEXT } from './topicText/parks.ts';
@@ -414,7 +415,8 @@ const HOUSING_AND_TOOLS_TEXT = {
 
 /** Each table on its own, so a test can check that no wording is listed twice. */
 export const TEXT_TABLES: Record<string, TextTable> = {
-  HOUSING_AND_TOOLS_TEXT, SHARED_TOPIC_TEXT, BUSINESS_TEXT, GOVERNMENT_TEXT, HHS_TEXT, HOLIDAY_TEXT, PARKS_TEXT, REPORT_TEXT, TRANSIT_TEXT, VOTING_TEXT,
+  HOUSING_AND_TOOLS_TEXT, SHARED_TOPIC_TEXT, BUSINESS_TEXT, GOVERNMENT_TEXT, GUIDE_TEXT, HHS_TEXT, HOLIDAY_TEXT, PARKS_TEXT, REPORT_TEXT,
+  TRANSIT_TEXT, VOTING_TEXT,
 };
 
 const TEXT = {
@@ -422,6 +424,7 @@ const TEXT = {
   ...SHARED_TOPIC_TEXT,
   ...BUSINESS_TEXT,
   ...GOVERNMENT_TEXT,
+  ...GUIDE_TEXT,
   ...HHS_TEXT,
   ...HOLIDAY_TEXT,
   ...PARKS_TEXT,

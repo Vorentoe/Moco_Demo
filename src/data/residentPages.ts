@@ -1,4 +1,5 @@
 import { oldSiteUrl } from './oldSiteLinks.ts';
+import { RESIDENT_GUIDES } from './residentGuides.ts';
 
 /**
  * Resident pages built from shared templates. Each record is one page.
@@ -61,8 +62,29 @@ export interface HomePermitPage extends ResidentPageBase {
   inspections: string;
 }
 
-export type ResidentPage = BusRoutePage | ParkingPage | HomePermitPage;
-export type ResidentPageKind = ResidentPage['kind'];
+/** One part of a guide. Shown in the order text, items, facts, links. */
+export interface GuideSection {
+  title: string;
+  text?: string[];
+  items?: string[];
+  facts?: [string, string][];
+  links?: PageLink[];
+}
+
+export interface GuidePage extends ResidentPageBase {
+  kind: 'guide';
+  /** The page above this one, for the breadcrumb. */
+  hub?: { label: string; to: string };
+  /** Shown first, for something that cannot wait. */
+  notice?: string;
+  sections: GuideSection[];
+  /** Other words residents search for. */
+  searchTerms: string;
+}
+
+export type ResidentPage = BusRoutePage | ParkingPage | HomePermitPage | GuidePage;
+/** Kinds with a page that lists them. */
+export type ResidentPageKind = Exclude<ResidentPage['kind'], 'guide'>;
 
 export interface ResidentCollection {
   kind: ResidentPageKind;
@@ -76,7 +98,7 @@ export interface ResidentCollection {
 const MC311_PHONE = '240-777-0311';
 const PERMIT_FEES: PageLink = {
   label: 'See residential permit fees',
-  url: oldSiteUrl('permitFees'),
+  url: '/permits/status-inspections-fees',
 };
 const PERMIT_LINKS: PageLink[] = [
   { label: 'Send plans in ePlans', url: 'https://montgomeryco-md-us.avolvecloud.com/projectdox/index.aspx' },
@@ -85,7 +107,7 @@ const PERMIT_LINKS: PageLink[] = [
     url: 'https://permittingservices.montgomerycountymd.gov/DPS/online/eSearch.aspx?by=TypeAPNo&SearchType=PermitStatus',
   },
 ];
-const FARES: PageLink = { label: 'Read about fares and transfers', url: oldSiteUrl('rideOnFares') };
+const FARES: PageLink = { label: 'Read about fares and transfers', url: '/ride-on/fares' };
 const RIDE_ON_LINKS: PageLink[] = [
   { label: 'Check delays and detours', url: oldSiteUrl('rideOnDelays') },
   { label: 'See holiday schedules', url: '/holidays' },
@@ -326,6 +348,7 @@ export const RESIDENT_PAGES: ResidentPage[] = [
     checkedOn: '2026-12-22',
     departmentId: 'dps',
   },
+  ...RESIDENT_GUIDES,
 ];
 
 /** Has its own layout, in HolidaysPage.tsx. Title and summary are translated in toolTranslations.ts. */

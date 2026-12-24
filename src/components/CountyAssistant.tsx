@@ -179,7 +179,7 @@ export function CountyAssistant({
           aria-label={t.guideButton}
           title={scrolled ? t.guideButton : undefined}
           aria-haspopup="dialog"
-          className={`no-print hidden md:inline-flex fixed bottom-6 right-6 z-40 btn-civic-primary min-h-[48px] min-w-[48px] justify-center rounded-full shadow-lg items-center gap-2 text-sm font-semibold cursor-pointer ${
+          className={`no-print hidden md:inline-flex fixed bottom-6 right-6 z-40 btn-civic-primary border-2 border-white min-h-[48px] min-w-[48px] justify-center rounded-full shadow-lg items-center gap-2 text-sm font-semibold cursor-pointer ${
             scrolled ? 'p-3' : 'px-4 py-2.5'
           }`}
         >

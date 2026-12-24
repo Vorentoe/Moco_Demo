@@ -58,7 +58,7 @@ export function Footer({
   };
 
   return (
-    <footer className="surface-card pt-12 pb-24">
+    <footer className="surface-navy pt-12 pb-24">
       <div className="page-shell">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 pb-10 max-sm:[&>:first-child]:col-span-2 max-sm:[&>:last-child]:col-span-2 border-b border-hairline">
           {/* Column 1: County Identity, Direct Contacts & Official Socials */}

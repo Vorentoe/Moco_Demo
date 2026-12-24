@@ -18,7 +18,6 @@ import { AccessibleImage } from './AccessibleImage';
 import { WixHeroEditButton } from './WixHeroEditButton';
 import {
   ALERT_MONTGOMERY_TRANSLATIONS_URL,
-  ALERT_MONTGOMERY_URL,
 } from '../data/officialLinks';
 import { alertTerm, type TranslationPack } from '../data/translations';
 import { countyToday } from '../utils/collectionSlide';
@@ -281,7 +280,7 @@ export function AlertsStatusPage({
           )}
         </section>
 
-        {/* Alert Montgomery sign-up, on the county site */}
+        {/* Alert Montgomery sign-up */}
         <section className="surface-card border border-hairline rounded-xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
           <div className="lg:col-span-7 space-y-2.5">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-primary-ink tracking-tight">
@@ -290,16 +289,13 @@ export function AlertsStatusPage({
             <p className="text-base text-secondary-ink leading-relaxed">{t.alertsSignupText}</p>
           </div>
           <div className="lg:col-span-5 space-y-3">
-            <a
-              href={ALERT_MONTGOMERY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-civic-primary w-full min-h-[48px] px-5 py-2.5 rounded-lg text-base font-semibold inline-flex items-center justify-center gap-2 text-center"
+            <InternalLink
+              to="#/alerts/sign-up"
+              onNavigate={onNavigate}
+              className="btn-civic-primary w-full min-h-[48px] px-5 py-2.5 rounded-lg text-base font-semibold inline-flex items-center justify-center text-center"
             >
-              <span>{t.alertsSignupAction}</span>
-              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span className="sr-only">{t.alertsNewTab}</span>
-            </a>
+              {t.alertsSignupAction}
+            </InternalLink>
             <p className="text-sm text-secondary-ink">{t.alertsSignupHelp}</p>
             <a
               href={ALERT_MONTGOMERY_TRANSLATIONS_URL}

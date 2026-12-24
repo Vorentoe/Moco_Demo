@@ -1,3 +1,4 @@
+import { EVERYDAY_GUIDES } from './everydayGuides.ts';
 import { oldSiteUrl } from './oldSiteLinks.ts';
 import type { GuidePage } from './residentPages.ts';
 
@@ -14,6 +15,7 @@ const FOOD = { label: 'Food help', url: '/health/food' };
 const BENEFITS = { label: 'SNAP, cash help and Medicaid', url: '/health/benefits' };
 
 export const RESIDENT_GUIDES: GuidePage[] = [
+  ...EVERYDAY_GUIDES,
   {
     kind: 'guide',
     path: '/housing/rent-help',

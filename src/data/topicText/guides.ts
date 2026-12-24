@@ -1,7 +1,9 @@
+import { EVERYDAY_GUIDE_TEXT } from './everydayGuides.ts';
 import type { TextTable } from './row.ts';
 
 /** Pages in residentGuides.ts, and the headings they share. tests/guideTranslations.test.ts finds missing text. */
 export const GUIDE_TEXT = {
+  ...EVERYDAY_GUIDE_TEXT,
   // Shared layout
   'Who can use this': ['Quién puede usarlo', 'Qui peut en bénéficier', '适用人群'],
   'What you need': ['Qué necesita', 'Ce qu’il vous faut', '所需材料'],

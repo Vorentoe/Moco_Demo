@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { isPagePath } from '../src/lib/routes.ts';
 import { ONLINE_REQUEST_GROUPS, REQUEST_TOPICS, findRequestTopic } from '../src/data/mc311Requests.ts';
 
 test('buttons and everyday searches reach the right topic', () => {
@@ -30,6 +31,10 @@ test('a department name is not guessed from its words', () => {
 test('every link is on a county, state or known partner site, and names are used once', () => {
   const links = [...ONLINE_REQUEST_GROUPS.flatMap((g) => g.links), ...REQUEST_TOPICS.flatMap((t) => t.links ?? [])];
   for (const { label, url } of links) {
+    if (url.startsWith('/')) {
+      assert.ok(isPagePath(url), label);
+      continue;
+    }
     assert.match(url, /^(https:\/\/([\w-]+\.)*(montgomerycountymd\.gov|maryland\.gov|governmentjobs\.com|etimspayments\.com|aspendiscovery\.org|myvscloud\.com)\/|mailto:)/, label);
   }
   const names = REQUEST_TOPICS.flatMap((t) => t.names);

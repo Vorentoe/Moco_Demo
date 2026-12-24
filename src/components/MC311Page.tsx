@@ -62,11 +62,11 @@ const MC311_FAQS = [
 const telHref = (phone: string) => `tel:${phone.replace(/\D/g, '')}`;
 
 function RequestLink({ link, primary = false }: { link: OfficialLink; primary?: boolean }) {
-  const isEmail = link.url.startsWith('mailto:');
+  const sameTab = !link.url.startsWith('http');
   return (
     <a
       href={link.url}
-      {...(isEmail ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
+      {...(sameTab ? {} : { target: '_blank', rel: 'noopener noreferrer' })}
       className={
         primary
           ? 'btn-civic-secondary min-h-[48px] px-5 py-2.5 rounded-lg text-base font-semibold inline-flex items-center justify-between gap-3'
@@ -74,7 +74,7 @@ function RequestLink({ link, primary = false }: { link: OfficialLink; primary?: 
       }
     >
       <span>{link.label}</span>
-      {!isEmail && (
+      {!sameTab && (
         <>
           <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="sr-only">(opens in a new tab)</span>

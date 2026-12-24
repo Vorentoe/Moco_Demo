@@ -69,7 +69,7 @@ test('people looking for food get county food help first, never work rules', () 
     const answer = first(query);
     assert.equal(answer?.id, 'hhs-food-help', query);
     assert.match(answer.answer, /240-777-0311/);
-    assert.match(answer.officialLink?.url ?? '', /^https:\/\/www\.montgomerycountymd\.gov\//);
+    assert.equal(answer.officialLink?.url, '/health/food');
     assert.ok(!ids(query).some((id) => PROGRAM_IDS.test(id)), query);
   }
 });

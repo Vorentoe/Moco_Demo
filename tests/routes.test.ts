@@ -139,8 +139,17 @@ test('the server sends stored redirects and keeps working when the database fail
 test('resident pages are complete and sit under their collection', () => {
   assert.equal(RESIDENT_PATHS.size, RESIDENT_COLLECTIONS.length + RESIDENT_PAGES.length + 1); // and the holiday page
   for (const page of RESIDENT_PAGES) {
-    const parent = RESIDENT_COLLECTIONS.find((c) => c.kind === page.kind);
-    assert.ok(parent && page.path.startsWith(`${parent.path}/`), page.path);
+    if (page.kind === 'guide') {
+      if (page.hub) assert.ok(isPagePath(routeToPath(page.hub.to)), page.path);
+    } else {
+      const parent = RESIDENT_COLLECTIONS.find((c) => c.kind === page.kind);
+      assert.ok(parent && page.path.startsWith(`${parent.path}/`), page.path);
+    }
+    const sections = page.kind === 'guide' ? page.sections : [];
+    const links = [page.action, page.costLink, ...(page.links ?? []), ...sections.flatMap((s) => s.links ?? [])];
+    for (const link of links) {
+      if (link?.url.startsWith('/')) assert.ok(isPagePath(link.url.split('#')[0]), `${page.path}: ${link.url}`);
+    }
     assert.match(page.checkedOn, /^\d{4}-\d{2}-\d{2}$/);
     assert.match(page.sourceUrl, /^https:\/\/www\.montgomerycountymd\.gov\//);
   }

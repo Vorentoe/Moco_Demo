@@ -4,7 +4,6 @@ import {
   OFFICIAL_SERVICE_LINKS,
   type OfficialLink,
 } from './officialLinks.ts';
-import { oldSiteUrl } from './oldSiteLinks.ts';
 
 // County MC311 pages, all checked Dec 22, 2026. Request pages come from the county's list:
 // https://www.montgomerycountymd.gov/mc311-contact-center/mc311-top-services
@@ -139,7 +138,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     links: [
       {
         label: 'County eviction help and who qualifies',
-        url: oldSiteUrl('evictionHelp'),
+        url: '/housing/rent-help',
       },
     ],
     phone: '240-777-4550',
@@ -149,14 +148,17 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Rental housing and tenant rights',
     names: ['Tenant Rights or Code Inspection'],
     keywords: ['landlord', 'tenant', 'rent', 'mold', 'no heat', 'housing', 'apartment', 'tall grass'],
-    links: [HOUSING, LANDLORD, TALL_GRASS],
+    links: [HOUSING, LANDLORD, TALL_GRASS, { label: 'Know your rights as a tenant', url: '/housing/tenant-rights' }],
     note: 'In Rockville or Gaithersburg, contact the city instead.',
   },
   {
     title: 'Building permits and inspections',
     names: ['Building Permit or Inspection Inquiry'],
     keywords: ['permit', 'zoning', 'building inspection', 'renovation'],
-    links: [OFFICIAL_SERVICE_LINKS['building-permits']],
+    links: [
+      OFFICIAL_SERVICE_LINKS['building-permits'],
+      { label: 'See permit fees and inspections', url: '/permits/status-inspections-fees' },
+    ],
   },
   {
     title: 'Property tax',
@@ -168,7 +170,11 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Food, health and help with bills',
     names: ['Health & Energy Assistance Referral'],
     keywords: ['food', 'snap', 'medicaid', 'energy', 'utility bill', 'heating bill', 'clinic', 'health', 'benefits'],
-    links: [OFFICIAL_SERVICE_LINKS['health-assistance'], FOOD_ASSISTANCE_LINK],
+    links: [
+      OFFICIAL_SERVICE_LINKS['health-assistance'],
+      { label: 'See what to bring and where to go', url: '/health/benefits' },
+      FOOD_ASSISTANCE_LINK,
+    ],
     note: 'For a mental health crisis, call 240-777-4000 or 988 at any hour.',
   },
   {

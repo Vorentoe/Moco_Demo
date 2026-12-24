@@ -4,15 +4,18 @@ import {
   RESIDENT_COLLECTIONS,
   RESIDENT_PAGES,
   type BusRoutePage,
+  type GuidePage,
+  type GuideSection,
   type HomePermitPage,
   type PageLink,
   type ParkingPage,
   type ResidentCollection,
   type ResidentPage,
 } from '../data/residentPages';
-import { translateToolText } from '../data/toolTranslations';
+import { toolTranslator, translateToolText } from '../data/toolTranslations';
+import type { TranslationPack } from '../data/translations';
 import type { LanguageCode } from '../types/county';
-import { routeToPath } from '../lib/routes';
+import { routeToPath, toRoute } from '../lib/routes';
 import { OfficialSourceLink } from './OfficialSourceLink';
 
 type Navigate = (route: string) => void;
@@ -111,11 +114,24 @@ export function Section({ title, children }: { title: string; children: ReactNod
   );
 }
 
+/** Makes the phone numbers in a sentence tappable, and keeps each on one line. */
+function withPhoneLinks(text: string): ReactNode {
+  return text.split(/(\b\d{3}-\d{3}-\d{4}\b)/).map((part, i) =>
+    i % 2 ? (
+      <a key={i} href={`tel:${part.replace(/\D/g, '')}`} className="accent-text underline underline-offset-4 whitespace-nowrap">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
+}
+
 function BulletList({ items }: { items: string[] }) {
   return (
     <ul className="list-disc pl-5 space-y-2">
       {items.map((item) => (
-        <li key={item}>{item}</li>
+        <li key={item}>{withPhoneLinks(item)}</li>
       ))}
     </ul>
   );
@@ -127,24 +143,32 @@ function Facts({ rows }: { rows: [string, string][] }) {
       {rows.map(([label, value]) => (
         <div key={label} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
           <dt className="font-semibold text-primary-ink">{label}</dt>
-          <dd className="sm:col-span-2">{value}</dd>
+          <dd className="sm:col-span-2">{withPhoneLinks(value)}</dd>
         </div>
       ))}
     </dl>
   );
 }
 
-function LinkList({ links, onNavigate }: { links: PageLink[]; onNavigate: Navigate }) {
+function LinkList({
+  links,
+  language,
+  onNavigate,
+}: {
+  links: PageLink[];
+  language?: LanguageCode;
+  onNavigate: Navigate;
+}) {
   return (
     <ul className="space-y-1">
       {links.map((link) => (
         <li key={link.url}>
           {link.url.startsWith('/') ? (
-            <InternalLink to={`#${link.url}`} onNavigate={onNavigate} className={`${TEXT_LINK} text-sm font-semibold`}>
+            <InternalLink to={toRoute(link.url)} onNavigate={onNavigate} className={`${TEXT_LINK} text-sm font-semibold`}>
               {link.label}
             </InternalLink>
           ) : (
-            <OfficialSourceLink href={link.url} label={link.label} />
+            <OfficialSourceLink href={link.url} label={link.label} language={language} />
           )}
         </li>
       ))}
@@ -191,6 +215,25 @@ function ParkingDetails({ page }: { page: ParkingPage }) {
   );
 }
 
+function GuideDetails({
+  sections,
+  language,
+  onNavigate,
+}: {
+  sections: GuideSection[];
+  language: LanguageCode;
+  onNavigate: Navigate;
+}) {
+  return sections.map((section) => (
+    <Section key={section.title} title={section.title}>
+      {section.text?.map((text) => <p key={text}>{withPhoneLinks(text)}</p>)}
+      {section.items && <BulletList items={section.items} />}
+      {section.facts && <Facts rows={section.facts} />}
+      {section.links && <LinkList links={section.links} language={language} onNavigate={onNavigate} />}
+    </Section>
+  ));
+}
+
 function HomePermitDetails({ page }: { page: HomePermitPage }) {
   return (
     <Section title="Inspections">
@@ -199,33 +242,86 @@ function HomePermitDetails({ page }: { page: HomePermitPage }) {
   );
 }
 
-function formatDate(iso: string): string {
-  return new Date(`${iso}T12:00:00`).toLocaleDateString('en-US', { dateStyle: 'long' });
+function formatDate(iso: string, language: LanguageCode): string {
+  return new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${iso}T00:00:00Z`));
+}
+
+function translateGuide(page: GuidePage, language: LanguageCode): GuidePage {
+  const tr = (text: string) => translateToolText(language, text);
+  const links = (list?: PageLink[]) => list?.map((link) => ({ ...link, label: tr(link.label) }));
+  return {
+    ...page,
+    title: tr(page.title),
+    summary: tr(page.summary),
+    notice: page.notice && tr(page.notice),
+    who: tr(page.who),
+    need: page.need?.map(tr),
+    steps: page.steps?.map((step) => ({ title: tr(step.title), text: tr(step.text) })),
+    goodToKnow: page.goodToKnow?.map(tr),
+    cost: tr(page.cost),
+    time: page.time && tr(page.time),
+    action: { ...page.action, label: tr(page.action.label) },
+    hub: page.hub && { ...page.hub, label: tr(page.hub.label) },
+    links: links(page.links),
+    sections: page.sections.map((section) => ({
+      title: tr(section.title),
+      text: section.text?.map(tr),
+      items: section.items?.map(tr),
+      facts: section.facts?.map(([label, value]): [string, string] => [tr(label), tr(value)]),
+      links: links(section.links),
+    })),
+  };
 }
 
 /** The shared layout for one resident task, with the parts each kind of page adds. */
-export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onNavigate: Navigate }) {
+export function ResidentPageView({
+  page: source,
+  t,
+  language: chosen,
+  onNavigate,
+}: {
+  page: ResidentPage;
+  t: TranslationPack;
+  language: LanguageCode;
+  onNavigate: Navigate;
+}) {
+  // Guides are translated. The other kinds are still only in English, headings included.
+  const isGuide = source.kind === 'guide';
+  const language = isGuide ? chosen : 'en';
+  const page = isGuide ? translateGuide(source, language) : source;
+  const tr = toolTranslator(language);
   const parent = RESIDENT_COLLECTIONS.find((c) => c.kind === page.kind);
+  const hub = page.kind === 'guide' ? page.hub : parent && { label: parent.title, to: `#${parent.path}` };
+  const actionClass =
+    'no-print mt-6 btn-civic-primary min-h-[48px] px-5 py-2.5 rounded-lg text-base font-semibold inline-flex items-center gap-2';
   return (
     <article className="surface-canvas">
       <PageHeader
         title={page.title}
         summary={page.summary}
-        crumbs={parent ? [{ label: parent.title, to: `#${parent.path}` }] : []}
+        crumbs={hub ? [hub] : []}
+        homeLabel={isGuide ? t.mobileHome : undefined}
+        navLabel={isGuide ? t.alertsBreadcrumb : undefined}
         onNavigate={onNavigate}
       >
-        <a
-          href={page.action.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="no-print mt-6 btn-civic-primary min-h-[48px] px-5 py-2.5 rounded-lg text-base font-semibold inline-flex items-center gap-2"
-        >
-          <span>
+        {page.action.url.startsWith('/') ? (
+          <InternalLink to={toRoute(page.action.url)} onNavigate={onNavigate} className={actionClass}>
             {page.action.label}
-            <span className="sr-only"> (opens in a new tab)</span>
-          </span>
-          <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-        </a>
+          </InternalLink>
+        ) : page.action.url.startsWith('tel:') ? (
+          <a href={page.action.url} className={actionClass}>
+            <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+            {page.action.label}
+          </a>
+        ) : (
+          <a href={page.action.url} target="_blank" rel="noopener noreferrer" className={actionClass}>
+            <span>
+              {page.action.label}
+              <span className="sr-only"> {tr('(opens in a new tab)')}</span>
+            </span>
+            <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+          </a>
+        )}
       </PageHeader>
 
       <div className="page-shell py-10 grid grid-cols-1 lg:grid-cols-3 gap-10 text-base text-primary-ink leading-relaxed">
@@ -239,20 +335,26 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
               </div>
             </div>
           )}
-          <Section title={page.kind === 'home-permit' ? 'Who can apply' : 'Who can use this'}>
+          {page.kind === 'guide' && page.notice && (
+            <div className="surface-subtle border border-hairline rounded-xl p-4 flex gap-3">
+              <Info className="w-5 h-5 shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="font-semibold">{page.notice}</p>
+            </div>
+          )}
+          <Section title={page.kind === 'home-permit' ? 'Who can apply' : tr('Who can use this')}>
             <p>{page.who}</p>
           </Section>
           {page.need && (
-            <Section title="What you need">
+            <Section title={tr('What you need')}>
               <BulletList items={page.need} />
             </Section>
           )}
           {page.steps && (
-            <Section title="How to do it">
+            <Section title={tr('How to do it')}>
               <ol className="list-decimal pl-6 space-y-3">
                 {page.steps.map((step) => (
                   <li key={step.title}>
-                    <strong className="font-semibold">{step.title}.</strong> {step.text}
+                    <strong className="font-semibold">{step.title}{language === 'zh' ? '。' : '.'}</strong> {withPhoneLinks(step.text)}
                   </li>
                 ))}
               </ol>
@@ -261,22 +363,23 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
           {page.kind === 'bus-route' && <BusRouteDetails page={page} onNavigate={onNavigate} />}
           {page.kind === 'parking' && <ParkingDetails page={page} />}
           {page.kind === 'home-permit' && <HomePermitDetails page={page} />}
+          {page.kind === 'guide' && <GuideDetails sections={page.sections} language={language} onNavigate={onNavigate} />}
           {page.goodToKnow && (
-            <Section title="Good to know">
+            <Section title={tr('Good to know')}>
               <BulletList items={page.goodToKnow} />
             </Section>
           )}
           {page.links && (
-            <Section title="More help">
-              <LinkList links={page.links} onNavigate={onNavigate} />
+            <Section title={tr('More help')}>
+              <LinkList links={page.links} language={language} onNavigate={onNavigate} />
             </Section>
           )}
         </div>
 
-        <aside aria-label="Cost and contact" className="space-y-6">
+        <aside aria-label={tr('Cost and contact')} className="space-y-6">
           <div className="surface-card border border-hairline rounded-xl p-5 space-y-4">
             <div>
-              <h2 className="text-base font-semibold">Cost</h2>
+              <h2 className="text-base font-semibold">{tr('Cost')}</h2>
               <p>{page.cost}</p>
               {page.costLink && (
                 <OfficialSourceLink href={page.costLink.url} label={page.costLink.label} />
@@ -284,12 +387,12 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
             </div>
             {page.time && (
               <div>
-                <h2 className="text-base font-semibold">How long it takes</h2>
+                <h2 className="text-base font-semibold">{tr('How long it takes')}</h2>
                 <p>{page.time}</p>
               </div>
             )}
             <div>
-              <h2 className="text-base font-semibold">Get help</h2>
+              <h2 className="text-base font-semibold">{tr('Get help')}</h2>
               <a href={`tel:${page.phone.replace(/\D/g, '')}`} className={`${TEXT_LINK} gap-2 tabular-nums`}>
                 <Phone className="w-4 h-4" aria-hidden="true" />
                 {page.phone}
@@ -303,8 +406,8 @@ export function ResidentPageView({ page, onNavigate }: { page: ResidentPage; onN
             </div>
           </div>
           <div className="text-sm text-secondary-ink">
-            <p>Checked {formatDate(page.checkedOn)}</p>
-            <OfficialSourceLink href={page.sourceUrl} label="See the county page" context={page.title} />
+            <p>{tr('Checked {date}', { date: formatDate(page.checkedOn, language) })}</p>
+            <OfficialSourceLink href={page.sourceUrl} label={tr('See the county page')} context={page.title} language={language} />
           </div>
         </aside>
       </div>

@@ -23,7 +23,6 @@ import { COUNTY_MEDIA_MAP, resolveMediaImageSrc } from '../lib/countyMedia';
 import { AccessibleImage } from './AccessibleImage';
 import { DataText } from './DataText';
 import { WixHeroEditButton } from './WixHeroEditButton';
-import { oldSiteUrl } from '../data/oldSiteLinks';
 
 interface HousingSupportPageProps {
   language: LanguageCode;
@@ -56,7 +55,6 @@ const DHCA_VISIT = { name: '1401 Rockville Pike, 4th Floor · 240-777-0311' };
 const CALL_311 = { name: '311 · 240-777-0311' };
 
 /** Official pages behind the eviction steps, checked Dec 23, 2026. */
-const HOUSING_STABILIZATION_URL = oldSiteUrl('evictionHelp');
 const COURT_HOUSING_GUIDE_URL = 'https://www.mdcourts.gov/legalhelp/housing';
 
 const EVICTION_STEPS: { title: ToolText; text: ToolText }[] = [
@@ -530,24 +528,22 @@ export function HousingSupportPage({
             </div>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
-            {(
-              [
-                [HOUSING_STABILIZATION_URL, 'County eviction help and who qualifies'],
-                [COURT_HOUSING_GUIDE_URL, 'Maryland courts: tenant and eviction guide'],
-              ] as const
-            ).map(([href, label]) => (
-              <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center gap-2 text-base font-semibold accent-text underline underline-offset-4"
-              >
-                <span>{tr(label)}</span>
-                <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="sr-only">{tr('(opens in a new tab)')}</span>
-              </a>
-            ))}
+            <a
+              href="/housing/rent-help"
+              className="min-h-[44px] inline-flex items-center text-base font-semibold accent-text underline underline-offset-4"
+            >
+              {tr('County eviction help and who qualifies')}
+            </a>
+            <a
+              href={COURT_HOUSING_GUIDE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] inline-flex items-center gap-2 text-base font-semibold accent-text underline underline-offset-4"
+            >
+              <span>{tr('Maryland courts: tenant and eviction guide')}</span>
+              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span className="sr-only">{tr('(opens in a new tab)')}</span>
+            </a>
           </div>
           <p className="mt-2 text-sm text-muted-ink">{tr('Not legal advice.')}</p>
         </section>

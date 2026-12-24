@@ -50,6 +50,33 @@ export const ONLINE_REQUEST_GROUPS: { title: string; links: OfficialLink[] }[] =
   { title: 'Buses', links: [BUS_DRIVER] },
 ];
 
+export interface ReportProblem {
+  id: string;
+  label: string;
+  /** The county's request page. Left out when the county only takes the report by phone. */
+  url?: string;
+  /** The state fixes these on numbered state roads. */
+  stateRoads?: true;
+}
+
+const problem = (id: string, link: OfficialLink, stateRoads?: true): ReportProblem => ({ id, ...link, stateRoads });
+
+/** Choices on the report page. Labels are translated in topicText/report.ts. */
+export const REPORT_PROBLEMS: ReportProblem[] = [
+  problem('pothole', POTHOLE, true),
+  problem('road', ROAD, true),
+  problem('sidewalk', SIDEWALK, true),
+  problem('streetlight', STREETLIGHT, true),
+  problem('signal', SIGNAL, true),
+  problem('sign', SIGN, true),
+  problem('tree', FALLEN_TREE),
+  problem('storm-drain', STORM_DRAIN),
+  problem('dumping', DEBRIS),
+  problem('dead-animal', DEAD_ANIMAL),
+  { id: 'missed-pickup', label: 'Missed trash or recycling pickup' },
+  { id: 'other', label: 'Something else', url: MC311_ALL_SERVICES_URL },
+];
+
 export interface RequestTopic {
   title: string;
   /** Topic names used by buttons across the site and by staff content. */
@@ -62,7 +89,7 @@ export interface RequestTopic {
   note?: string;
 }
 
-const STATE_ROADS = 'For numbered state roads, such as Rockville Pike, call the State Highway Administration at 301-513-7300.';
+export const STATE_ROADS = 'For numbered state roads, such as Rockville Pike, call the State Highway Administration at 301-513-7300.';
 
 export const REQUEST_TOPICS: RequestTopic[] = [
   {

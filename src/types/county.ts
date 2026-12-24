@@ -148,6 +148,12 @@ export type CollectionLookupResult =
   | { status: 'choose'; options: string[] }
   | { status: 'not_found' };
 
+/** An address or street corner. `town` is set when a city or town may handle the problem. */
+export type PlaceLookupResult =
+  | { status: 'found'; address: string; town: string | null }
+  | { status: 'choose'; options: string[] }
+  | { status: 'not_found' };
+
 export interface WeatherAlert {
   id: string;
   /** Official name, such as "Winter Storm Warning". */

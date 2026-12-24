@@ -11,6 +11,8 @@ import {
 } from '../data/mc311Requests';
 import { MC311_LANGUAGES } from '../data/mc311Languages';
 import type { OfficialLink } from '../data/officialLinks';
+import { REPORT_PAGE } from '../data/residentPages';
+import { InternalLink, TEXT_LINK } from './ResidentPageView';
 import { WixHeroEditButton } from './WixHeroEditButton';
 
 interface MC311PageProps {
@@ -23,6 +25,7 @@ interface MC311PageProps {
   onEditHero?: () => void;
   onGoHome: () => void;
   onOpenDepartment: (id: string) => void;
+  onNavigate: (route: string) => void;
 }
 
 // Worked out Dec 22, 2026 from https://data.montgomerycountymd.gov/resource/jrcn-in39 (requests
@@ -92,6 +95,7 @@ export function MC311Page({
   onEditHero,
   onGoHome,
   onOpenDepartment,
+  onNavigate,
 }: MC311PageProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
@@ -239,6 +243,13 @@ export function MC311Page({
             Each link opens the county’s page for that request. Have the address or nearest cross street
             ready. On most pages, select “Create Service Request” to start.
           </p>
+          <InternalLink
+            to={`#${REPORT_PAGE.path}`}
+            onNavigate={onNavigate}
+            className={`${TEXT_LINK} text-base font-semibold`}
+          >
+            Get help writing a report about a street or neighborhood problem
+          </InternalLink>
           <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {ONLINE_REQUEST_GROUPS.map((group) => (
               <div key={group.title} className="surface-card border border-hairline rounded-xl p-5">

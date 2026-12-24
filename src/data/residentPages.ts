@@ -366,8 +366,16 @@ export const HOLIDAY_PAGE = {
   ],
 };
 
+/** Has its own layout, in ReportProblemPage.tsx. Title and summary are translated in toolTranslations.ts. */
+export const REPORT_PAGE = {
+  path: '/roads/report-a-problem',
+  title: 'Report a street or neighborhood problem',
+  summary: 'Write down what is wrong and where, then send it to the county on the right form.',
+};
+
 export const RESIDENT_PATHS: ReadonlySet<string> = new Set([
   HOLIDAY_PAGE.path,
+  REPORT_PAGE.path,
   ...RESIDENT_COLLECTIONS.map((c) => c.path),
   ...RESIDENT_PAGES.map((p) => p.path),
 ]);

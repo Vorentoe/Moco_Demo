@@ -137,7 +137,7 @@ test('the server sends stored redirects and keeps working when the database fail
 });
 
 test('resident pages are complete and sit under their collection', () => {
-  assert.equal(RESIDENT_PATHS.size, RESIDENT_COLLECTIONS.length + RESIDENT_PAGES.length + 1); // and the holiday page
+  assert.equal(RESIDENT_PATHS.size, RESIDENT_COLLECTIONS.length + RESIDENT_PAGES.length + 2); // and the holiday and report pages
   for (const page of RESIDENT_PAGES) {
     if (page.kind === 'guide') {
       if (page.hub) assert.ok(isPagePath(routeToPath(page.hub.to)), page.path);

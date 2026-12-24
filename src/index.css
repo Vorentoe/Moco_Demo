@@ -7,9 +7,9 @@
 }
 
 :root {
-  --bg-canvas: #F7F9FC;
+  --bg-canvas: #EEF4FA;
   --bg-surface: #FFFFFF;
-  --bg-subtle: #EDF1F6;
+  --bg-subtle: #E3EBF4;
   --bg-header: #FFFFFF;
   --text-primary: #102033;
   --text-secondary: #3E4F63;
@@ -19,7 +19,7 @@
   --accent-primary: #0F4C81;
   --accent-primary-hover: #0A3860;
   --accent-primary-fg: #FFFFFF;
-  --accent-soft: #EAF2FA;
+  --accent-soft: #DCE9F6;
   --accent-gold: #8A5200;
   --accent-gold-bg: #FDF5E6;
   --accent-green: #14532D;
@@ -249,6 +249,47 @@ html.readable-spacing .font-display {
   background-color: var(--bg-subtle);
   color: var(--text-primary);
   border-color: var(--border-hairline);
+}
+
+/*
+ * Blue bands (home hero, footer). The band swaps the color tokens, so the normal text, link, and
+ * button classes work inside it. White cards and .tokens-light areas inside a band swap them back.
+ * High contrast mode and print keep their own colors.
+ */
+.surface-navy {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+}
+
+@media screen {
+  html:not(.high-contrast) .surface-navy {
+    --bg-surface: transparent;
+    --bg-subtle: rgb(255 255 255 / 0.12);
+    --text-primary: #FFFFFF;
+    --text-secondary: #DCE8F4;
+    --text-muted: #C3D5E8;
+    --border-hairline: rgb(255 255 255 / 0.24);
+    --border-strong: #A9C2DB;
+    --accent-primary: #FFFFFF;
+    --accent-primary-hover: #DCE9F6;
+    --accent-primary-fg: #0A3860;
+    --accent-soft: rgb(255 255 255 / 0.14);
+    background-color: #0F4C81;
+  }
+
+  html:not(.high-contrast) .surface-navy :is(.surface-card, .tokens-light) {
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #E3EBF4;
+    --text-primary: #102033;
+    --text-secondary: #3E4F63;
+    --text-muted: #56677C;
+    --border-hairline: #DDE4EC;
+    --border-strong: #75869A;
+    --accent-primary: #0F4C81;
+    --accent-primary-hover: #0A3860;
+    --accent-primary-fg: #FFFFFF;
+    --accent-soft: #DCE9F6;
+  }
 }
 
 .surface-header {

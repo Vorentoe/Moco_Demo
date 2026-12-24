@@ -310,7 +310,7 @@ export function HeroSearch({
   return (
     <section
       id="top"
-      className={`relative surface-card border-b border-hairline ${
+      className={`relative surface-navy border-b border-hairline ${
         visualEditMode ? 'ring-2 ring-inset ring-sky-500/70' : ''
       }`}
     >
@@ -336,7 +336,7 @@ export function HeroSearch({
                 {t.searchAria}
               </label>
               <div className="flex flex-col sm:flex-row gap-2.5">
-                <div className="relative flex-1">
+                <div className="relative flex-1 tokens-light">
                   <Search
                     className="w-5 h-5 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
                     aria-hidden="true"
@@ -373,7 +373,7 @@ export function HeroSearch({
                     }}
                     onKeyDown={handleKeyDown}
                     placeholder={t.searchPlaceholder}
-                    className="w-full min-h-[56px] pl-11 pr-10 py-3 rounded-xl surface-canvas border border-[var(--border-strong)] text-primary-ink placeholder:text-muted-ink text-base"
+                    className="w-full min-h-[56px] pl-11 pr-10 py-3 rounded-xl surface-card border border-[var(--border-strong)] text-primary-ink placeholder:text-muted-ink text-base"
                   />
                   {query && (
                     <button

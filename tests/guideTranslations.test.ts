@@ -10,8 +10,15 @@ const SAME_IN_EVERY_LANGUAGE = new Set([
   'SNAP', 'Silver Spring', 'Rockville', 'Germantown', 'Wheaton', 'Gaithersburg',
   '8818 Georgia Avenue, Silver Spring, MD 20910',
   'Maryland Legal Aid', 'Housing Initiative Partnership', 'Latino Economic Development Center', 'Montgomery County Renters Alliance',
+  'Bethesda', 'North Bethesda', 'Montgomery Hills',
+  '16101 Frederick Road, Derwood, MD 20855', '7315 Muncaster Mill Road, Derwood, MD 20855',
+  'Connie Morella', 'Long Branch', 'McGee', 'Olney', 'Rockville Memorial', 'White Oak', 'Aspen Hill', 'Chevy Chase', 'Damascus',
+  'Davis', 'Kensington Park', 'Little Falls', 'Marilyn J. Praisner', 'Potomac', 'Quince Orchard', 'Twinbrook',
+  'Maggie Nightingale', 'Noyes Library for Young Children',
   'Bethesda Cares', 'Shepherd’s Table', 'The Lord’s Table', 'Clínicas legales gratuitas (Español)',
 ]);
+/** An amount, a garage or lot by its posted name, or an address followed by a price or phone number. */
+const SAME_PATTERN = /^\$[\d,.]+$|^(Garage|Lot) \d+, |^\d+ .+ · (\$[\d.]+|\d{3}-\d{3}-\d{4})$/;
 
 const texts = new Set(
   RESIDENT_GUIDES.flatMap((p) => [
@@ -26,7 +33,7 @@ const texts = new Set(
 
 test('everything on the guide pages is translated', () => {
   const missing = [...texts].filter(
-    (text) => !hasToolText(text) && !SAME_IN_EVERY_LANGUAGE.has(text) && !/^\$[\d,.]+$/.test(text),
+    (text) => !hasToolText(text) && !SAME_IN_EVERY_LANGUAGE.has(text) && !SAME_PATTERN.test(text),
   );
   assert.deepEqual(missing, []);
 });

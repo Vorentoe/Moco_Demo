@@ -8,8 +8,7 @@ export interface OfficialLink {
 /** National Weather Service forecast and hazards for central and southeast Montgomery County. */
 export const WEATHER_ALERTS_URL = 'https://forecast.weather.gov/MapClick.php?zoneid=MDZ504';
 
-/** County emergency alerts: register or log in, and read current alerts in other languages. Checked Dec 22, 2026. */
-export const ALERT_MONTGOMERY_URL = oldSiteUrl('alertSignup');
+/** Current county emergency alerts in other languages. Checked Dec 22, 2026. */
 export const ALERT_MONTGOMERY_TRANSLATIONS_URL = oldSiteUrl('alertTranslations');
 
 /** Official county map that finds council districts by street address. */
@@ -100,7 +99,7 @@ export const OFFICIAL_SERVICE_LINKS: Record<string, OfficialLink> = {
   },
   'alert-montgomery': {
     label: 'Sign up for emergency alerts',
-    url: ALERT_MONTGOMERY_URL,
+    url: '/alerts/sign-up',
   },
   'gilchrist-center': {
     label: 'See hours, classes and legal help',
@@ -140,6 +139,6 @@ export const OFFICIAL_EVENT_LINKS: Record<string, string> = {
 export const OFFICIAL_LOCATION_LINKS: Record<string, { label: string; url: string }> = {
   mcpl: {
     label: 'See hours for every library branch',
-    url: oldSiteUrl('libraryLocations'),
+    url: '/libraries',
   },
 };

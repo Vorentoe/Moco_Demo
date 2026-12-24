@@ -96,14 +96,14 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Missed trash or recycling pickup',
     names: ['Missed Trash or Recycling Pickup'],
     keywords: ['trash', 'garbage', 'recycl', 'yard trim', 'missed pickup', 'missed collection'],
-    links: [RECYCLING_BIN],
+    links: [RECYCLING_BIN, { label: 'See what goes in each bin', url: '/trash/recycling' }],
     note: 'Missed pickups are reported by phone. Call by 7 PM, no later than 2 business days after your collection day, and leave your items at the curb.',
   },
   {
     title: 'Bulk trash or scrap metal pickup',
     names: ['Bulk Trash or Scrap Metal Pickup'],
     keywords: ['bulk', 'bulk trash', 'bulk pickup', 'mattress', 'couch', 'sofa', 'scrap metal', 'appliance', 'furniture', 'refrigerator'],
-    links: [BULK],
+    links: [BULK, { label: 'See what the county picks up', url: '/trash/bulk-pickup' }],
   },
   {
     title: 'Dumping, litter or graffiti',
@@ -156,7 +156,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Parking and parking tickets',
     names: ['Parking Meter or Citation Inquiry', 'Public Parking & Permits'],
     keywords: ['parking', 'meter', 'garage', 'citation'],
-    links: [OFFICIAL_SERVICE_LINKS['parking-ticket']],
+    links: [OFFICIAL_SERVICE_LINKS['parking-ticket'], { label: 'See parking rates and permits', url: '/parking/rates-and-permits' }],
   },
   {
     title: 'Eviction and emergency rent help',
@@ -191,7 +191,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Property tax',
     names: ['Property Tax Billing & Credits'],
     keywords: ['tax', 'taxes', 'homestead'],
-    links: [OFFICIAL_SERVICE_LINKS['property-tax']],
+    links: [OFFICIAL_SERVICE_LINKS['property-tax'], { label: 'See due dates and tax credits', url: '/taxes/property-tax' }],
   },
   {
     title: 'Food, health and help with bills',
@@ -208,7 +208,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Animals and pets',
     names: ['Animal Control, Stray or Pet License'],
     keywords: ['animal', 'dog', 'dogs', 'cat', 'cats', 'pet', 'pets', 'stray', 'wildlife', 'rabies'],
-    links: [DEAD_ANIMAL],
+    links: [DEAD_ANIMAL, { label: 'Pet licenses, adoption and lost pets', url: '/pets' }],
     phone: '240-773-5900',
     note: 'For an injured or aggressive animal, call 301-279-8000 at any hour.',
   },
@@ -242,7 +242,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Libraries',
     names: ['Library Branch or Card Help'],
     keywords: ['library', 'libraries', 'book', 'ebook', 'hotspot', 'study room'],
-    links: [OFFICIAL_SERVICE_LINKS['library-card']],
+    links: [OFFICIAL_SERVICE_LINKS['library-card'], { label: 'See hours for every library branch', url: '/libraries' }],
     phone: '240-777-0002',
   },
   {

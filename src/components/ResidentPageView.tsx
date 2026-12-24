@@ -435,8 +435,11 @@ export function ResidentCollectionView({
       <div className="page-shell py-10 space-y-8">
         <PageCards items={pages} onNavigate={onNavigate} />
         <div className="surface-subtle border border-hairline rounded-xl p-5 text-base text-primary-ink">
-          <p>We are still adding pages here. The county site has the full list.</p>
-          <OfficialSourceLink href={collection.countyList.url} label={collection.countyList.label} />
+          <p>
+            We are still adding pages here.
+            {collection.fullList.url.startsWith('http') && ' The county site has the full list.'}
+          </p>
+          <OfficialSourceLink href={collection.fullList.url} label={collection.fullList.label} />
         </div>
       </div>
     </div>

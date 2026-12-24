@@ -44,7 +44,7 @@ export const OLD_SITE_LINKS = {
   // Services
   alertSignup: {
     url: `${PAGES}/office-emergency-management-homeland-security/get-emergency-alerts`,
-    step: 'content', replacement: '/alerts', owner: 'oemhs',
+    step: 'source', replacement: '/alerts/sign-up', owner: 'oemhs',
   },
   alertTranslations: {
     url: `${PAGES}/office-emergency-management-homeland-security/get-emergency-alerts/alert-montgomery-translations`,
@@ -68,11 +68,27 @@ export const OLD_SITE_LINKS = {
   },
   libraryLocations: {
     url: `${PAGES}/montgomery-county-public-libraries/library-locations`,
-    step: 'content', replacement: '/libraries', owner: 'mcpl',
+    step: 'source', replacement: '/libraries', owner: 'mcpl',
   },
   gilchristCenter: {
     url: `${PAGES}/community-engagement-cluster/gilchrist-immigrant-resource-center`,
     step: 'source', replacement: '/immigrants', owner: 'gilchrist',
+  },
+  recycleAtHome: {
+    url: `${PAGES}/department-environmental-protection/trash-recycling-yard-trim/waste-reduction-reuse-recycling-programs/recycle-home`,
+    step: 'source', replacement: '/trash/recycling', owner: 'dep',
+  },
+  bulkPickup: {
+    url: `${PAGES}/bulk-trash-pick-request`,
+    step: 'source', replacement: '/trash/bulk-pickup', owner: 'dep',
+  },
+  propertyTax: {
+    url: `${PAGES}/department-finance/taxes/county-taxes-tax-information/frequently-asked-questions`,
+    step: 'source', replacement: '/taxes/property-tax', owner: 'finance',
+  },
+  animalServices: {
+    url: `${PAGES}/animal-services-adoption-center`,
+    step: 'source', replacement: '/pets', owner: 'mcasac',
   },
   businessPermits: {
     url: `${PAGES}/businesses/permits-licenses-regulations`,
@@ -97,7 +113,7 @@ export const OLD_SITE_LINKS = {
   },
   parkingList: {
     url: `${PAGES}/department-transportation/drive-park`,
-    step: 'content', replacement: '/parking', owner: 'dot',
+    step: 'source', replacement: '/parking/rates-and-permits', owner: 'dot',
   },
   route1Source: {
     url: `${PAGES}/department-transportation/ride-montgomery-county/routes-schedules-ride/ride-route-1`,

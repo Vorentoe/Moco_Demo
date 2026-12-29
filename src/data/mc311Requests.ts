@@ -131,19 +131,24 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Snow, ice and leaf collection',
     names: ['Snow, Ice or Leaf Collection', 'Snow Plowing & Winter Road Clearing'],
     keywords: ['snow', 'plow', 'icy', 'leaf collection', 'leaf vacuum'],
+    links: [
+      request('Missed street after plowing is done', '1-7B67OG'),
+      request('Icy street', '1-27LDFZ'),
+      { label: 'See when your street will be plowed', url: '/roads/snow' },
+    ],
   },
   {
     title: 'Trees and blocked roads',
     names: ['Street Tree or Fallen Branch', 'Downed Tree, Flooding, or Blocked County Road'],
     keywords: ['tree', 'branch', 'limb', 'stump'],
-    links: [FALLEN_TREE, COUNTY_TREE, STORM_DRAIN],
+    links: [FALLEN_TREE, COUNTY_TREE, STORM_DRAIN, { label: 'See how long tree work takes', url: '/roads/trees' }],
     note: 'If a tree is blocking a road or is a safety concern, call 911.',
   },
   {
     title: 'Streetlights, traffic signals and signs',
     names: ['Traffic Signal, Sign or Streetlight', 'Streetlight or Traffic Signal Outage'],
     keywords: ['streetlight', 'street light', 'traffic light', 'traffic signal', 'stop sign', 'street sign', 'crosswalk'],
-    links: [STREETLIGHT, SIGNAL, SIGN],
+    links: [STREETLIGHT, SIGNAL, SIGN, { label: 'See who fixes each light or sign', url: '/roads/lights-signals-signs' }],
     note: STATE_ROADS,
   },
   {
@@ -175,7 +180,13 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Rental housing and tenant rights',
     names: ['Tenant Rights or Code Inspection'],
     keywords: ['landlord', 'tenant', 'rent', 'mold', 'no heat', 'housing', 'apartment', 'tall grass'],
-    links: [HOUSING, LANDLORD, TALL_GRASS, { label: 'Know your rights as a tenant', url: '/housing/tenant-rights' }],
+    links: [
+      HOUSING,
+      LANDLORD,
+      TALL_GRASS,
+      { label: 'See how housing inspections work', url: '/housing/report-a-problem' },
+      { label: 'Know your rights as a tenant', url: '/housing/tenant-rights' },
+    ],
     note: 'In Rockville or Gaithersburg, contact the city instead.',
   },
   {
@@ -216,6 +227,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Police, when it is not an emergency',
     names: ['Police Non-Emergency Inquiry'],
     keywords: ['police', 'speeding', 'crossing guard', 'crime'],
+    links: [{ label: 'Ask for speed humps or a traffic study', url: '/roads/speeding' }],
     phone: '301-279-8000',
     note: 'In an emergency, call 911.',
   },
@@ -229,6 +241,7 @@ export const REQUEST_TOPICS: RequestTopic[] = [
     title: 'Scams and problems with a business',
     names: ['Consumer Scam or Merchant Dispute'],
     keywords: ['scam', 'fraud', 'contractor', 'auto repair', 'refund', 'consumer', 'overcharge'],
+    links: [{ label: 'See how to file a complaint', url: '/safety/consumer-complaints' }],
     phone: '240-777-3636',
   },
   {

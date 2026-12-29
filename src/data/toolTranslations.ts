@@ -268,7 +268,6 @@ const HOUSING_AND_TOOLS_TEXT = {
   'MPDU rental and homeownership programs': ['Programas MPDU de alquiler y compra', 'Programmes MPDU de location et d’achat', 'MPDU 租房和购房项目'],
   'Housing Choice Vouchers (HOC) and emergency shelter': ['Vales de vivienda (HOC) y refugio de emergencia', 'Bons de logement (HOC) et hébergement d’urgence', '住房选择券 (HOC) 和紧急收容所'],
   'Utility and energy bill help through HHS': ['Ayuda de HHS con facturas de energía y servicios', 'Aide de HHS pour les factures d’énergie', 'HHS 提供的水电能源账单援助'],
-  'Ask about affordable housing': ['Preguntar por vivienda asequible', 'Se renseigner sur le logement abordable', '咨询可负担住房'],
 
   // Medicaid check
   '3 minutes · no sign-in · nothing saved': ['3 minutos · sin iniciar sesión · no se guarda nada', '3 minutes · sans connexion · rien n’est enregistré', '3 分钟 · 无需登录 · 不保存任何信息'],

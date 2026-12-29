@@ -15,10 +15,11 @@ const SAME_IN_EVERY_LANGUAGE = new Set([
   'Connie Morella', 'Long Branch', 'McGee', 'Olney', 'Rockville Memorial', 'White Oak', 'Aspen Hill', 'Chevy Chase', 'Damascus',
   'Davis', 'Kensington Park', 'Little Falls', 'Marilyn J. Praisner', 'Potomac', 'Quince Orchard', 'Twinbrook',
   'Maggie Nightingale', 'Noyes Library for Young Children',
+  'Takoma Park', '100 Maryland Avenue, Suite 3600, Rockville, MD 20850', 'ConsumerProtection@montgomerycountymd.gov',
   'Bethesda Cares', 'Shepherd’s Table', 'The Lord’s Table', 'Clínicas legales gratuitas (Español)',
 ]);
-/** An amount, a garage or lot by its posted name, or an address followed by a price or phone number. */
-const SAME_PATTERN = /^\$[\d,.]+$|^(Garage|Lot) \d+, |^\d+ .+ · (\$[\d.]+|\d{3}-\d{3}-\d{4})$/;
+/** One or two amounts, a garage or lot by its posted name, or an address followed by a price or phone number. */
+const SAME_PATTERN = /^\$[\d,.]+( · \$[\d,.]+)?$|^(Garage|Lot) \d+, |^\d+ .+ · (\$[\d.]+|\d{3}-\d{3}-\d{4})$/;
 
 const texts = new Set(
   RESIDENT_GUIDES.flatMap((p) => [

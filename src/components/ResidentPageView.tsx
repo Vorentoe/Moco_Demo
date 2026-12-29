@@ -143,7 +143,7 @@ function Facts({ rows }: { rows: [string, string][] }) {
       {rows.map(([label, value]) => (
         <div key={label} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
           <dt className="font-semibold text-primary-ink">{label}</dt>
-          <dd className="sm:col-span-2">{withPhoneLinks(value)}</dd>
+          <dd className="[overflow-wrap:anywhere] sm:col-span-2">{withPhoneLinks(value)}</dd>
         </div>
       ))}
     </dl>

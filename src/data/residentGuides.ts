@@ -1,4 +1,5 @@
 import { EVERYDAY_GUIDES } from './everydayGuides.ts';
+import { NEIGHBORHOOD_GUIDES } from './neighborhoodGuides.ts';
 import { oldSiteUrl } from './oldSiteLinks.ts';
 import type { GuidePage } from './residentPages.ts';
 
@@ -16,6 +17,7 @@ const BENEFITS = { label: 'SNAP, cash help and Medicaid', url: '/health/benefits
 
 export const RESIDENT_GUIDES: GuidePage[] = [
   ...EVERYDAY_GUIDES,
+  ...NEIGHBORHOOD_GUIDES,
   {
     kind: 'guide',
     path: '/housing/rent-help',

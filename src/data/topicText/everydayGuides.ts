@@ -114,10 +114,10 @@ export const EVERYDAY_GUIDE_TEXT = {
     'Si la neige ou une tempête empêche la collecte, laissez vos déchets dehors. Les camions passeront dès que possible en sécurité.',
     '如果因下雪或暴风雨停止收运，请将物品留在外面。安全后卡车会尽快前来。',
   ],
-  'More than 5 bags of trash counts as a bulk pickup, which you must schedule.': [
-    'Más de 5 bolsas de basura cuentan como recolección de artículos grandes, que debe programar.',
-    'Plus de 5 sacs d’ordures comptent comme une collecte d’encombrants, à planifier.',
-    '超过 5 袋垃圾按大件垃圾处理，必须预约收运。',
+  '5 or more bags or cans of trash counts as a bulk pickup, which you must schedule.': [
+    '5 o más bolsas o botes de basura cuentan como recolección de artículos grandes, que debe programar.',
+    '5 sacs ou poubelles d’ordures, ou plus, comptent comme une collecte d’encombrants, à planifier.',
+    '5 袋或 5 桶及以上的垃圾按大件垃圾处理，必须预约收运。',
   ],
   'Included in the Solid Waste Charge on your property tax bill.': [
     'Incluido en el Solid Waste Charge de su factura del impuesto a la propiedad.',

@@ -466,7 +466,7 @@ function buildIndex(): SearchIndex {
       id: 'library-hours',
       title: 'When is my library open?',
       answer:
-        'Every branch opens Monday to Saturday, and some also open on Sunday. See the hours, address and phone number for each one.',
+        'Most branches open Monday to Saturday, and some also open on Sunday. Hours differ by branch, and some are closed for renovation. See the hours, address and phone number for each one.',
       sourceLabel: 'Public Libraries · Hours',
       actionLabel: 'Open Libraries page',
       officialLink: OFFICIAL_LOCATION_LINKS.mcpl,

@@ -67,7 +67,7 @@ export const EVERYDAY_GUIDES: GuidePage[] = [
     ],
     goodToKnow: [
       'If snow or a storm stops pickup, leave your items out. Trucks come as soon as it is safe.',
-      'More than 5 bags of trash counts as a bulk pickup, which you must schedule.',
+      '5 or more bags or cans of trash counts as a bulk pickup, which you must schedule.',
     ],
     cost: 'Included in the Solid Waste Charge on your property tax bill.',
     action: PICKUP_DAY,

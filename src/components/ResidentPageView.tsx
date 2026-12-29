@@ -143,7 +143,7 @@ function Facts({ rows }: { rows: [string, string][] }) {
       {rows.map(([label, value]) => (
         <div key={label} className="py-3 sm:grid sm:grid-cols-3 sm:gap-4">
           <dt className="font-semibold text-primary-ink">{label}</dt>
-          <dd className="sm:col-span-2">{withPhoneLinks(value)}</dd>
+          <dd className="[overflow-wrap:anywhere] sm:col-span-2">{withPhoneLinks(value)}</dd>
         </div>
       ))}
     </dl>
@@ -435,8 +435,11 @@ export function ResidentCollectionView({
       <div className="page-shell py-10 space-y-8">
         <PageCards items={pages} onNavigate={onNavigate} />
         <div className="surface-subtle border border-hairline rounded-xl p-5 text-base text-primary-ink">
-          <p>We are still adding pages here. The county site has the full list.</p>
-          <OfficialSourceLink href={collection.countyList.url} label={collection.countyList.label} />
+          <p>
+            We are still adding pages here.
+            {collection.fullList.url.startsWith('http') && ' The county site has the full list.'}
+          </p>
+          <OfficialSourceLink href={collection.fullList.url} label={collection.fullList.label} />
         </div>
       </div>
     </div>

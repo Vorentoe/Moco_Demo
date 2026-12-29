@@ -44,7 +44,7 @@ export const OLD_SITE_LINKS = {
   // Services
   alertSignup: {
     url: `${PAGES}/office-emergency-management-homeland-security/get-emergency-alerts`,
-    step: 'content', replacement: '/alerts', owner: 'oemhs',
+    step: 'source', replacement: '/alerts/sign-up', owner: 'oemhs',
   },
   alertTranslations: {
     url: `${PAGES}/office-emergency-management-homeland-security/get-emergency-alerts/alert-montgomery-translations`,
@@ -68,15 +68,70 @@ export const OLD_SITE_LINKS = {
   },
   libraryLocations: {
     url: `${PAGES}/montgomery-county-public-libraries/library-locations`,
-    step: 'content', replacement: '/libraries', owner: 'mcpl',
+    step: 'source', replacement: '/libraries', owner: 'mcpl',
   },
   gilchristCenter: {
     url: `${PAGES}/community-engagement-cluster/gilchrist-immigrant-resource-center`,
     step: 'source', replacement: '/immigrants', owner: 'gilchrist',
   },
+  recycleAtHome: {
+    url: `${PAGES}/department-environmental-protection/trash-recycling-yard-trim/waste-reduction-reuse-recycling-programs/recycle-home`,
+    step: 'source', replacement: '/trash/recycling', owner: 'dep',
+  },
+  bulkPickup: {
+    url: `${PAGES}/bulk-trash-pick-request`,
+    step: 'source', replacement: '/trash/bulk-pickup', owner: 'dep',
+  },
+  propertyTax: {
+    url: `${PAGES}/department-finance/taxes/county-taxes-tax-information/frequently-asked-questions`,
+    step: 'source', replacement: '/taxes/property-tax', owner: 'finance',
+  },
+  animalServices: {
+    url: `${PAGES}/animal-services-adoption-center`,
+    step: 'source', replacement: '/pets', owner: 'mcasac',
+  },
+  affordableHomes: {
+    url: `${PAGES}/department-housing-community-affairs/moderately-priced-dwelling-units-mpdus`,
+    step: 'source', replacement: '/housing/affordable-homes', owner: 'dhca',
+  },
+  // Current vacancies, updated every few days
+  affordableHomeListings: {
+    url: `${PAGES}/department-housing-community-affairs/moderately-priced-dwelling-units-mpdus/mpdu-workforce-housing-updates`,
+    step: 'news', replacement: '/housing/affordable-homes', owner: 'dhca',
+  },
+  housingCode: {
+    url: `${PAGES}/department-housing-community-affairs/dhca-code-enforcement`,
+    step: 'source', replacement: '/housing/report-a-problem', owner: 'dhca',
+  },
+  consumerComplaints: {
+    url: `${PAGES}/office-consumer-protection`,
+    step: 'source', replacement: '/safety/consumer-complaints', owner: 'ocp',
+  },
   businessPermits: {
     url: `${PAGES}/businesses/permits-licenses-regulations`,
     step: 'content', replacement: '/business', owner: 'dps',
+  },
+  // Roads
+  snowRemoval: {
+    url: `${PAGES}/department-transportation/services/montgomery-countys-winter-storm-information-portal/frequently-asked-snow-removal-questions`,
+    step: 'source', replacement: '/roads/snow', owner: 'dot',
+  },
+  // Address lookup and live plow status
+  snowStatus: {
+    url: `${PAGES}/department-transportation/services/montgomery-countys-winter-storm-information-portal/check-snow-removal-status`,
+    step: 'content', replacement: '/roads/snow', owner: 'dot',
+  },
+  streetTrees: {
+    url: `${PAGES}/department-transportation/services/request-roadside-tree-services-dhs`,
+    step: 'source', replacement: '/roads/trees', owner: 'dot',
+  },
+  streetlights: {
+    url: `${PAGES}/department-transportation/about-mcdot/divisions/division-traffic-engineering-operations-teo/teo-programs-services/teo-streetlights`,
+    step: 'source', replacement: '/roads/lights-signals-signs', owner: 'dot',
+  },
+  speedHumps: {
+    url: `${PAGES}/speed-humps-residential-roads`,
+    step: 'source', replacement: '/roads/speeding', owner: 'dot',
   },
   // Ride On and parking
   rideOnRoutes: {
@@ -97,7 +152,7 @@ export const OLD_SITE_LINKS = {
   },
   parkingList: {
     url: `${PAGES}/department-transportation/drive-park`,
-    step: 'content', replacement: '/parking', owner: 'dot',
+    step: 'source', replacement: '/parking/rates-and-permits', owner: 'dot',
   },
   route1Source: {
     url: `${PAGES}/department-transportation/ride-montgomery-county/routes-schedules-ride/ride-route-1`,

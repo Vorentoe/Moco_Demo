@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -65,26 +65,42 @@ const PARKING_DISTRICTS: { district: string; garages: ToolText; freeHours: ToolT
   },
 ];
 
-const ROAD_REPORT_ACTIONS: { title: ToolText; detail: ToolText; topic: string }[] = [
+/** A card opens a page on this site, or an MC311 topic. */
+type Opens = { page: string } | { mc311Topic: string };
+
+function CardAction({ opens, onOpenMC311, className, children }: {
+  opens: Opens;
+  onOpenMC311: (topic: string) => void;
+  className: string;
+  children: ReactNode;
+}) {
+  return 'page' in opens ? (
+    <a href={opens.page} className={className}>{children}</a>
+  ) : (
+    <button type="button" onClick={() => onOpenMC311(opens.mc311Topic)} className={className}>{children}</button>
+  );
+}
+
+const ROAD_REPORT_ACTIONS: { title: ToolText; detail: ToolText; opens: Opens }[] = [
   {
     title: 'Report a Pothole or Road Damage',
     detail: 'County-maintained streets inspected and patched by DOT Highway Services.',
-    topic: 'Pothole or Road Repair',
+    opens: { mc311Topic: 'Pothole or Road Repair' },
   },
   {
     title: 'Broken Streetlight or Traffic Signal',
     detail: 'Report dark streetlights, flashing signals, or damaged pedestrian crosswalk signs.',
-    topic: 'Streetlight or Traffic Signal Outage',
+    opens: { mc311Topic: 'Streetlight or Traffic Signal Outage' },
   },
   {
     title: 'Sidewalk Repair & ADA Curb Ramp',
     detail: 'Report a broken sidewalk or ask about a curb ramp.',
-    topic: 'Sidewalk Repair or ADA Curb Ramp',
+    opens: { mc311Topic: 'Sidewalk Repair or ADA Curb Ramp' },
   },
   {
     title: 'Snow Plowing & Residential Street Clearing',
     detail: 'Ask about a county road that has not been plowed after a storm.',
-    topic: 'Snow Plowing & Winter Road Clearing',
+    opens: { page: '/roads/snow' },
   },
 ];
 
@@ -128,7 +144,7 @@ export function TransitHubPage({
     image: string;
     imageAlt: string;
     actionLabel: ToolText;
-    mc311Topic: string;
+    opens: Opens;
   }[] = [
     {
       title: 'Ride On Bus, Flex & Call-n-Ride',
@@ -137,7 +153,7 @@ export function TransitHubPage({
       image: COUNTY_MEDIA_MAP.transitBus.src,
       imageAlt: COUNTY_MEDIA_MAP.transitBus.defaultAlt,
       actionLabel: 'Ask about SmarTrip cards or Call-n-Ride',
-      mc311Topic: 'Ride On Bus & Transit Assistance',
+      opens: { mc311Topic: 'Ride On Bus & Transit Assistance' },
     },
     {
       title: 'Public Parking Garages & EV Charging',
@@ -146,7 +162,7 @@ export function TransitHubPage({
       image: COUNTY_MEDIA_MAP.parkingDowntown.src,
       imageAlt: COUNTY_MEDIA_MAP.parkingDowntown.defaultAlt,
       actionLabel: 'Parking permit & citation help',
-      mc311Topic: 'Public Parking & Permits',
+      opens: { mc311Topic: 'Public Parking & Permits' },
     },
     {
       title: 'Vision Zero, Bikeways & Safe Crosswalks',
@@ -155,7 +171,7 @@ export function TransitHubPage({
       image: COUNTY_MEDIA_MAP.roadsBikeway.src,
       imageAlt: COUNTY_MEDIA_MAP.roadsBikeway.defaultAlt,
       actionLabel: 'Request traffic calming or crosswalk study',
-      mc311Topic: 'Pothole or Road Repair',
+      opens: { page: '/roads/speeding' },
     },
   ];
 
@@ -321,14 +337,14 @@ export function TransitHubPage({
                     <p className="text-sm text-secondary-ink leading-relaxed">{tr(card.desc)}</p>
                   </div>
                   <div className="pt-3 border-t border-hairline">
-                    <button
-                      type="button"
-                      onClick={() => onOpenMC311(card.mc311Topic)}
+                    <CardAction
+                      opens={card.opens}
+                      onOpenMC311={onOpenMC311}
                       className="inline-flex items-center gap-1.5 text-sm font-semibold accent-text underline underline-offset-4 cursor-pointer min-h-[36px]"
                     >
                       <span>{tr(card.actionLabel)}</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </CardAction>
                   </div>
                 </div>
               </article>
@@ -456,10 +472,10 @@ export function TransitHubPage({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {ROAD_REPORT_ACTIONS.map((item) => (
-              <button
+              <CardAction
                 key={item.title}
-                type="button"
-                onClick={() => onOpenMC311(item.topic)}
+                opens={item.opens}
+                onOpenMC311={onOpenMC311}
                 className="text-left surface-card hover:border-[var(--border-strong)] border border-hairline rounded-xl p-5 flex flex-col justify-between gap-4 transition-colors cursor-pointer"
               >
                 <div className="space-y-1.5">
@@ -474,7 +490,7 @@ export function TransitHubPage({
                   <span>{tr('How to report it')}</span>
                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                 </span>
-              </button>
+              </CardAction>
             ))}
           </div>
         </section>

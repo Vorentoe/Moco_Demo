@@ -6,7 +6,7 @@ import { OLD_SITE_LINKS } from '../src/data/oldSiteLinks.ts';
 const root = new URL('../', import.meta.url);
 const LIST = 'src/data/oldSiteLinks.ts';
 /** Separate county systems, which stay when the old site goes. */
-const KEPT_SYSTEMS = ['www3', 'apps', 'permittingservices', 'gis3', 'depgis', 'geohub', 'data'];
+const KEPT_SYSTEMS = ['www2', 'www3', 'apps', 'permittingservices', 'gis3', 'depgis', 'geohub', 'data'];
 const COUNTY_URL = /\/\/(?:([\w.-]+)\.)?montgomerycountymd\.gov/gi;
 
 const files = [...globSync('{src,server}/**/*.{ts,tsx,css}', { cwd: root }), 'server.ts', 'index.html'].map(

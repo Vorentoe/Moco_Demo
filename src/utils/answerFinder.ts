@@ -466,7 +466,7 @@ function buildIndex(): SearchIndex {
       id: 'library-hours',
       title: 'When is my library open?',
       answer:
-        'Hours are different at each branch. The Libraries page lists hours for some branches, and the county site lists hours for all of them.',
+        'Every branch opens Monday to Saturday, and some also open on Sunday. See the hours, address and phone number for each one.',
       sourceLabel: 'Public Libraries · Hours',
       actionLabel: 'Open Libraries page',
       officialLink: OFFICIAL_LOCATION_LINKS.mcpl,
@@ -516,7 +516,7 @@ function buildIndex(): SearchIndex {
       id: 'alert-montgomery-faq',
       title: 'How to sign up for Alert Montgomery emergency text & weather alerts',
       answer:
-        'Register on the county site to get emergency alerts by text, email or voice message. You can choose places, such as home, work or school, and topics, such as severe weather, outages and closures. For help, call 311 or 240-777-0311.',
+        'Register with Alert Montgomery to get emergency alerts by text, email or voice message. You can choose places, such as home, work or school, and topics, such as severe weather, outages and closures. For help, call 311 or 240-777-0311.',
       sourceLabel: 'Alerts & Updates',
       actionLabel: 'Open Alerts & Updates',
       officialLink: OFFICIAL_SERVICE_LINKS['alert-montgomery'],

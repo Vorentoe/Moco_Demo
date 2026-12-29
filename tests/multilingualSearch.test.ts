@@ -139,6 +139,23 @@ test('resident guides are found by what people call them', () => {
     'bus fares': 'page-/ride-on/fares',
     'citizenship class': 'page-/immigrants',
     'apply for snap': 'page-/health/benefits',
+    'recycling bin': 'page-/trash/recycling',
+    'mattress': 'page-/trash/bulk-pickup',
+    'homestead credit': 'page-/taxes/property-tax',
+    'pet license': 'page-/pets',
+    'lost dog': 'page-/pets',
+    'library hours': 'page-/libraries',
+    'emergency alerts': 'page-/alerts/sign-up',
+    'parking permit': 'page-/parking/rates-and-permits',
+    'snow plow': 'page-/roads/snow',
+    'icy sidewalk': 'page-/roads/snow',
+    'tree stump': 'page-/roads/trees',
+    'street light out': 'page-/roads/lights-signals-signs',
+    'speed hump': 'page-/roads/speeding',
+    'no heat': 'page-/housing/report-a-problem',
+    'mold': 'page-/housing/report-a-problem',
+    'mpdu': 'page-/housing/affordable-homes',
+    'contractor scam': 'page-/safety/consumer-complaints',
   };
   for (const [query, id] of Object.entries(expected)) assert.ok(search(query).slice(0, 5).includes(id), `${query}: ${search(query).slice(0, 5)}`);
 });

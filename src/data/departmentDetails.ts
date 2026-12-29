@@ -1012,7 +1012,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         description: 'Neutral investigators review documentation and contact merchants to resolve billing or contract disputes.',
         eligibility: 'Transactions involving Montgomery County residents or businesses',
         actionLabel: 'How to file a complaint',
-        mc311Topic: 'General County Question',
+        mc311Topic: 'Consumer Scam or Merchant Dispute',
       },
       {
         title: 'Senior Scam Prevention Workshops',
@@ -1037,7 +1037,7 @@ export const ALL_DEPARTMENTS: CountyDepartment[] = [
         answer: 'Yes. OCP has an online search of complaints filed in the last 3 years, or you can call 240-777-3636. Home-improvement contractors are licensed by the state (MHIC), not the county.',
       },
     ],
-    mc311Topic: 'General County Question',
+    mc311Topic: 'Consumer Scam or Merchant Dispute',
     responseNote: 'After you file a complaint, you get a complaint number, then a letter with your investigator’s contact information. OCP tries to finish within 45 business days.',
     relatedIds: ['dhca', 'dps', 'abs'],
   },

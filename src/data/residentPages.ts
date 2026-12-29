@@ -91,8 +91,8 @@ export interface ResidentCollection {
   path: string;
   title: string;
   summary: string;
-  /** The full county list, shown while only some records have a page here. */
-  countyList: PageLink;
+  /** Where the full list is, shown while only some records have a page here. */
+  fullList: PageLink;
 }
 
 const MC311_PHONE = '240-777-0311';
@@ -119,21 +119,21 @@ export const RESIDENT_COLLECTIONS: ResidentCollection[] = [
     path: '/ride-on/routes',
     title: 'Ride On routes and schedules',
     summary: 'Find where a Ride On bus stops, which days it runs, and its timetable.',
-    countyList: { label: 'See every Ride On route on the county site', url: oldSiteUrl('rideOnRoutes') },
+    fullList: { label: 'See every Ride On route on the county site', url: oldSiteUrl('rideOnRoutes') },
   },
   {
     kind: 'parking',
     path: '/parking',
     title: 'County parking garages and lots',
     summary: 'Find the address, rates, paid hours, and accessible spaces for county parking.',
-    countyList: { label: 'See all county parking on the county site', url: oldSiteUrl('parkingList') },
+    fullList: { label: 'See every county garage and lot', url: '/parking/rates-and-permits' },
   },
   {
     kind: 'home-permit',
     path: '/permits/home-projects',
     title: 'Permits for home projects',
     summary: 'Find out if your project needs a permit, what to send, and how long it takes.',
-    countyList: { label: 'See every residential permit on the county site', url: oldSiteUrl('residentialPermits') },
+    fullList: { label: 'See every residential permit on the county site', url: oldSiteUrl('residentialPermits') },
   },
 ];
 

@@ -988,13 +988,12 @@ export function HousingSupportPage({
               </ul>
             </div>
             <div className="flex flex-wrap gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenMC311('Tenant Rights or Code Inspection')}
-                className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold cursor-pointer"
+              <a
+                href="/housing/affordable-homes"
+                className="btn-civic-primary min-h-[44px] px-5 py-2 rounded-lg text-sm font-semibold inline-flex items-center"
               >
-                {tr('Ask about affordable housing')}
-              </button>
+                {tr('Affordable homes to rent or buy')}
+              </a>
               <button
                 type="button"
                 onClick={() => onOpenDepartment('dhhs')}
